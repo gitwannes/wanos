@@ -19,6 +19,7 @@ class AlertManager:
         domain: str = "system",
         integration: Optional[str] = None,
         kind: Optional[str] = None,
+        dedupe_id: Optional[str] = None,
     ) -> Tuple[bool, Set[str]]:
         """
         Safely timestamps, deduplicates, and structures UI alerts into routing dictionaries.
@@ -27,6 +28,8 @@ class AlertManager:
 
         UI levels: critical (banner + bell), error / warning / success / info (bell only).
         Optional integration/kind (G14) tag disable rows for live READY, DISABLED chips.
+        Optional dedupe_id (C46) matches one episode instead of the message text, so the
+        same words can open a new row after the previous episode closed.
         Returns (state_changed: bool, changed_domains: Set[str])
         """
         changed = False
@@ -75,20 +78,30 @@ class AlertManager:
             produced_at: str = now.strftime("%Y-%m-%d %H:%M:%S")
             msg_handled = False
 
-            # Prevent spam & increment counter: Check if base message is already active
+            # Prevent spam & increment counter.
+            # Default: same message text. C46 passes dedupe_id so a later episode
+            # with the same words becomes a new row instead of bumping the old one.
             for existing in state.system.system_alert_msgs:
-                if existing.get("message") == clean_msg:
-                    existing["count"] = existing.get("count", 1) + 1
-                    existing["timestamp"] = timestamp  # Refresh UI time on re-occurrence
-                    existing["produced_at"] = produced_at
-                    if integration:
-                        existing["integration"] = integration
-                    if kind:
-                        existing["kind"] = kind
-                    changed = True
-                    domains.add(domain)
-                    msg_handled = True
-                    break
+                if dedupe_id:
+                    same = existing.get("dedupe_id") == dedupe_id
+                else:
+                    same = (
+                        existing.get("message") == clean_msg
+                        and not existing.get("dedupe_id")
+                    )
+                if not same:
+                    continue
+                existing["count"] = existing.get("count", 1) + 1
+                existing["timestamp"] = timestamp  # Refresh UI time on re-occurrence
+                existing["produced_at"] = produced_at
+                if integration:
+                    existing["integration"] = integration
+                if kind:
+                    existing["kind"] = kind
+                changed = True
+                domains.add(domain)
+                msg_handled = True
+                break
 
             # Brand new message: Append as structured dictionary!
             if not msg_handled:
@@ -104,6 +117,8 @@ class AlertManager:
                     entry["integration"] = integration
                 if kind:
                     entry["kind"] = kind
+                if dedupe_id:
+                    entry["dedupe_id"] = dedupe_id
                 state.system.system_alert_msgs.append(entry)
                 changed = True
                 domains.add(domain)

@@ -2,7 +2,7 @@
 
 Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, HTML entrypoint renames, and Explorer History chart polish.
 
-**Status:** Spec **LOCKED**. **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. Queued: **C3 → C4 → C28 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. Pipeline Blockly next: **B14b** (see [`pipeline.md`](pipeline.md)).
+**Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. Queued: **C3 → C4 → C28 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. Pipeline Blockly next: **B14b** (see [`pipeline.md`](pipeline.md)).
 
 **Related:** Blocky → [`phaseB-blocky.md`](phaseB-blocky.md) (**B10A** / **B10C** / **B10B+D+E** / **B10F** ✅). Soft-hide → **B7**; auto-off → **B8** (both done). Device typing → [`phaseD-typing.md`](phaseD-typing.md). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -59,6 +59,7 @@ Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, 
 | **C40 — Sauna PID v2** | ❌ **Cancelled 2026-09-09** — not open; re-triage when wanted | Sauna PID · mid |
 | **C44 — UI SSE reconnect / NOT CONNECTED** | ✅ **Done 2026-11-14** — snapshot-fail retry + reboot re-link (`app.js`) | Shell / SSE · mid |
 | **C45 — Sauna PID cold-start bias** | ✅ **Done 2026-11-14** — outside→bias linear schedule; [`sauna-ir.md`](../sauna-ir.md) §3.8 | Sauna PID · mid |
+| **C46 — SHT11 fault banner** | bugfix: Admin “Hardware Bus Exception” has no time and never clears (`20001` / `20002`) | Admin banner · low |
 
 **C1 → C2 → C5** shipped. **C6–C9** ✅ **2026-08-10**. **C10** ✅ Pi smoke **2026-08-11**. **C18** / **C23** / **C22** / **C19** ✅ **2026-08-16**. **C27** ✅ **2026-08-22** (with **G15** ship). **C12** ✅ Pi smoke **2026-08-23**. **C16+C24** ✅ **Pi smoke 2026-08-23**. **C29** ✅ **Pi smoke 2026-08-27**. **C31+C32** ✅ **Pi smoke 2026-08-30**. **C25** ✅ **Pi smoke 2026-09-01**. **C20/C21** ✅ **Pi smoke 2026-09-05**. **C38+L4** ✅ **close-out 2026-09-08**. **C39** ✅ **close-out 2026-09-08**. **C41** ✅ **close-out 2026-09-09**. **C37** ✅ **OnePlus 12 smoke 2026-09-09**. **C40** cancelled (PID v2 not open). **C45** ✅ **close-out 2026-11-14**. **C44** ✅ **close-out 2026-11-14**. **C28** after **C4** (needs `wisc.html` name). **C26** after **C4**; **C11** after **C26**. **C17** → **C15** → **C13** → **C30** → **C33** → **C36**. **C42** may run ∥ **C33** / **G17** / **P1**. **C43** may run ∥ **C33** / **C36** / **C42**. NOT CONNECTED + admin **`vNN`** → **B10G ✅** (**2026-08-12**); overlay copy **B10L ✅** (**2026-09-05**); SSE retry **C44 ✅**. **C3/C4** later unless needed sooner.
 
@@ -1510,6 +1511,7 @@ Rsyslog cap **Ops1 ✅ Done 2026-08-16** (pipeline Done + Inbox detail): `daemon
 * **C40:** ❌ **Cancelled 2026-09-09** — PID v2 not open; re-triage when wanted.
 * **C44:** ✅ **Done 2026-11-14** — snapshot-fail / reboot retry; product [`reference.md`](../reference.md) / [`architecture.md`](../architecture.md).
 * **C45:** ✅ **Done 2026-11-14** — outside adaptive bias; product [`sauna-ir.md`](../sauna-ir.md) §3.8.
+* **C46:** kickoff **locked 2026-11-30** — banner and bell, idx and name, **×N** on repeats, good read keeps both lines, fail-after-good is a new line, restart clears RAM. Distinct from **C17**.
 * **C31 + C32:** ✅ **Done 2026-08-30** — combined ship; Pi smoke; product SoT [`sauna-ir.md`](../sauna-ir.md) §4–5.
 * **Ops — cinema rule merge:** confirm pickable state = **`switch.epson`** (or other) before YAML rewrite.
 * NOT CONNECTED + admin **`vNN`** → **B10G** ✅ (**2026-08-12**); overlay copy/milestones → **B10L** ✅ (**2026-09-05**).
@@ -1570,3 +1572,49 @@ Rsyslog cap **Ops1 ✅ Done 2026-08-16** (pipeline Done + Inbox detail): `daemon
 **Out of scope (unchanged):** **C40** PID v2; global `kp` retune; vent plant.
 
 **Last DoD:** Product docs audited against shipped C45 behaviour (**2026-11-14**). `phaseC-shell.md` stays active (other C items open) — no `_archive/` move for this subphase.
+
+---
+
+## 📋 C46 — bugfix: SHT11 fault banner has no time and never clears 🔜 TODO
+
+**Letter:** **C46**. **Sequence** #48 (parallel — no Ops7 prereq). **Affinity:** Operator shell (Admin hardware banner + bell). Size **low**. **bugfix**. **Kickoff locked 2026-11-30.** **Code landed 2026-11-30** — not closed (no Pi smoke).
+
+**Operator request (verbatim, 2026-11-30):**
+
+> 1/ Hardware Bus Exception Dropped! Faults logged on peripheral interfaces: 20002, 20001
+> (no timestamp here - can you add this should it happen again)
+
+> add those 2 to the to-do list; triage this as bugfix and kickoff
+
+> C46: both banner & bell / idx + text / restart clears the list
+
+> C46: like the other messages, add eg 10x if it repeated 10x - makes sense? a good: don't remove both - if failed after good again: new line
+
+The second fix in that same “those 2” is **G25** (HomeWizard re-enable), not this section. An earlier note said a good read would drop the idx. **Superseded** by the lock below: a good read does not remove the banner line or the bell line.
+
+### Locked 2026-11-30
+
+| Topic | Lock |
+|---|---|
+| Surfaces | **Banner and bell** |
+| Label | **idx and name** (e.g. `20002 sauna low`, `20001 sauna high`) |
+| Restart | List clears with process RAM, same as today. Not written to NVM. |
+| Repeat | One open episode per probe: each further failed read bumps **×N** and moves the timestamp to that read. Same rule as other bell rows (`AlertManager` refreshes time and increments `count`). |
+| Good read | Does **not** remove the banner line or the bell line. It closes the episode. |
+| Fail after good | Next failed read is a **new** banner line and a **new** bell line (count starts at 1). The previous lines stay. |
+
+### Verified facts
+
+* Banner is `frontend/admin.html`: shown while `hardware.sensor_errors` is non-empty. Copy is “Hardware Bus Exception Dropped!” plus the idx list. No timestamp field.
+* `handle_sensor_error` (`core/event_handlers/hardware_handlers.py`) appends `idx` once. Nothing removes it. List is RAM-only (`HardwareState.sensor_errors`).
+* `SENSOR_ERROR` is dispatched from `hardware/sensors.py` after **2** consecutive read exceptions on that probe, and only while `sht11_enabled` is true. A transition to dead also logs `SHT11 sensor DEAD` (that log line has a time; the banner does not).
+* Site map (`config_hardware.yaml`): **20001** sauna high (pins 11/25), **20002** sauna low (pins 7/8), **20003** cinema, **20004** badk 1e. The reported list was **20002, 20001** only. Those two probes use separate pin pairs. Poll order in that file is 20004, 20003, 20001, 20002, so a single pass would append 20001 before 20002. The badge order means 20002 latched on an earlier pass than 20001.
+* Bell rows from **20 Nov 09:21** were still present on **30 Nov**. Alerts live in RAM, so that process had been up since that boot. The banner can be days old.
+* Sauna-active path already emergency-stops the heater when a sauna probe errors. That behaviour is separate from the banner.
+* **C17** is dismiss-vs-reload. Do not merge.
+
+**Open:** none.
+
+**Out of scope:** diagnosing why those two probes failed; GPIO output arming; **G25**. **G26** cancelled.
+
+**C46 DoD (stub):** Banner and bell each show idx + name, a timestamp, and **×N** when that episode repeated. A good read leaves both lines up and closes the episode. The next failure after that is a new line on both. Restart clears the list. Pi smoke: repeat, recover, fail again. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**

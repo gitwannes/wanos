@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess.
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**.
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** = LG TV *browser skins* (shell), not power bridge — keep separate. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9–G13** new vendor bridges; **G16** ✅).
 
@@ -36,6 +36,8 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G13 — HomeConnect** | BSH appliances — **own ship** (5th) |
 | **G23 — Water-Link scout** | ✅ **Done 2026-11-04** — standalone scout; product [`integration_waterlink.md`](../integration_waterlink.md) |
 | **G24 — Water-Link WanOS bridge** | ✅ **Done 2026-11-05** — poll → `82001` fluid; product [`integration_waterlink.md`](../integration_waterlink.md) |
+| **G25 — Stuck re-enable** | bugfix: HomeWizard + Water-Link Admin switch stays disabled after auto-kill |
+| **G26 — Nightly re-enable** | ❌ **Cancelled 2026-11-30** — no 01:30 retry, no badge |
 | **G16 — LG webOS TV** | ✅ **Done 2026-08-27** — power + Blockly apps; product [`integration_lg.md`](../integration_lg.md) |
 | **G15 — Evening twilight cross-day** | ✅ **Done 2026-08-22** — twilight guards + OWM rollover + sweeper/timer hardening; **C27** + Admin timeline in same ship |
 
@@ -1244,5 +1246,85 @@ Power ON deliberately nullled `volume` → Explorer **SYNC...**, then forced `MV
 - [x] Pi smoke — **2026-11-05** (operator); unit/parse + History bars + scale-heal — **2026-11-06**
 - [x] Last DoD: audit `docs/**/*.md` + root README — **2026-11-05** / refresh **2026-11-06**
 - [x] Operator close **2026-11-05**; reconfirmed **2026-11-06**
+
+---
+
+## 📋 G25 — bugfix: HomeWizard cannot be re-enabled after auto-kill 🔜 TODO
+
+**Letter:** **G25**. **Sequence** #49 (parallel — no Ops7 prereq). **Affinity:** Integrations (poll-health Admin switch). Size **mid**. **bugfix**. **Kickoff locked 2026-11-30.** **Code landed 2026-11-30** — not closed (no Pi smoke).
+
+**Operator request (verbatim, 2026-11-30):**
+
+> I had to manually turn on Zwave again - I can't turn on homewizard again
+
+> add those 2 to the to-do list; triage this as bugfix and kickoff
+
+> G25: same for water-link and all others which don't have this today
+
+The other of “those 2” is **C46** (SHT11 banner).
+
+### Locked 2026-11-30
+
+In scope is every Admin integration whose health **cannot** go true again while the integration is off. Audit of the current switches:
+
+| Integration | Health while disabled | Stuck after auto-kill? |
+|---|---|---|
+| HomeWizard | Polls stop. `ping()` is last successful measurement within 3 × poll interval. Enable does not wake the poll or re-seed last-OK, so HealthMonitor kills again in ~6 s. | **Yes** |
+| Water-Link | Polls stop. `ping()` is fail-streak under hysteresis. After a kill the streak stays high, so the checkbox stays disabled. Enable already clears the streak and forces a poll. The click never happens. | **Yes** |
+| Hue | SSE socket stays up. Ingest stops. `is_connected` follows the socket. 27 Nov: bridge “connected” while the integration was still off. | No |
+| Epson, Sonos | TCP ping does not read the enable flag. Sonos was turned back on by hand 28 Nov 22:18. | No |
+| Onkyo | While disabled, health is a TCP ping. | No |
+| Z-Wave | Stick, web :8091, and MQTT heartbeat are checked while disabled. Turned back on by hand 28 Nov 22:18. | No |
+| RFXCOM | USB watchdog remounts while disabled. The switch stays off only while the stick is absent. | No |
+| LG | `is_connected` is set at bridge start and is not cleared by the enable flag. | No |
+| OWM, LCD | Switch follows local MQTT, which is independent of those integrations. | No |
+
+**In G25:** HomeWizard and Water-Link only. The others already become clickable when their transport is back.
+
+**Switch vs label (superseded for HomeWizard the same day — see follow-up):** the checkbox is clickable when the bridge object is loaded, including while the badge still says **OFFLINE**. A good poll moves it to **LIVE**. A failed poll disables it again and says so. No new status word.
+
+**HomeWizard enable (superseded):** wake one poll immediately and hold strikes until that poll returns. Keep **G21** (no HTTPS on the 2 s health tick) and **G14** (no automatic re-enable).
+
+**Water-Link enable:** keep the existing streak clear and forced poll. Remove the checkbox gate that requires `waterlink_connected`.
+
+### Follow-up locked 2026-11-30 (operator, then `implement`)
+
+> for homewizard: add that "is-ready" check, disallow turning it back on if that check says that is not available - for water-link: add that tooltip
+
+**HomeWizard:** while off, every `poll_secs` (default 60) do `GET /api/measurement` per meter and do not ingest. One HTTP 200 → **READY, DISABLED** and the switch can be turned on; that turn-on starts a real poll immediately. Otherwise, including no token, the badge stays **OFFLINE**, the switch stays disabled, and an enable event is rejected (`HomeWizard is offline`). The 2 s health tick still does no HTTPS. **G14** still does not auto-enable.
+
+**Water-Link:** unchanged click-to-poll. Tooltip on the status text only when the badge is **OFFLINE** and the switch is off: "Last portal poll failed. Not rechecked until you turn this on (one login, up to 90 s)."
+
+### Verified facts
+
+* **28 Nov 20:57:** bell shows HomeWizard devices unreachable, then “unreachable after 3 retries. Integration disabled.” No later “HomeWizard Energy devices online” row. Z-Wave and Sonos recovered transport and were turned back on by hand at **22:18**. That manual path is **G14** (post-fault re-enable stays manual). Z-Wave behaving that way is not this bug.
+* Admin HomeWizard checkbox is `:disabled="!state.system.homewizard_connected"` (`frontend/admin.html`).
+* `homewizard_connected` is poll staleness: `ping()` is true only when a token-backed host has a successful `/api/measurement` within **3 × poll_secs** (default poll **60 s**). HealthMonitor does not open its own HTTPS socket (**G21**).
+* The poll loop skips `_poll_once` while the integration is disabled (`integrations/homewizard.py`). After auto-kill, last-OK ages out, `ping()` stays false, the checkbox stays disabled.
+* `handle_homewizard_toggled` would accept enable when the bridge object exists, and it sets `homewizard_connected = True`. The UI never sends that event while the box is disabled.
+* `set_enabled(True)` does not re-seed `_last_ok_mono` and does not wake the poll. The loop sleeps up to `poll_secs` before the next measurement. HealthMonitor strikes every **2 s** and auto-kills again at **3** strikes while the integration is enabled. A forced enable would be killed again in about **6 s**, before a **60 s** poll returns.
+* Water-Link `set_enabled` sets `_force_poll` and the enable handler clears `_fail_streak`. HomeWizard has neither. Water-Link `ping()` stays true while `fail_streak` is under hysteresis, including while disabled. After an auto-kill, streak is already at hysteresis, so that switch can stick disabled the same way. Not seen on 28 Nov.
+* Boot path does re-arm: `homewizard_bridge.start()` seeds last-OK and `main.py` dispatches `HOMEWIZARD_TOGGLED` enabled. A process restart is the only current re-arm. If the meters are still dead it auto-kills again after 3 failed polls.
+* Distinct from **G17** (map UI), **G21** (staleness health, already shipped — this bug is the hole that health model leaves after disable), **G18** (vent OFF “unmapped/empty”, different error).
+
+**Out of scope:** Hue, Epson, Sonos, Onkyo, Z-Wave, RFXCOM, LG, OWM, LCD (switch already recovers). Changing **G21** steady-state health. **G17** device map. Meter pairing. GPIO / SHT11 (**C46**). **G26** cancelled.
+
+**Open:** none.
+
+**G25 DoD (stub):** HomeWizard, while off, rechecks each meter every `poll_secs` without ingest. The switch stays disabled until one answers; turning it on then ingests. An enable while the check is false is rejected. Water-Link stays clickable while **OFFLINE**, with the "not rechecked" tooltip when the switch is off; one poll decides **LIVE** or disable. Pi smoke both rows. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+---
+
+## ❌ G26 — Nightly re-enable — **Cancelled 2026-11-30**
+
+**Letter:** **G26**. **Pipeline:** Done (cancelled). Not a bugfix. No code.
+
+**Operator request (verbatim, 2026-11-30), then the drop:**
+
+> 3rd todo: what is needed to do a retry every night for all not-manually disabled integrations at, lets say 1:30 AM - your advice - if done, this should be a badge (yellow if re-enabbe at midnight didn't succeeed and green if it does)
+
+> G26: drop entirely
+
+No 01:30 retry. No result badge. **G14** stays as shipped: after an auto-kill, re-enable is manual. The stuck switches that made a manual retry impossible are **G25**.
 
 ---

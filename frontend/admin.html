@@ -42,16 +42,6 @@
 
         <div class="flex-1 w-full flex flex-col gap-6">
 
-            <template x-if="state.hardware.sensor_errors && state.hardware.sensor_errors.length > 0">
-                <div class="alert alert-error shadow-lg border-2 border-red-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11l2 2m0 0l2-2m-2 2v-4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    <div class="font-mono text-sm">
-                        <span class="font-bold uppercase">Hardware Bus Exception Dropped!</span> Faults logged on peripheral interfaces:
-                        <span class="badge badge-neutral mx-1 text-red-400 font-bold" x-text="state.hardware.sensor_errors.join(', ')"></span>
-                    </div>
-                </div>
-            </template>
-
             <div x-show="criticalAlerts && criticalAlerts.length > 0" x-cloak class="flex flex-col gap-2 w-full items-center">
                 <template x-for="msg in criticalAlerts" :key="msg.id">
                     <div class="bg-error text-error-content shadow-lg py-3 px-4 rounded-xl text-sm flex flex-row items-center justify-between flex-nowrap whitespace-normal w-[95vw] md:w-[50vw] gap-4">
@@ -272,11 +262,12 @@
                                 <div class="flex justify-between items-center p-3 bg-base-200 border border-base-300 rounded-box shadow-sm gap-2 min-w-0">
                                     <span class="text-base-400 uppercase font-bold text-[10px] truncate">Water-Link</span>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <span class="font-bold text-[10px]" :class="integrationStatusClass(state.system.waterlink_connected, state.system.waterlink_integration_enabled)" x-text="integrationStatusText(state.system.waterlink_connected, state.system.waterlink_integration_enabled)"></span>
+                                        <span class="font-bold text-[10px]"
+                                              :class="integrationStatusClass(state.system.waterlink_connected, state.system.waterlink_integration_enabled)"
+                                              :title="(!state.system.waterlink_connected && !state.system.waterlink_integration_enabled) ? 'Last portal poll failed. Not rechecked until you turn this on (one login, up to 90 s).' : ''"
+                                              x-text="integrationStatusText(state.system.waterlink_connected, state.system.waterlink_integration_enabled)"></span>
                                         <input type="checkbox" class="toggle toggle-success toggle-sm shadow" autocomplete="off"
-                                               :disabled="!state.system.waterlink_connected"
-                                               :class="!state.system.waterlink_connected ? 'opacity-50 cursor-not-allowed' : ''"
-                                               :checked="state.system.waterlink_connected && state.system.waterlink_integration_enabled"
+                                               :checked="state.system.waterlink_integration_enabled"
                                                @change="toggleWaterLink()" />
                                     </div>
                                 </div>

@@ -1,8 +1,9 @@
 # --- file: core/event_handlers/hardware_handlers.py ---
 import asyncio
+import uuid
 from typing import Any, Set, Tuple
 from loguru import logger
-from core.models import Event, EventType, format_device_ref
+from core.models import Event, EventType, device_name, format_device_ref
 from core.well_known_entities import ENTITY_SAUNA_HIGH, ENTITY_SAUNA_LOW
 from logic.alert_manager import AlertManager
 
@@ -123,16 +124,47 @@ async def handle_gpio_output_toggled(event: Event, manager: Any) -> Tuple[bool, 
     return state_changed, changed_domains
 
 
+def _probe_fault_label(manager: Any, idx: int) -> str:
+    """Banner/bell label locked for C46: idx plus display name."""
+    name = device_name(manager._state, idx, "")
+    if name:
+        return f"{idx} {name}"
+    return str(idx)
+
+
 async def handle_sensor_error(event: Event, manager: Any) -> Tuple[bool, Set[str]]:
+    """
+    C46: one open episode per probe.
+    Further failed reads bump ×N and move the timestamp. A good read (SENSOR_FAULT_CLOSED)
+    leaves the rows and the next failure starts a new line.
+    """
     payload = event.payload or {}
     state_changed = False
     changed_domains = set()
 
-    idx = payload.get("idx")
-    if idx not in manager._state.hardware.sensor_errors:
-        manager._state.hardware.sensor_errors.append(idx)
+    raw_idx = payload.get("idx")
+    try:
+        idx = int(raw_idx)
+    except (TypeError, ValueError):
+        return False, set()
+
+    idx_key = str(idx)
+    open_map = manager._state.hardware.sensor_fault_open
+    dedupe_id = open_map.get(idx_key)
+    if not dedupe_id:
+        dedupe_id = str(uuid.uuid4())[:8]
+        open_map[idx_key] = dedupe_id
         state_changed = True
         changed_domains.add("hardware")
+
+    label = _probe_fault_label(manager, idx)
+    ch, dom = AlertManager.process_alert(
+        manager._state,
+        f"🔴 Hardware Bus Exception Dropped! {label}",
+        dedupe_id=dedupe_id,
+    )
+    state_changed |= ch
+    changed_domains |= dom
 
     # Sauna SHT probes (ceiling + bench)
     sauna_probe_idxs = {
@@ -148,3 +180,19 @@ async def handle_sensor_error(event: Event, manager: Any) -> Tuple[bool, Set[str
         manager.dispatch(Event(type=EventType.SAUNA_OFF))
 
     return state_changed, changed_domains
+
+
+async def handle_sensor_fault_closed(event: Event, manager: Any) -> Tuple[bool, Set[str]]:
+    """C46: a good read closes the episode. Banner and bell rows stay until restart."""
+    payload = event.payload or {}
+    raw_idx = payload.get("idx")
+    try:
+        idx_key = str(int(raw_idx))
+    except (TypeError, ValueError):
+        return False, set()
+
+    open_map = manager._state.hardware.sensor_fault_open
+    if idx_key not in open_map:
+        return False, set()
+    open_map.pop(idx_key, None)
+    return True, {"hardware"}

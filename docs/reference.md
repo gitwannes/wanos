@@ -90,7 +90,7 @@ Birth is automatic; ids freeze after first assignment. Hardware replace keeps `e
 
 **hardware/** (Local Peripherals)
 * `actuators.py`: GPIO outputs — safety contactor arming; sauna U/V/W **software PWM** at `config.sauna.pwm_freq` (default **0.5 Hz** so 1% MOD = one full 50 Hz sinus for ZC SSRs); IR **`lgpio.tx_pwm`** with stepped duty/freq (see [sauna-ir.md](sauna-ir.md) §1.1a).
-* `sensors.py`: Production worker loop handling physical SHT11 bus scanning and consecutive hardware timeout counters.
+* `sensors.py`: Production worker loop handling physical SHT11 bus scanning and consecutive hardware timeout counters. **C46:** after two failed reads, a critical banner+bell line (`idx` + name, timestamp, **×N** on further failed polls). A good read keeps those lines and closes the episode; the next failure is a new line. Restart clears them.
 * `simulator.py`: Lab Mode thermodynamics loop executing 2-second physics iterations, water accretion ticks, and cyclic day/night weather trends.
 
 **logic/** (Pure Business Rules & Background Services)
@@ -118,8 +118,8 @@ Birth is automatic; ids freeze after first assignment. Hardware replace keeps `e
 * `hue.py`: Local Philips Hue Bridge API v2 SSE/HTTP client.
 * `epson.py`: TCP control for Epson projectors.
 * `lg.py`: LG webOS TV (**G16** ✅; **G20** OFF latch) — WOL + SSAP power poll + commanded-OFF latch (poll ON suppressed while SSAP stays open after WanOS OFF) + fixed app catalog launch. Product: [`docs/integration_lg.md`](integration_lg.md).
-* `homewizard.py`: HomeWizard Energy (**G10** ✅; health **G21** ✅) — Local API v2 poll (aiohttp) for P1 / PV → `810xx` (gauges as host history). Shared session + poll-staleness health (`3×poll_secs`) + 3-fail host hysteresis. Product: [`docs/integration_homewizard.md`](integration_homewizard.md). Scout: `helpers/homewizard_discovery.py`. Map UI → **G17**.
-* `waterlink.py` / `waterlink_client.py`: Water-Link portal meter (**G24** ✅) — poll every `poll_interval_hours` → idx **82001** fluid; health = **2 consecutive** poll fails; Admin enable; Explorer/History display **m³**. Scout **G23** ✅ (`waterlink_scout.py`). Product: [`docs/integration_waterlink.md`](integration_waterlink.md).
+* `homewizard.py`: HomeWizard Energy (**G10** ✅; health **G21** ✅; re-enable **G25**) — Local API v2 poll (aiohttp) for P1 / PV → `810xx` (gauges as host history). Shared session + poll-staleness health (`3×poll_secs`) + 3-fail host hysteresis. While off, the same GET runs every `poll_secs` without ingest; the Admin switch stays disabled until one meter answers. Product: [`docs/integration_homewizard.md`](integration_homewizard.md). Scout: `helpers/homewizard_discovery.py`. Map UI → **G17**.
+* `waterlink.py` / `waterlink_client.py`: Water-Link portal meter (**G24** ✅; re-enable **G25**) — poll every `poll_interval_hours` → idx **82001** fluid; health = **2 consecutive** poll fails; Admin enable stays clickable after auto-kill. **OFFLINE** + switch off shows a tooltip that the portal has not been rechecked. Explorer/History display **m³**. Scout **G23** ✅ (`waterlink_scout.py`). Product: [`docs/integration_waterlink.md`](integration_waterlink.md).
 * Power dashboard bridge (**W2** Done 2026-11-06): `core/bridge_api_key.py` + `core/bridge_sensors.py`; `GET/POST /api/bridge/*` (machine Bearer key, role `bridge`; sensors include `updated_unix`); Admin Site info Generate. Product: [`docs/integration_power_bridge.md`](integration_power_bridge.md).
 
 ---

@@ -226,7 +226,8 @@ function wanosApp() {
                 gpio_output_enabled: false,
                 simulations_enabled: false, // Master switch for the physics engine
                 safety_pin_active: false, // Hardwired GPIO. Instantly verified locally, safe to default false.
-                sensor_errors: []
+                sensor_errors: [],
+                sensor_fault_open: {}
             },
             // PESSIMISTIC UI ARCHITECTURE: All devices are initialized empty.
             // The Frontend remains completely agnostic until the Python backend
@@ -1625,6 +1626,7 @@ function wanosApp() {
             }
 
             if (!fullState.hardware.sensor_errors) fullState.hardware.sensor_errors = [];
+            if (!fullState.hardware.sensor_fault_open) fullState.hardware.sensor_fault_open = {};
             fullState.sauna.modulation_pwm = fullState.sauna.modulation_pwm ?? 0;
 
             // Alpine Reactivity Preservation
@@ -1765,6 +1767,7 @@ function wanosApp() {
             }
             if (domain === "hardware") {
                 if (!payload.sensor_errors) payload.sensor_errors = [];
+                if (!payload.sensor_fault_open) payload.sensor_fault_open = {};
             }
             if (domain === "c18_commit") {
                 // C18: apply/revert RAM for Control rows; bypass uiLocks (clicked optimistic snap-back).

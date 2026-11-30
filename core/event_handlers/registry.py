@@ -9,7 +9,7 @@ from .integration_handlers import (
 )
 from .hardware_handlers import (
     handle_hardware_bus_health_updated, handle_sht11_toggled, handle_gpio_input_toggled,
-    handle_gpio_output_toggled, handle_sensor_error
+    handle_gpio_output_toggled, handle_sensor_error, handle_sensor_fault_closed
 )
 from .telemetry_handlers import (
     handle_power_updated, handle_homewizard_metric, handle_waterlink_metric,
@@ -61,6 +61,7 @@ EVENT_ROUTERS = {
     "GPIO_INPUT_TOGGLED": handle_gpio_input_toggled,
     "GPIO_OUTPUT_TOGGLED": handle_gpio_output_toggled,
     "SENSOR_ERROR": handle_sensor_error,
+    "SENSOR_FAULT_CLOSED": handle_sensor_fault_closed,
     "NVRAM_FLUSH_TRIGGER": handle_nvram_flush_trigger,
 
     "POWER_UPDATED": handle_power_updated,

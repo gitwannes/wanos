@@ -87,13 +87,23 @@ class HardwareSensors:
                         # If we got this far without throwing an exception, the physical bus is alive!
                         any_sensor_replied = True
 
-                        # ⚡ STATE-CHANGE LOGGING: Only log on initial boot or recovery transition
+                        # ⚡ STATE-CHANGE LOGGING: Only log on initial boot or recovery transition.
+                        # C46: the first good read after a fault closes that episode.
+                        # The banner and bell lines stay; the next failure is a new line.
                         if sensor_status.get(node.idx) is not True:
+                            was_dead = sensor_status.get(node.idx) is False
                             await self.logger.info(
                                 f"🟢 SHT11 sensor active: "
                                 f"{format_device_ref(self.state_manager._state, node.idx)}."
                             )
                             sensor_status[node.idx] = True
+                            if was_dead:
+                                self.state_manager.dispatch(
+                                    Event(
+                                        type=EventType.SENSOR_FAULT_CLOSED,
+                                        payload={"idx": node.idx},
+                                    )
+                                )
 
                         error_counters[node.idx] = 0
 

@@ -221,7 +221,6 @@ async def handle_homewizard_toggled(event: Event, manager: Any) -> Tuple[bool, S
     is_enabled = payload.get("enabled", False)
 
     bridge = getattr(manager, "homewizard_bridge", None)
-    # Soft gate: only require the bridge object (hosts may still be catching up).
     if is_enabled and bridge is None:
         await manager.logger.warning(
             "🟡 [HomeWizard] Command rejected: bridge not loaded "
@@ -235,11 +234,32 @@ async def handle_homewizard_toggled(event: Event, manager: Any) -> Tuple[bool, S
         changed_domains |= dom
         return state_changed, changed_domains
 
+    # Readiness is the last measurement, including the disabled probe.
+    # Boot still passes: start() seeds last-OK when a token exists.
+    if (
+        is_enabled
+        and bridge is not None
+        and hasattr(bridge, "_health_ok")
+        and not bridge._health_ok()
+    ):
+        await manager.logger.warning(
+            "🟡 [HomeWizard] Command rejected: meters are not ready."
+        )
+        ch, dom = AlertManager.process_alert(
+            manager._state,
+            "🟡 Command rejected: HomeWizard is offline.",
+        )
+        state_changed |= ch
+        changed_domains |= dom
+        return state_changed, changed_domains
+
     manager._state.system.homewizard_integration_enabled = is_enabled
     if bridge is not None and hasattr(bridge, "set_enabled"):
         bridge.set_enabled(bool(is_enabled))
-    # Mirror process-up so Admin is not stuck OFFLINE waiting for first health ping
-    if is_enabled:
+    # Enable is only accepted when a meter already answered, so the badge
+    # follows that check. The rearm hold is unused on the Admin path.
+    rearm = bool(is_enabled and bridge is not None and getattr(bridge, "awaiting_enable_poll", False))
+    if is_enabled and not rearm:
         manager._state.system.homewizard_connected = True
         if bridge is not None:
             bridge.is_connected = True
@@ -283,13 +303,18 @@ async def handle_waterlink_toggled(event: Event, manager: Any) -> Tuple[bool, Se
     manager._state.system.waterlink_integration_enabled = is_enabled
     if bridge is not None and hasattr(bridge, "set_enabled"):
         bridge.set_enabled(bool(is_enabled))
-    if is_enabled:
+    # G25 re-enable clears the streak inside set_enabled and stays OFFLINE
+    # until that poll returns. Boot still mirrors process-up.
+    rearm = bool(is_enabled and bridge is not None and getattr(bridge, "awaiting_enable_poll", False))
+    if is_enabled and not rearm:
         manager._state.system.waterlink_connected = True
         if bridge is not None:
             bridge.is_connected = True
-            # Reset fail streak so Admin is not stuck OFFLINE after a prior kill.
-            if hasattr(bridge, "_fail_streak"):
-                bridge._fail_streak = 0
+    elif is_enabled and bridge is not None and hasattr(bridge, "_fail_streak"):
+        # set_enabled already zeroed a tripped streak; keep the handler's clear
+        # so a later health tick cannot see the old kill streak.
+        if bridge._fail_streak >= 2:
+            bridge._fail_streak = 0
     state_changed = True
     changed_domains.add("system")
 

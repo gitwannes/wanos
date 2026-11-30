@@ -10,6 +10,10 @@ Health (A+B+D, 2026-09-22):
   A — connected = last successful poll within 3 * poll_secs (no 2s HTTPS probe).
   B — one shared ClientSession, connector limit=1, per-host lock.
   D — host online/offline INFO only after 3 consecutive poll failures (or recovery).
+
+While the integration is off, the same GET still runs every poll_secs and
+does not ingest. One HTTP 200 makes Admin READY, DISABLED. The switch stays
+disabled until that check says a meter answered.
 """
 
 from __future__ import annotations
@@ -103,6 +107,10 @@ class HomeWizardBridge:
         self._poll_task: Optional[asyncio.Task] = None
         self._integration_enabled = False
         self.is_connected = False
+        # G25: set when Admin re-enables after health is already stale.
+        # HealthMonitor must not strike until that poll returns.
+        self.awaiting_enable_poll = False
+        self._wake: asyncio.Event = asyncio.Event()
         # host -> last status label (online | offline (...) | no_token | http_N | ...)
         self._host_status: Dict[str, str] = {}
         # host -> monotonic timestamp of last successful measurement
@@ -261,7 +269,24 @@ class HomeWizardBridge:
 
     def set_enabled(self, enabled: bool) -> None:
         """Mirror Admin integration enable into the poll gate."""
+        was = self._integration_enabled
         self._integration_enabled = bool(enabled)
+        if not enabled:
+            self.awaiting_enable_poll = False
+            return
+        if not was and self._health_ok():
+            # Readiness check already passed. Ingest on the next loop turn.
+            self._wake.set()
+            return
+        # Handler rejects Admin enable while health is false. If set_enabled
+        # is still called after a real miss, hold strikes until that poll returns.
+        if not was:
+            had_activity = any(self._fail_streak.values()) or bool(self._host_status)
+            if had_activity:
+                self.awaiting_enable_poll = True
+                for host in self._by_host:
+                    self._fail_streak[host] = 0
+                self._wake.set()
 
     def apply_reload(self, config: Any) -> None:
         """Hot-reload config map (full CONFIG_RELOAD)."""
@@ -291,22 +316,58 @@ class HomeWizardBridge:
         )
         return ok
 
+    def _finish_enable_poll(self, ok: bool) -> None:
+        """G25: the poll woken by re-enable decides LIVE vs disable. One attempt."""
+        if not self.awaiting_enable_poll:
+            return
+        self.awaiting_enable_poll = False
+        if ok:
+            return
+        self.state_manager.dispatch(
+            Event(
+                type=EventType.HOMEWIZARD_TOGGLED,
+                payload={
+                    "enabled": False,
+                    "error_msg": "HomeWizard poll failed after re-enable. Integration disabled.",
+                },
+            )
+        )
+
     async def _poll_loop(self) -> None:
-        """Forever poll while started; skip work when integration disabled."""
+        """Poll forever. Disabled passes are readiness checks (no ingest)."""
         while True:
             try:
-                if self._integration_enabled:
-                    await self._poll_once()
-                await asyncio.sleep(max(5.0, float(self.poll_secs)))
+                # Drop a wake that arrived before this pass. A wake during the
+                # GET means enable landed mid-probe: loop again and ingest.
+                self._wake.clear()
+                ingest = self._integration_enabled
+                ok = await self._poll_once(ingest=ingest)
+                if ingest:
+                    self._finish_enable_poll(ok)
+                if self._wake.is_set():
+                    continue
+                try:
+                    await asyncio.wait_for(
+                        self._wake.wait(),
+                        timeout=max(5.0, float(self.poll_secs)),
+                    )
+                except asyncio.TimeoutError:
+                    pass
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
                 logger.error(f"{LOG_TAG} Poll loop error: {exc}")
+                self._finish_enable_poll(False)
 
-    async def _poll_once(self) -> None:
-        """Fetch measurement per host and dispatch per mapped field."""
+    async def _poll_once(self, ingest: bool = True) -> bool:
+        """
+        GET /api/measurement per host. True if any host answered HTTP 200.
+
+        ingest True stores mapped fields. ingest False is the disabled
+        readiness check: same GET, last-OK / fail streak updated, no metrics.
+        """
         if not self._by_host:
-            return
+            return False
         tokens = _load_tokens(self.token_file)
         session = await self._ensure_session()
         any_ok = False
@@ -353,6 +414,8 @@ class HomeWizardBridge:
                 continue
             self._note_success(host)
             any_ok = True
+            if not ingest:
+                continue
             for idx, field, name, dtype in metrics:
                 value = extract_measurement_field(measurement, field)
                 if value is None:
@@ -360,11 +423,12 @@ class HomeWizardBridge:
                 self._dispatch_metric(idx, value, name, dtype)
         # Steady-state success summary every poll_secs - DEBUG only
         logger.debug(
-            f"{LOG_TAG} poll done any_ok={any_ok} "
+            f"{LOG_TAG} {'poll' if ingest else 'ready-check'} done any_ok={any_ok} "
             f"hosts={dict(self._host_status)}"
         )
         if self._integration_enabled:
             self.is_connected = self._health_ok()
+        return any_ok
 
     def _dispatch_metric(
         self,

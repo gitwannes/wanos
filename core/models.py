@@ -14,6 +14,8 @@ class EventType(str, Enum):
     KWH_PULSE = "KWH_PULSE"
     DOOR_CHANGED = "DOOR_CHANGED"
     SENSOR_ERROR = "SENSOR_ERROR"
+    # C46: a later good SHT11 read closes the open fault episode (lines stay).
+    SENSOR_FAULT_CLOSED = "SENSOR_FAULT_CLOSED"
     BATH1_VENT_LOCK_EXPIRED = "BATH1_VENT_LOCK_EXPIRED"  # Fired when the bathroom vent minimum runtime ends
     ALERT_DISMISSED = "ALERT_DISMISSED"  # General error message on top of the UI
     # C8: UI banner/bell dismiss → wanos.log info only (does not remove alert from state)
@@ -407,7 +409,11 @@ class HardwareState(BaseModel):
 
     simulations_enabled: bool = False  # Master switch for thesimulation engine
     safety_pin_active: bool = False
+    # Legacy idx list. C46 no longer renders this; episodes are bell/banner alerts.
     sensor_errors: List[str] = Field(default_factory=list)
+    # C46: idx string -> alert dedupe_id while that probe's fault episode is open.
+    # A good read removes the key and leaves the alert rows in place.
+    sensor_fault_open: Dict[str, str] = Field(default_factory=dict)
 
 
 class DoorsState(BaseModel):

@@ -167,10 +167,12 @@ class HealthMonitor:
                 lg_bridge = getattr(sm, "lg_bridge", None)
                 lg_conn = bool(lg_bridge and getattr(lg_bridge, "is_connected", False))
 
-                # HomeWizard: staleness of last successful poll (no live HTTPS every 2s)
+                # HomeWizard: staleness of last successful poll (no live HTTPS every 2s).
+                # G25: a re-enable poll is in flight — report OFFLINE and do not strike.
                 hw_bridge = getattr(sm, "homewizard_bridge", None)
+                hw_pending = bool(hw_bridge and getattr(hw_bridge, "awaiting_enable_poll", False))
                 hw_conn = False
-                if hw_bridge is not None:
+                if hw_bridge is not None and not hw_pending:
                     try:
                         hw_conn = bool(await hw_bridge.ping())
                         hw_bridge.is_connected = hw_conn
@@ -181,10 +183,12 @@ class HealthMonitor:
                         except Exception:
                             pass
 
-                # Water-Link: 2 consecutive poll fails (no portal ping every 2s)
+                # Water-Link: 2 consecutive poll fails (no portal ping every 2s).
+                # G25: a re-enable poll is in flight — report OFFLINE and do not strike.
                 wl_bridge = getattr(sm, "waterlink_bridge", None)
+                wl_pending = bool(wl_bridge and getattr(wl_bridge, "awaiting_enable_poll", False))
                 wl_conn = False
-                if wl_bridge is not None:
+                if wl_bridge is not None and not wl_pending:
                     try:
                         wl_conn = bool(await wl_bridge.ping())
                         wl_bridge.is_connected = wl_conn
@@ -228,10 +232,10 @@ class HealthMonitor:
                 # Do not strike LG on TV-off; only if bridge itself is down while configured
                 self.strikes["lg"] = 0 if lg_conn or lg_bridge is None else self.strikes["lg"] + 1
                 self.strikes["homewizard"] = (
-                    0 if hw_conn or hw_bridge is None else self.strikes["homewizard"] + 1
+                    0 if hw_conn or hw_bridge is None or hw_pending else self.strikes["homewizard"] + 1
                 )
                 self.strikes["waterlink"] = (
-                    0 if wl_conn or wl_bridge is None else self.strikes["waterlink"] + 1
+                    0 if wl_conn or wl_bridge is None or wl_pending else self.strikes["waterlink"] + 1
                 )
 
                 # Z-Wave USB drop is fatal immediately (1 strike). Web/Data drops get 3 strikes (network blips).

@@ -40,6 +40,9 @@ class WaterLinkBridge:
         self.is_connected = False
         self._fail_streak: int = 0
         self._force_poll = False
+        # G25: set when Admin re-enables after the fail streak already tripped.
+        # HealthMonitor must not strike until that poll returns.
+        self.awaiting_enable_poll = False
         self._session: Optional[ClientSession] = None
         self._apply_config(config)
 
@@ -134,7 +137,14 @@ class WaterLinkBridge:
         """Mirror Admin integration enable into the poll gate."""
         was = self._integration_enabled
         self._integration_enabled = bool(enabled)
-        if self._integration_enabled and not was:
+        if not enabled:
+            self.awaiting_enable_poll = False
+            return
+        if not was:
+            # Streak still at the kill threshold: this enable is a re-arm, not boot.
+            if self._fail_streak >= FAIL_HYSTERESIS:
+                self.awaiting_enable_poll = True
+                self._fail_streak = 0
             self._force_poll = True
 
     def apply_reload(self, config: Any) -> None:
@@ -158,12 +168,30 @@ class WaterLinkBridge:
         )
         return ok
 
+    def _finish_enable_poll(self, ok: bool) -> None:
+        """G25: the poll woken by re-enable decides LIVE vs disable. One attempt."""
+        if not self.awaiting_enable_poll:
+            return
+        self.awaiting_enable_poll = False
+        if ok:
+            return
+        self.state_manager.dispatch(
+            Event(
+                type=EventType.WATERLINK_TOGGLED,
+                payload={
+                    "enabled": False,
+                    "error_msg": "Water-Link poll failed after re-enable. Integration disabled.",
+                },
+            )
+        )
+
     async def _poll_loop(self) -> None:
         """Forever poll while started; chunked sleep so enable can wake early."""
         while True:
             try:
                 if self._integration_enabled:
-                    await self._poll_once()
+                    ok = await self._poll_once()
+                    self._finish_enable_poll(ok)
                 waited = 0.0
                 target = self.poll_interval_secs
                 while waited < target:
@@ -180,17 +208,18 @@ class WaterLinkBridge:
                 raise
             except Exception as exc:
                 logger.error(f"{LOG_TAG} Poll loop error: {exc}")
+                self._finish_enable_poll(False)
                 await asyncio.sleep(SLEEP_CHUNK_SECS)
 
-    async def _poll_once(self) -> None:
+    async def _poll_once(self) -> bool:
         """Full headless login + meter GET; dispatch absolute fluid m3."""
         user, password = self._credentials()
         if not user or not password:
             self._note_failure("missing WATERLINK_USER / WATERLINK_PASSWORD")
-            return
+            return False
         if not self.meter_id:
             self._note_failure("missing waterlink.meter_id in config")
-            return
+            return False
 
         session = await self._ensure_session()
         client = WaterLinkPortalClient(
@@ -207,12 +236,12 @@ class WaterLinkBridge:
             self._note_failure(detail)
             # Fresh cookies next attempt (login state may be poisoned).
             await self._close_session()
-            return
+            return False
 
         total_m3 = telemetry.get("total_m3")
         if total_m3 is None:
             self._note_failure("meterReading missing or unparsable")
-            return
+            return False
 
         self._note_success()
         logger.info(
@@ -231,3 +260,4 @@ class WaterLinkBridge:
                 },
             )
         )
+        return True
