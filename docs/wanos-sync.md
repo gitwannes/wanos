@@ -16,7 +16,7 @@ Samba is **not used** (Ops7: do not install on fresh main Pi). Sync does not use
 | Side | Tool |
 |------|------|
 | PC → Pi live | This repo: `helpers\wanos-sync.bat … wlw` |
-| Pi clone → Pi live | This repo: `helpers/wlw-sync.sh` (`test` / `run` / `info`) — reads **`wanos-sync.config.txt`**. Deploy via main `run` first. |
+| Pi clone → Pi live | This repo: `helpers/wlw-sync.sh` (`test` / `run` / `info`) — reads **`wanos-sync.config.txt`**. `-v` lists copy and delete paths; unchanged stays a count. Deploy via main `run` first. |
 
 be90webserver has **no** sync script — do not re-add `helpers/wlw-sync.sh` there.
 

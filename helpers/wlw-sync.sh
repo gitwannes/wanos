@@ -8,7 +8,7 @@
 # Compare by checksum, not modification time (a checkout stamps new times).
 #   rsync -a --checksum --no-times --delete
 # Default output: copy / delete / unchanged counts. No path list.
-# -v lists copy, delete, and unchanged paths under separate headings.
+# -v lists copy and delete paths. Unchanged stays a count.
 # No SSH, no log pull, no SQLite pull, no bootstrap.
 #
 # Modes:
@@ -34,7 +34,17 @@ set -euo pipefail
 SOURCE="/home/wannes/git/be90webserver"
 DEST="/home/wannes/be90webserver"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Follow symlinks (~/wlw-sync.sh -> helpers/wlw-sync.sh) so the config is
+# the wanos-sync.config.txt next to the real script, not next to the link.
+_SELF_SRC="${BASH_SOURCE[0]}"
+if command -v readlink >/dev/null 2>&1; then
+    _RESOLVED="$(readlink -f "${_SELF_SRC}" 2>/dev/null || true)"
+    if [[ -n "${_RESOLVED}" ]]; then
+        _SELF_SRC="${_RESOLVED}"
+    fi
+fi
+SCRIPT_DIR="$(cd "$(dirname "${_SELF_SRC}")" && pwd)"
+unset _SELF_SRC _RESOLVED
 CONFIG_FILE="${SCRIPT_DIR}/wanos-sync.config.txt"
 
 EXCLUDE_DIRS=()
@@ -45,7 +55,7 @@ usage() {
     echo "  test   Dry-run mirror (rsync -n). Counts copies, deletes, unchanged." >&2
     echo "  run    Mirror ${SOURCE}/ --> ${DEST}/" >&2
     echo "  info   Clone state, and git commands to pull or check out a branch." >&2
-    echo "  -v     With test or run: list copy, delete, and unchanged paths." >&2
+    echo "  -v     With test or run: list copy and delete paths. Unchanged stays a count." >&2
     echo "  Config: ${CONFIG_FILE}" >&2
 }
 
@@ -157,55 +167,14 @@ files_word() {
     fi
 }
 
-# True when a relative path matches mirror excludes (same rules as rsync / PS).
-path_is_excluded() {
-    local rel="$1"
-    local base segment d f
-    local -a parts
-    base="${rel##*/}"
-    for f in "${EXCLUDE_FILES[@]}"; do
-        # shellcheck disable=SC2254
-        case "$base" in
-            $f) return 0 ;;
-        esac
-    done
-    IFS='/' read -r -a parts <<< "$rel"
-    for segment in "${parts[@]}"; do
-        [ -z "$segment" ] && continue
-        for d in "${EXCLUDE_DIRS[@]}"; do
-            # shellcheck disable=SC2254
-            case "$segment" in
-                $d) return 0 ;;
-            esac
-        done
-    done
-    return 1
-}
-
-# Sorted relative paths of regular files under src after excludes.
-list_source_files() {
-    local src="$1"
-    local out="$2"
-    local f rel
-    : >"$out"
-    while IFS= read -r -d '' f; do
-        rel="${f#"$src"/}"
-        if path_is_excluded "$rel"; then
-            continue
-        fi
-        printf '%s\n' "$rel"
-    done < <(find "$src" -type f -print0) | LC_ALL=C sort -u >"$out"
-}
-
 # Itemize + --stats from rsync. Count content copies, deletes, unchanged.
-# With verbose=1, list copy / delete / unchanged under separate headings.
+# With verbose=1, list copy and delete paths. Unchanged stays a count.
 print_mirror_summary() {
     local dry="$1"
     local itemize="$2"
     local verbose="$3"
-    local source_list="$4"
     local copies deletes source_regs unchanged
-    local copy_list delete_list unchanged_list
+    local copy_list delete_list
     copies=$(grep -cE '^[<>]f' "$itemize" || true)
     deletes=$(grep -cE '^\*deleting' "$itemize" || true)
     copies=${copies:-0}
@@ -221,17 +190,8 @@ print_mirror_summary() {
     if [ "$verbose" = "1" ]; then
         copy_list=$(mktemp)
         delete_list=$(mktemp)
-        unchanged_list=$(mktemp)
         sed -n 's/^[<>]f[^ ]* //p' "$itemize" | LC_ALL=C sort -u >"$copy_list"
         sed -n 's/^\*deleting  *//p' "$itemize" | LC_ALL=C sort -u >"$delete_list"
-        # Unchanged = source files not in the copy list.
-        if [ -s "$source_list" ]; then
-            LC_ALL=C sort -u -o "$source_list" "$source_list"
-            LC_ALL=C sort -u -o "$copy_list" "$copy_list"
-            LC_ALL=C comm -23 "$source_list" "$copy_list" >"$unchanged_list"
-        else
-            : >"$unchanged_list"
-        fi
 
         echo "--- copy ---"
         if [ -s "$copy_list" ]; then
@@ -245,14 +205,8 @@ print_mirror_summary() {
         else
             echo "(none)"
         fi
-        echo "--- unchanged ---"
-        if [ -s "$unchanged_list" ]; then
-            cat "$unchanged_list"
-        else
-            echo "(none)"
-        fi
         echo ""
-        rm -f "$copy_list" "$delete_list" "$unchanged_list"
+        rm -f "$copy_list" "$delete_list"
     fi
 
     if [ "$copies" = "0" ] && [ "$deletes" = "0" ]; then
@@ -299,20 +253,14 @@ mirror() {
         excludes+=("$ex")
     done < <(rsync_excludes)
 
-    local itemize source_list
+    local itemize
     itemize=$(mktemp)
-    source_list=$(mktemp)
-    if [ "$verbose" = "1" ]; then
-        list_source_files "$src" "$source_list"
-    else
-        : >"$source_list"
-    fi
     if ! rsync "${args[@]}" "${excludes[@]}" "${src}/" "${dst}/" >"$itemize"; then
-        rm -f "$itemize" "$source_list"
+        rm -f "$itemize"
         exit 1
     fi
-    print_mirror_summary "$dry" "$itemize" "$verbose" "$source_list"
-    rm -f "$itemize" "$source_list"
+    print_mirror_summary "$dry" "$itemize" "$verbose"
+    rm -f "$itemize"
 }
 
 show_info() {
@@ -341,8 +289,8 @@ show_info() {
     echo ""
     echo "The mirror copies this working tree as it sits, including uncommitted"
     echo "files. test and run compare contents (not timestamps). Default output"
-    echo "is counts (copy / delete / unchanged); -v lists those paths under"
-    echo "separate headings. They do not fetch, pull, or check out."
+    echo "is counts (copy / delete / unchanged); -v lists copy and delete paths."
+    echo "Unchanged stays a count. They do not fetch, pull, or check out."
     echo ""
     echo "--- update the current branch from GitHub ---"
     echo "git -C ${src} pull"
