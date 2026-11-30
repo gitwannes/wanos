@@ -2,7 +2,7 @@
 
 Make WanOS **usable for another house**: engine stays generic; **home-specific** facts live only in clearly marked config (and docs). Today much of Borsbeek is YAML **and** duplicated in Python/HTML.
 
-**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** triaged **2026-11-30** — kickoff locked; part1 code landed; **P5 folded into P4** (checksum/LF align locks **2026-11-30**). Not the portability epic.
+**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** Done **2026-11-30**. **P5** code landed **2026-11-30** (smoke open). Not the portability epic.
 
 **Related:** Cursor rule [`.cursor/rules/general-purpose-code.mdc`](../../.cursor/rules/general-purpose-code.mdc). Sauna/IR handlers vs automations → **B17** (subset; do not double-implement). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -212,82 +212,62 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 
 ---
 
-## 📋 P4 — sync: repo word + Pi WanOS mirror; PC checksum/LF align 🔜 TODO
+## P4 — sync: repo word + Pi WanOS mirror; PC checksum/LF align — Done 2026-11-30
 
-**Letter:** **P4**. **Sequence** #50 (parallel — no Ops7 prereq). **Affinity:** Portability / deploy tooling (same tools as **P2** / **P3**). Size **mid**. **Not** a bugfix. **Triaged 2026-11-30.** **Kickoff locked 2026-11-30** (repo-word) + **extended 2026-11-30** (checksum/LF; folded former **P5**). **Part1 + part2 code landed 2026-11-30**. Not closed — operator smoke (`test`/`run`) + live CRLF heal still open.
+**Letter:** **P4**. Size **mid**. **Close-out 2026-11-30.** (Former folded “P5 checksum/LF” lives here as part2.)
 
-**Operator request (verbatim, 2026-11-30) — part1:**
+**Shipped summary:**
 
-> triage a change to the cli & pc sync tools: both should act the same: always provide repo sync, so no PC sync tool wanos default-sp wanos-sync.bat run wanos - also add to the cli tool the same swithes: test/run and wanos/wlw -- assess & kickoff
+* PC + Pi sync require repo word (`wanos` / `wlw`; PC also `lcd`). Pi `helpers/wlw-sync.sh` mirrors WanOS and WLW clone → live.
+* PC mirrors for **wanos** / **lcd** / **wlw** use `--checksum --no-times`.
+* One LF-normalize SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]`; normalize skips `[MirrorExclude*]`; `test` count (verbose = paths).
+* Matching `.gitattributes` in wanos + be90; product docs + both `wlw-sync-pair.mdc` updated.
 
-> ok, info requires repo as well, that is more clearly
+**Product reference:** [`../wanos-sync.md`](../wanos-sync.md) · be90 `docs/wlw-sync.md` · config `helpers/wanos-sync.config.txt`.
 
-**Operator request (verbatim, 2026-11-30) — part2 (was P5, folded):**
-
-> check synctool - why would the cli synctool copy lots more files (all?) and the PC synctool only the changed ones:
-
-> for wlw, both PC and pi cli synctool pushes the same changed files - what is different from wanos and what would need to change to align everything?
-
-> triage & kickoff - give open Qs
-
-**Kickoff answers (verbatim summary, 2026-11-30):** 1 LCD yes · 2 add WanOS types + match WLW to extended set; uniform config-set · 3 normalize LICENSE · 4 same as wlw on test · 5 operator heals live · 6 fold into P4.
-
-**Confirmed on Pi (2026-11-30):** `~/git/wanos/main.py` is LF; `~/wanos/main.py` is CRLF.
-
-### Prereqs
-
-**P2** is Done (shared `[MirrorExclude*]` + Pi `helpers/wlw-sync.sh` in this repo only). No Ops7 dependency. Parallel to **C46** / **G25**.
-
-### Verified facts
-
-* Part1 (landed): bare `test`/`run` errors; repo word required; Pi `wlw-sync.sh` mirrors `wanos` and `wlw`; PC also `lcd`.
-* Pre-part2: WLW PC checksum + broad LF; WanOS/LCD PC mtime + `*.sh` only → CRLF on live. Part2: all PC mirrors checksum; LF set in config.
-
-### Locked 2026-11-30 (part1)
-
-| # | Lock |
-|---|---|
-| 1 | **LCD** stays a PC-only target (`wanos-sync.bat test\|run lcd`). Not a Pi CLI switch. |
-| 2 | Pi tool stays **mirror-only**. PC `run wanos` / `run wlw` keep today's pull + logcopy. |
-| 3 | Bare `test` and bare `run` are errors on both tools. Repo word is required: `wanos` or `wlw` (PC also `lcd`). |
-| 4 | *(superseded by lock 8)* |
-| 5 | Pi `info` stays and **requires** a repo word: `info wanos` or `info wlw`. |
-| 6 | `push`, `pull`, `logcopy`, `diff`, `verbose`, and `codeimport` stay **PC-only**. |
-| 7 | Pi script name stays `helpers/wlw-sync.sh`. |
-
-### Locked 2026-11-30 (part2 — former P5)
-
-| # | Lock |
-|---|---|
-| 8 | PC mirrors for **`wanos`**, **`lcd`**, and **`wlw`** all use `--checksum --no-times` (same as Pi `wlw-sync.sh`). Supersedes part1 lock 4 (“PC WanOS stays mtime”). |
-| 9 | **One uniform LF-normalize set** in `helpers/wanos-sync.config.txt` (PC-read; all three repo words). Drop the hardcoded `$WlwLfNormalizeExtensions`-only path. Pi `wlw-sync.sh` keeps reading excludes only (no normalize on Pi). |
-| 10 | **Extensions (locked union):** current WLW set (`.sh`, `.php`, `.js`, `.css`, `.svg`, `.csv`, `.py`, `.txt`, `.conf`, `.inc`, `.service`, `.timer`, `.sudoers`, `.json`, `.html`, `.htm`) **plus** `.yaml`, `.yml`, `.bash`, `.webmanifest`. **Basenames:** `LICENSE`. No `*.md` (mirror-excluded). |
-| 11 | PC `test` for **wanos** / **lcd** / **wlw** all LF-normalize-preview like today’s WLW `test` (dry-run: show what would convert; no write when dry-run). `run` / `push` / `codeimport` write. |
-| 12 | **`.gitattributes`:** WanOS and be90 both `eol=lf` for the locked extension set (keep in sync with the config section). |
-| 13 | **Docs / rules:** `docs/wanos-sync.md` + be90 `docs/wlw-sync.md` + both `wlw-sync-pair.mdc` copies updated for checksum on all PC mirrors + shared LF config. |
-| 14 | **Live heal:** operator-owned after ship (not agent DoD). |
-
-**Config shape (lock 9):** e.g. `[LfNormalizeExtensions]` (one ext per line, with or without dot) + `[LfNormalizeBasenames]` (`LICENSE`). Exact section names at implement — one SSoT file already used by PC + Pi excludes.
-
-Pi `wanos` path unchanged: `/home/wannes/git/wanos/` → `/home/wannes/wanos/`.
-
-### Open
-
-Operator smoke: PC `test wanos` / `test wlw` (normalize preview + checksum dry-run); after heal, PC and Pi WanOS dry-runs agree. Live heal is operator-owned (lock 14).
-
-**Out of scope:** renaming the script; be90 copy of Pi script; Pi-side log/state pull; changing what PC `run` pulls; LCD-from-Pi; bare `info`; agent-run live heal.
-
-**P4 DoD:**
-
-**Part1:** Both tools error when the repo word is missing. `test` / `run` plus `wanos` / `wlw` work on both. Pi `wanos` mirrors clone → live without deleting excluded Pi-owned files.
-
-**Part2:** PC `wanos` / `lcd` / `wlw` use checksum compare. One config-backed LF set drives normalize for all three; WLW uses the extended set. `test` previews normalize like WLW. `.gitattributes` + product docs + pair rules match. After operator heal, PC and Pi WanOS dry-runs agree when bytes match.
-
-**Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+**DoD:** [x] Part1 + part2 code · [x] Docs/rules/gitattributes · [x] Last DoD audit sync docs vs shipped (**2026-11-30**). Live CRLF heal remains operator-owned (not a close blocker).
 
 ---
 
-## P5 — folded into P4 (2026-11-30)
+## 📋 P5 — startwanos.sh: bare invoke → service status 🔜 TODO
 
-No separate Sequence row. Spec + locks live under **P4** part2 above. Do not re-open **P5**.
+**Letter:** **P5**. **Sequence** #50 (parallel — no Ops7 prereq). **Affinity:** Portability / ops helpers (P track). Size **low**. **Not** a bugfix. **Triaged 2026-11-30.** **Kickoff locked 2026-11-30.** **Code landed 2026-11-30** — not closed (operator smoke).
+
+**Operator request (verbatim, 2026-11-30):**
+
+> close P4 and triage & kickoff this as P5: startwanos.sh:
+> when no switches given: print the status of the wanos service (plural if applicable)
+
+### Prereqs
+
+None. Independent of Ops7 / sync.
+
+### Verified facts (kickoff)
+
+* Repo root `startwanos.sh`: elevates to root; switches `start` / `stop` / `restart` / `log` for **`wanos.service` only**. Bare / unknown → Usage + **exit 1**. No `status` switch.
+* `_lcd-agent/startwanoslcd.sh`: same for `wanos-lcd-agent.service`, plus full `systemctl status --no-pager`. Bare still Usage + exit 1.
+* **Units in this repo:** main app unit = `helpers/bootstrap/backend/wanos.service` → **`wanos.service`**. LCD = `wanos-lcd-agent.service` (other script). `firstboot.service` is panel one-shot, not day-to-day WanOS. Mosquitto/nginx/Z-Wave are host/Docker — **not** managed by `startwanos.sh`. → **only `wanos.service`** for this script (plural N/A).
+* No dedicated product doc for `startwanos.sh` today.
+
+### Locked 2026-11-30 (from answers)
+
+| # | Lock |
+|---|---|
+| 1 | Bare (`$#` = 0 / empty `$1`) → **status** then **Usage** (incl. `status` in the brace list), exit **0**. Unknown words → Usage + exit **1**. |
+| 2 | Explicit **`status`** → short status only (no Usage line), exit **0**. |
+| 3 | **One unit only:** `wanos.service` in `startwanos.sh`; `wanos-lcd-agent.service` in `startwanoslcd.sh`. |
+| 4 | Short one-liner: `unit: active (running), enabled since …` (omit since when not active). Missing: `unit: not-found`. Exit 0. |
+| 5 | **Status path does not elevate** (no sudo). `start` / `stop` / `restart` / `log` keep sudo elevate. |
+| 6 | **LCD:** same bare + `status` on `startwanoslcd.sh` (short status; replaces full `systemctl status`). |
+| 7 | Docs: [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) day-to-day subsection; LCD install doc updated. No new standalone doc. |
+
+### Open
+
+Operator smoke on Pi: `./startwanos.sh` / `status` (no password); LCD same.
+
+**Out of scope:** changing start/stop/restart/log (except no sudo on status); WLW helpers; Admin UI restart; managing mosquitto/nginx/zwave from this script.
+
+**Shipped paths:** `startwanos.sh` · `_lcd-agent/startwanoslcd.sh` · product docs above.
+
+**P5 DoD:** Bare + `status` short status without sudo; Usage for unknown; LCD parity; docs updated. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.** (Code + docs landed; smoke open.)
 

@@ -70,6 +70,19 @@ Copy bootstrap helpers onto the Pi (path segment `bootstrap` is **excluded** fro
 | `wanos.service` | uvicorn via venv (installed by phase2) |
 | ACME-DNS first LE | Still operator (Nomeo CNAME); then re-run phase2 to swap certs |
 
+### Day-to-day service control (`startwanos.sh`)
+
+On the live tree (`~/wanos/` after sync):
+
+| Invoke | Effect |
+|---|---|
+| `./startwanos.sh` | Short status of **`wanos.service`** (no sudo), then `Usage: … {start\|stop\|restart\|log\|status}` |
+| `./startwanos.sh status` | Short status only (no sudo) |
+| `./startwanos.sh start\|stop\|restart` | Elevate + `systemctl` that action |
+| `./startwanos.sh log` | Elevate + `journalctl -u wanos.service -n 50 -f` |
+
+Unknown switches print Usage and exit 1. LCD Pi agent: `_lcd-agent/startwanoslcd.sh` (same bare / `status` pattern for `wanos-lcd-agent.service`).
+
 **PHP gate (host DoD):** phase1 exits non-zero unless `php -v` ≥ **8.4.27** (or ≥ **8.2.35** on Bookworm fallback).
 
 **Python soak (host DoD):** sauna SHT11 + pulse inputs + critical wheels on 3.13.

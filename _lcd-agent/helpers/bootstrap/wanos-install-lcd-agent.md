@@ -114,7 +114,10 @@ On the LCD Pi:
 # After sync: scripts land in /home/wannes/wanos/
 chmod +x ~/wanos/startwanoslcd.sh ~/wanos/wanoslcdlog.sh
 ./startwanoslcd.sh restart
+# Bare: short status + Usage (no sudo). Explicit status: status only.
+./startwanoslcd.sh
 ./startwanoslcd.sh status
+# Example: wanos-lcd-agent.service: active (running), enabled since ...
 ```
 
 Or:
