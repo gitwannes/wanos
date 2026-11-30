@@ -1,4 +1,4 @@
-﻿wannes@wanospanel:~ $ sudo ./wanos_bootstrap_phase1.sh 
+wannes@wanospanel:~ $ sudo ./wanos_bootstrap_phase1.sh 
 [sudo] password for wannes: 
 ==========================================
  Starting Kiosk Bootstrap Setup (Buster)...

@@ -2,7 +2,7 @@
 
 Make WanOS **usable for another house**: engine stays generic; **home-specific** facts live only in clearly marked config (and docs). Today much of Borsbeek is YAML **and** duplicated in Python/HTML.
 
-**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** triaged **2026-11-30** — kickoff locked. Not the portability epic.
+**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** triaged **2026-11-30** — kickoff locked; part1 code landed; **P5 folded into P4** (checksum/LF align locks **2026-11-30**). Not the portability epic.
 
 **Related:** Cursor rule [`.cursor/rules/general-purpose-code.mdc`](../../.cursor/rules/general-purpose-code.mdc). Sauna/IR handlers vs automations → **B17** (subset; do not double-implement). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -212,15 +212,27 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 
 ---
 
-## 📋 P4 — sync: PC and Pi CLI require a repo; Pi CLI can mirror WanOS 🔜 TODO
+## 📋 P4 — sync: repo word + Pi WanOS mirror; PC checksum/LF align 🔜 TODO
 
-**Letter:** **P4**. **Sequence** #50 (parallel — no Ops7 prereq). **Affinity:** Portability / deploy tooling (same tools as **P2** / **P3**). Size **mid**. **Not** a bugfix. **Triaged 2026-11-30.** **Kickoff locked 2026-11-30.** **Code landed 2026-11-30** — not closed (no operator smoke of `test` / `run`).
+**Letter:** **P4**. **Sequence** #50 (parallel — no Ops7 prereq). **Affinity:** Portability / deploy tooling (same tools as **P2** / **P3**). Size **mid**. **Not** a bugfix. **Triaged 2026-11-30.** **Kickoff locked 2026-11-30** (repo-word) + **extended 2026-11-30** (checksum/LF; folded former **P5**). **Part1 + part2 code landed 2026-11-30**. Not closed — operator smoke (`test`/`run`) + live CRLF heal still open.
 
-**Operator request (verbatim, 2026-11-30):**
+**Operator request (verbatim, 2026-11-30) — part1:**
 
 > triage a change to the cli & pc sync tools: both should act the same: always provide repo sync, so no PC sync tool wanos default-sp wanos-sync.bat run wanos - also add to the cli tool the same swithes: test/run and wanos/wlw -- assess & kickoff
 
 > ok, info requires repo as well, that is more clearly
+
+**Operator request (verbatim, 2026-11-30) — part2 (was P5, folded):**
+
+> check synctool - why would the cli synctool copy lots more files (all?) and the PC synctool only the changed ones:
+
+> for wlw, both PC and pi cli synctool pushes the same changed files - what is different from wanos and what would need to change to align everything?
+
+> triage & kickoff - give open Qs
+
+**Kickoff answers (verbatim summary, 2026-11-30):** 1 LCD yes · 2 add WanOS types + match WLW to extended set; uniform config-set · 3 normalize LICENSE · 4 same as wlw on test · 5 operator heals live · 6 fold into P4.
+
+**Confirmed on Pi (2026-11-30):** `~/git/wanos/main.py` is LF; `~/wanos/main.py` is CRLF.
 
 ### Prereqs
 
@@ -228,29 +240,54 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 
 ### Verified facts
 
-* PC launcher `helpers/wanos-sync.bat`: a bare `test` or `run` targets main WanOS (`C:\data\git\wanos` → `wannes@10.32.251.30:/home/wannes/wanos`). `wlw` and `lcd` are optional words. `lcd` and `wlw` cannot be combined. There is no `wanos` word today.
-* PC `run` is not mirror-only. Main `run` also pulls stats, logs, and sessionlog, then logcopy. `run wlw` pulls WLW logs and state, then logcopy. Main mirror is `rsync -avz --delete` (mtime). WLW mirror adds `--checksum --no-times`.
-* Pi tool `helpers/wlw-sync.sh` only mirrors `/home/wannes/git/be90webserver/` → `/home/wannes/be90webserver/`. Modes are `test`, `run`, and `info`, plus `-v`. Compare is `--checksum --no-times --delete`. It reads the same exclude lists. No SSH, no log pull, no state pull. There is no `wanos-sync.sh`.
-* This container does not have `/home/wannes/git/wanos` or `/home/wannes/wanos`. The workspace copies are `/workspace/git/wanos` and `/workspace/wanos`. The host paths are the ones the existing WLW script hardcodes, not something this session listed on the host.
+* Part1 (landed): bare `test`/`run` errors; repo word required; Pi `wlw-sync.sh` mirrors `wanos` and `wlw`; PC also `lcd`.
+* Pre-part2: WLW PC checksum + broad LF; WanOS/LCD PC mtime + `*.sh` only → CRLF on live. Part2: all PC mirrors checksum; LF set in config.
 
-### Locked 2026-11-30
+### Locked 2026-11-30 (part1)
 
 | # | Lock |
 |---|---|
 | 1 | **LCD** stays a PC-only target (`wanos-sync.bat test\|run lcd`). Not a Pi CLI switch. |
 | 2 | Pi tool stays **mirror-only**. PC `run wanos` / `run wlw` keep today's pull + logcopy. |
 | 3 | Bare `test` and bare `run` are errors on both tools. Repo word is required: `wanos` or `wlw` (PC also `lcd`). |
-| 4 | Pi WanOS mirror uses `--checksum --no-times` (same as Pi WLW). PC WanOS mirror stays `rsync -avz` (mtime). |
-| 5 | Pi `info` stays and **requires** a repo word: `info wanos` or `info wlw`. It prints that repo's clone and live paths (and the git commands to pull or check out). No bare `info`. Supersedes the same-day note that `info` could run without a repo. |
-| 6 | `push`, `pull`, `logcopy`, `diff`, `verbose`, and `codeimport` stay **PC-only**. Not added to the Pi script. On the PC, `push` / `pull` / `logcopy` / `diff` require `wanos`, `wlw`, or `lcd` the same way `test` / `run` do (no WanOS default). `codeimport` takes a folder, not a repo word. `verbose` stays an optional flag. |
+| 4 | *(superseded by lock 8)* |
+| 5 | Pi `info` stays and **requires** a repo word: `info wanos` or `info wlw`. |
+| 6 | `push`, `pull`, `logcopy`, `diff`, `verbose`, and `codeimport` stay **PC-only**. |
 | 7 | Pi script name stays `helpers/wlw-sync.sh`. |
 
-Pi `wanos` path, same excludes as today: `/home/wannes/git/wanos/` → `/home/wannes/wanos/`. No second script under be90webserver.
+### Locked 2026-11-30 (part2 — former P5)
+
+| # | Lock |
+|---|---|
+| 8 | PC mirrors for **`wanos`**, **`lcd`**, and **`wlw`** all use `--checksum --no-times` (same as Pi `wlw-sync.sh`). Supersedes part1 lock 4 (“PC WanOS stays mtime”). |
+| 9 | **One uniform LF-normalize set** in `helpers/wanos-sync.config.txt` (PC-read; all three repo words). Drop the hardcoded `$WlwLfNormalizeExtensions`-only path. Pi `wlw-sync.sh` keeps reading excludes only (no normalize on Pi). |
+| 10 | **Extensions (locked union):** current WLW set (`.sh`, `.php`, `.js`, `.css`, `.svg`, `.csv`, `.py`, `.txt`, `.conf`, `.inc`, `.service`, `.timer`, `.sudoers`, `.json`, `.html`, `.htm`) **plus** `.yaml`, `.yml`, `.bash`, `.webmanifest`. **Basenames:** `LICENSE`. No `*.md` (mirror-excluded). |
+| 11 | PC `test` for **wanos** / **lcd** / **wlw** all LF-normalize-preview like today’s WLW `test` (dry-run: show what would convert; no write when dry-run). `run` / `push` / `codeimport` write. |
+| 12 | **`.gitattributes`:** WanOS and be90 both `eol=lf` for the locked extension set (keep in sync with the config section). |
+| 13 | **Docs / rules:** `docs/wanos-sync.md` + be90 `docs/wlw-sync.md` + both `wlw-sync-pair.mdc` copies updated for checksum on all PC mirrors + shared LF config. |
+| 14 | **Live heal:** operator-owned after ship (not agent DoD). |
+
+**Config shape (lock 9):** e.g. `[LfNormalizeExtensions]` (one ext per line, with or without dot) + `[LfNormalizeBasenames]` (`LICENSE`). Exact section names at implement — one SSoT file already used by PC + Pi excludes.
+
+Pi `wanos` path unchanged: `/home/wannes/git/wanos/` → `/home/wannes/wanos/`.
 
 ### Open
 
-None.
+Operator smoke: PC `test wanos` / `test wlw` (normalize preview + checksum dry-run); after heal, PC and Pi WanOS dry-runs agree. Live heal is operator-owned (lock 14).
 
-**Out of scope:** renaming the script, a be90 copy of the script, Pi-side log/state pull, changing what PC `run` pulls, LCD-from-Pi, bare `info`.
+**Out of scope:** renaming the script; be90 copy of Pi script; Pi-side log/state pull; changing what PC `run` pulls; LCD-from-Pi; bare `info`; agent-run live heal.
 
-**P4 DoD (stub):** Both tools error when the repo word is missing. `test` / `run` plus `wanos` / `wlw` work on both. Pi `wanos` mirrors the clone onto the live tree and does not delete excluded Pi-owned files. Docs (`docs/wanos-sync.md`, be90 `docs/wlw-sync.md`, both pair rules) match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**  
+**P4 DoD:**
+
+**Part1:** Both tools error when the repo word is missing. `test` / `run` plus `wanos` / `wlw` work on both. Pi `wanos` mirrors clone → live without deleting excluded Pi-owned files.
+
+**Part2:** PC `wanos` / `lcd` / `wlw` use checksum compare. One config-backed LF set drives normalize for all three; WLW uses the extended set. `test` previews normalize like WLW. `.gitattributes` + product docs + pair rules match. After operator heal, PC and Pi WanOS dry-runs agree when bytes match.
+
+**Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+---
+
+## P5 — folded into P4 (2026-11-30)
+
+No separate Sequence row. Spec + locks live under **P4** part2 above. Do not re-open **P5**.
+

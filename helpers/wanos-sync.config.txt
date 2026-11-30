@@ -14,6 +14,10 @@
 #   Do NOT exclude bare "bootstrap" (helpers/bootstrap must deploy). No aistudio-*.
 #   wanos-sync.config.txt IS mirrored (Pi sh reads it). .bat/.ps1 stay PC-only.
 #
+# LF normalize (PC only, before test/run/push/codeimport mirror):
+#   [LfNormalizeExtensions] + [LfNormalizeBasenames] — ONE list for wanos + lcd + wlw.
+#   Pi wlw-sync.sh ignores these sections (excludes only). *.md stays mirror-excluded.
+#
 # Job 2 PULL (Pi --> Local via rsync/SSH): StatsInclude + StatsRepoPull
 #   StatsInclude  = include-only file NAME patterns from Pi WanOS root
 #   StatsRepoPull = subset that always overwrites into the git repo (Pi wins)
@@ -92,6 +96,33 @@ db+credentials
 logs
 *.lnk
 _tmp*
+
+[LfNormalizeExtensions]
+# PC CRLF-->LF before mirror (wanos + lcd + wlw). One ext per line (with or without dot).
+.sh
+.bash
+.php
+.js
+.css
+.svg
+.csv
+.py
+.txt
+.conf
+.inc
+.service
+.timer
+.sudoers
+.json
+.html
+.htm
+.yaml
+.yml
+.webmanifest
+
+[LfNormalizeBasenames]
+# Extensionless deploy text (file NAME only, any directory under the mirror source).
+LICENSE
 
 [StatsInclude]
 # Repo pull (also listed under StatsRepoPull) - Pi is source of truth

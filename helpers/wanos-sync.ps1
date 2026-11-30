@@ -126,11 +126,6 @@ function Write-SyncFileLine {
 # PATHS (machine-local)
 # =============================================================================
 
-$SourceDirs = @(
-    "C:\data\git\wanos",
-    "C:\data\git\wanos\helpers"
-)
-
 $MirrorSource = "C:\data\git\wanos"
 $StatsDest    = "C:\data\OneDrive\data\professional\wanos\logs"
 $SyncConfigPath = Join-Path $PSScriptRoot "wanos-sync.config.txt"
@@ -147,11 +142,13 @@ function Read-WanosSyncConfig {
     }
 
     $sectionLists = @{
-        "MirrorBootstrapFiles" = New-Object System.Collections.Generic.List[string]
-        "MirrorExcludeDirs"  = New-Object System.Collections.Generic.List[string]
-        "MirrorExcludeFiles" = New-Object System.Collections.Generic.List[string]
-        "StatsInclude"       = New-Object System.Collections.Generic.List[string]
-        "StatsRepoPull"      = New-Object System.Collections.Generic.List[string]
+        "MirrorBootstrapFiles"   = New-Object System.Collections.Generic.List[string]
+        "MirrorExcludeDirs"      = New-Object System.Collections.Generic.List[string]
+        "MirrorExcludeFiles"     = New-Object System.Collections.Generic.List[string]
+        "LfNormalizeExtensions"  = New-Object System.Collections.Generic.List[string]
+        "LfNormalizeBasenames"   = New-Object System.Collections.Generic.List[string]
+        "StatsInclude"           = New-Object System.Collections.Generic.List[string]
+        "StatsRepoPull"          = New-Object System.Collections.Generic.List[string]
     }
     $piSsh = @{
         Host           = "10.32.251.30"
@@ -251,7 +248,14 @@ function Read-WanosSyncConfig {
         [void]$sectionLists[$current].Add($line)
     }
 
-    foreach ($key in @("MirrorExcludeDirs", "MirrorExcludeFiles", "StatsInclude", "StatsRepoPull")) {
+    foreach ($key in @(
+            "MirrorExcludeDirs",
+            "MirrorExcludeFiles",
+            "LfNormalizeExtensions",
+            "LfNormalizeBasenames",
+            "StatsInclude",
+            "StatsRepoPull"
+        )) {
         if ($sectionLists[$key].Count -eq 0) {
             throw "Config section [$key] is empty in $Path"
         }
@@ -268,54 +272,39 @@ function Read-WanosSyncConfig {
     }
 
     return @{
-        MirrorBootstrapFiles = @($sectionLists["MirrorBootstrapFiles"])
-        MirrorExcludeDirs  = @($sectionLists["MirrorExcludeDirs"])
-        MirrorExcludeFiles = @($sectionLists["MirrorExcludeFiles"])
-        StatsInclude       = @($sectionLists["StatsInclude"])
-        StatsRepoPull      = @($sectionLists["StatsRepoPull"])
-        PiSsh              = $piSsh
-        LcdPiSsh           = $lcdPiSsh
-        WlwPiSsh           = $wlwPiSsh
-        WlwExtraLogFiles   = @($wlwExtraLogFiles)
-        WlwSqlitePullFiles = @($wlwSqlitePullFiles)
+        MirrorBootstrapFiles  = @($sectionLists["MirrorBootstrapFiles"])
+        MirrorExcludeDirs     = @($sectionLists["MirrorExcludeDirs"])
+        MirrorExcludeFiles    = @($sectionLists["MirrorExcludeFiles"])
+        LfNormalizeExtensions = @($sectionLists["LfNormalizeExtensions"])
+        LfNormalizeBasenames  = @($sectionLists["LfNormalizeBasenames"])
+        StatsInclude          = @($sectionLists["StatsInclude"])
+        StatsRepoPull         = @($sectionLists["StatsRepoPull"])
+        PiSsh                 = $piSsh
+        LcdPiSsh              = $lcdPiSsh
+        WlwPiSsh              = $wlwPiSsh
+        WlwExtraLogFiles      = @($wlwExtraLogFiles)
+        WlwSqlitePullFiles    = @($wlwSqlitePullFiles)
     }
 }
 
 Write-SyncVerbose "Loading sync config: $SyncConfigPath"
 $SyncConfig = Read-WanosSyncConfig -Path $SyncConfigPath
-$MirrorBootstrapFiles = $SyncConfig.MirrorBootstrapFiles
-$MirrorExcludeDirs  = $SyncConfig.MirrorExcludeDirs
-$MirrorExcludeFiles = $SyncConfig.MirrorExcludeFiles
-$StatsInclude       = $SyncConfig.StatsInclude
-$StatsRepoPull      = $SyncConfig.StatsRepoPull
-$PiSsh              = $SyncConfig.PiSsh
-$LcdPiSsh           = $SyncConfig.LcdPiSsh
-$WlwPiSsh           = $SyncConfig.WlwPiSsh
-$WlwExtraLogFiles   = $SyncConfig.WlwExtraLogFiles
-$WlwSqlitePullFiles = $SyncConfig.WlwSqlitePullFiles
+$MirrorBootstrapFiles   = $SyncConfig.MirrorBootstrapFiles
+$MirrorExcludeDirs      = $SyncConfig.MirrorExcludeDirs
+$MirrorExcludeFiles     = $SyncConfig.MirrorExcludeFiles
+$LfNormalizeExtensions  = $SyncConfig.LfNormalizeExtensions
+$LfNormalizeBasenames   = $SyncConfig.LfNormalizeBasenames
+$StatsInclude           = $SyncConfig.StatsInclude
+$StatsRepoPull          = $SyncConfig.StatsRepoPull
+$PiSsh                  = $SyncConfig.PiSsh
+$LcdPiSsh               = $SyncConfig.LcdPiSsh
+$WlwPiSsh               = $SyncConfig.WlwPiSsh
+$WlwExtraLogFiles       = $SyncConfig.WlwExtraLogFiles
+$WlwSqlitePullFiles     = $SyncConfig.WlwSqlitePullFiles
 
 # P2: main / lcd / wlw all use [MirrorExcludeDirs] / [MirrorExcludeFiles] from config.
 # Pi helpers/wlw-sync.sh reads the same file. No bare "bootstrap" exclude.
-
-# WLW text on the Pi must be LF. Normalize these before run/test wlw (not binaries).
-$WlwLfNormalizeExtensions = @(
-    ".sh",
-    ".php",
-    ".js",
-    ".css",
-    ".svg",
-    ".csv",
-    ".py",
-    ".txt",
-    ".conf",
-    ".inc",
-    ".service",
-    ".timer",
-    ".sudoers",
-    ".json",
-    ".html",
-    ".htm"
-)
+# P4: [LfNormalizeExtensions] / [LfNormalizeBasenames] — PC-only; one set for all repos.
 
 $LcdMirrorSource = Join-Path $MirrorSource "_lcd-agent"
 # Sibling repo (not under wanos). Product locks: be90webserver docs/wlw-sync.md
@@ -327,6 +316,8 @@ $GitLogCopyDestWlw  = Join-Path $WlwMirrorSource "docs\logs"
 Write-SyncVerbose ("  MirrorBootstrapFiles: {0}" -f $MirrorBootstrapFiles.Count)
 Write-SyncVerbose ("  MirrorExcludeDirs : {0}" -f $MirrorExcludeDirs.Count)
 Write-SyncVerbose ("  MirrorExcludeFiles: {0}" -f $MirrorExcludeFiles.Count)
+Write-SyncVerbose ("  LfNormalizeExtensions: {0}" -f $LfNormalizeExtensions.Count)
+Write-SyncVerbose ("  LfNormalizeBasenames: {0}" -f $LfNormalizeBasenames.Count)
 Write-SyncVerbose ("  StatsInclude      : {0}" -f $StatsInclude.Count)
 Write-SyncVerbose ("  StatsRepoPull     : {0}" -f $StatsRepoPull.Count)
 Write-SyncVerbose ("  PiSsh             : {0}@{1}:{2}" -f $PiSsh.User, $PiSsh.Host, $PiSsh.RemoteRoot)
@@ -909,15 +900,67 @@ function Invoke-Rsync {
 # NORMALIZE text (CRLF --> LF, UTF-8 no BOM)
 # =============================================================================
 
-function Normalize-LfTextFiles {
+# Returns $true when the file needed CRLF-->LF (converted, or would convert on dry-run).
+function ConvertTo-LfTextFileIfNeeded {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+
+    try {
+        $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+    } catch {
+        $text = [System.Text.Encoding]::Default.GetString($bytes)
+    }
+
+    if ($text.Length -gt 0 -and [int][char]$text[0] -eq 0xFEFF) {
+        $text = $text.Substring(1)
+    }
+
+    $newText = $text -replace "`r`n", "`n" -replace "`r", "`n"
+
+    if ($newText -ne $text) {
+        if ($script:VerboseSync) {
+            Write-Host "Converted CRLF-->LF: $Path" -ForegroundColor Yellow
+        }
+        if (-not $script:DryRun) {
+            [System.IO.File]::WriteAllText($Path, $newText, [System.Text.UTF8Encoding]::new($false))
+        }
+        return $true
+    }
+
+    Write-SyncVerbose "Already LF: $Path"
+    return $false
+}
+
+function Normalize-LfDeployText {
     param(
         [string[]]$Dirs,
         [string[]]$Extensions,
+        [string[]]$Basenames,
+        # Same patterns as the rsync mirror - skip docs/logs and other non-deploy paths.
+        [string[]]$ExcludeDirs,
+        [string[]]$ExcludeFiles,
         [switch]$Recurse
     )
 
-    $extLabel = ($Extensions | ForEach-Object { "*" + $_ }) -join ", "
-    Write-Host ("=== NORMALIZE text (CRLF --> LF): {0} ===" -f $extLabel) -ForegroundColor White
+    $extLabel = ($Extensions | ForEach-Object {
+            $e = $_.ToLowerInvariant()
+            if (-not $e.StartsWith(".")) { $e = "." + $e }
+            "*" + $e
+        }) -join ", "
+    $baseLabel = if ($Basenames -and $Basenames.Count -gt 0) {
+        " + basenames " + (($Basenames) -join ", ")
+    } else {
+        ""
+    }
+    if ($script:VerboseSync) {
+        Write-Host ("=== NORMALIZE text (CRLF --> LF): {0}{1} ===" -f $extLabel, $baseLabel) -ForegroundColor White
+    } else {
+        Write-Host "=== NORMALIZE text (CRLF --> LF) ===" -ForegroundColor White
+    }
 
     $extSet = @{}
     foreach ($e in $Extensions) {
@@ -926,57 +969,55 @@ function Normalize-LfTextFiles {
         $extSet[$key] = $true
     }
 
+    $baseSet = @{}
+    foreach ($b in $Basenames) {
+        if ([string]::IsNullOrWhiteSpace($b)) { continue }
+        $baseSet[$b.ToLowerInvariant()] = $true
+    }
+
+    if ($null -eq $ExcludeDirs) { $ExcludeDirs = @() }
+    if ($null -eq $ExcludeFiles) { $ExcludeFiles = @() }
+
+    $changed = 0
     foreach ($dir in $Dirs) {
         if (-not (Test-Path -LiteralPath $dir)) {
             Write-Warning "Skipping missing directory: $dir"
             continue
         }
 
+        $root = (Resolve-Path -LiteralPath $dir).Path
         $childArgs = @{
-            LiteralPath = $dir
+            LiteralPath = $root
             File        = $true
             ErrorAction = "SilentlyContinue"
         }
         if ($Recurse) { $childArgs["Recurse"] = $true }
 
-        Get-ChildItem @childArgs | ForEach-Object {
-            $ext = $_.Extension.ToLowerInvariant()
-            if (-not $extSet.ContainsKey($ext)) { return }
-
-            $path = $_.FullName
-            $bytes = [System.IO.File]::ReadAllBytes($path)
-
-            try {
-                $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-            } catch {
-                $text = [System.Text.Encoding]::Default.GetString($bytes)
+        foreach ($file in @(Get-ChildItem @childArgs)) {
+            $relative = Get-RelativePath -Root $root -FullPath $file.FullName
+            if (Test-MirrorExcluded -RelativePath $relative -FileName $file.Name `
+                    -ExcludeDirPatterns $ExcludeDirs -ExcludeFilePatterns $ExcludeFiles) {
+                Write-SyncVerbose ("Skip normalize (mirror exclude): {0}" -f $relative)
+                continue
             }
 
-            if ($text.Length -gt 0 -and [int][char]$text[0] -eq 0xFEFF) {
-                $text = $text.Substring(1)
+            $ext = $file.Extension.ToLowerInvariant()
+            $nameKey = $file.Name.ToLowerInvariant()
+            if (-not $extSet.ContainsKey($ext) -and -not $baseSet.ContainsKey($nameKey)) {
+                continue
             }
 
-            $newText = $text -replace "`r`n", "`n" -replace "`r", "`n"
-
-            if ($newText -ne $text) {
-                Write-Host "Converted CRLF-->LF: $path" -ForegroundColor Yellow
-                if (-not $script:DryRun) {
-                    [System.IO.File]::WriteAllText($path, $newText, [System.Text.UTF8Encoding]::new($false))
-                }
-            } else {
-                Write-SyncVerbose "Already LF: $path"
+            if (ConvertTo-LfTextFileIfNeeded -Path $file.FullName) {
+                $changed++
             }
         }
     }
-}
 
-function Normalize-ShFiles {
-    param(
-        [string[]]$Dirs,
-        [switch]$Recurse
-    )
-
-    Normalize-LfTextFiles -Dirs $Dirs -Extensions @(".sh") -Recurse:$Recurse
+    if ($script:DryRun) {
+        Write-Host ("Would normalize {0} file(s) (CRLF-->LF)." -f $changed) -ForegroundColor Yellow
+    } else {
+        Write-Host ("Normalized {0} file(s) (CRLF-->LF)." -f $changed) -ForegroundColor Yellow
+    }
 }
 
 # =============================================================================
@@ -1125,7 +1166,7 @@ function Invoke-WanosRsyncMirrorJob {
         [string[]]$ExcludeDirs,
         [string[]]$ExcludeFiles,
         [switch]$DryRun,
-        # WLW pair: match Pi helpers/wlw-sync.sh (-a --checksum --no-times --delete).
+        # Match Pi helpers/wlw-sync.sh (-a --checksum --no-times --delete). P4: all repos.
         [switch]$ContentChecksum
     )
 
@@ -1143,7 +1184,7 @@ function Invoke-WanosRsyncMirrorJob {
     [void]$rsyncArgs.Add("-avz")
     if ($DryRun) { [void]$rsyncArgs.Add("-n") }
     if ($ContentChecksum) {
-        # Same compare posture as wanos helpers/wlw-sync.sh (not size+mtime).
+        # Same compare posture as helpers/wlw-sync.sh (not size+mtime).
         [void]$rsyncArgs.Add("--checksum")
         [void]$rsyncArgs.Add("--no-times")
     }
@@ -1756,9 +1797,19 @@ if ($Mode -eq "diff") {
     exit $diffExit
 }
 
-# Normalization sources only needed when pushing text scripts
-if (($DoPush -and ($Mode -in @("run", "push") -or ($Mode -eq "test" -and $Wlw))) -or $Mode -eq "codeimport") {
-    foreach ($dir in $SourceDirs) {
+# Normalization dirs: one mirror root per repo word (recursive). codeimport = main tree.
+$NormalizeDirs = @()
+if ($Lcd) {
+    $NormalizeDirs = @($LcdMirrorSource)
+} elseif ($Wlw) {
+    $NormalizeDirs = @($WlwMirrorSource)
+} else {
+    $NormalizeDirs = @($MirrorSource)
+}
+
+# LF normalize on test/run/push (all repos) and codeimport — same as former WLW test preview.
+if (($DoPush -and ($Mode -in @("run", "push", "test"))) -or $Mode -eq "codeimport") {
+    foreach ($dir in $NormalizeDirs) {
         Assert-PathExists -Path $dir -Description "Normalization source directory" -ExitCode 15
     }
 }
@@ -1776,16 +1827,16 @@ if ($Mode -ne "codeimport" -and $Mode -ne "diff") {
 }
 
 # Normalize CRLF-->LF before mirror writes. logcopy skips normalize.
-# WLW: also on test (dry-run preview). Main/LCD: run/push + codeimport only; *.sh only.
-# WLW run/test: deploy text extensions (PHP/JS/CSS/...) so the Pi gets LF.
-if (($DoPush -and ($Mode -in @("run", "push") -or ($Mode -eq "test" -and $Wlw))) -or $Mode -eq "codeimport") {
-    if ($Lcd) {
-        Normalize-ShFiles -Dirs @($LcdMirrorSource) -Recurse
-    } elseif ($Wlw) {
-        Normalize-LfTextFiles -Dirs @($WlwMirrorSource) -Extensions $WlwLfNormalizeExtensions -Recurse
-    } else {
-        Normalize-ShFiles -Dirs $SourceDirs
-    }
+# P4: one config-backed set for wanos + lcd + wlw; test dry-runs preview (no write).
+# Skip [MirrorExclude*] paths (e.g. docs/logs CSVs rewritten by logcopy).
+if (($DoPush -and ($Mode -in @("run", "push", "test"))) -or $Mode -eq "codeimport") {
+    Normalize-LfDeployText `
+        -Dirs $NormalizeDirs `
+        -Extensions $LfNormalizeExtensions `
+        -Basenames $LfNormalizeBasenames `
+        -ExcludeDirs $MirrorExcludeDirs `
+        -ExcludeFiles $MirrorExcludeFiles `
+        -Recurse
 }
 
 if ($Mode -eq "codeimport") {
@@ -1851,6 +1902,7 @@ if ($Mode -eq "codeimport") {
             -Ssh $LcdPiSsh `
             -ExcludeDirs $MirrorExcludeDirs `
             -ExcludeFiles $MirrorExcludeFiles `
+            -ContentChecksum `
             -DryRun:$DryRun
     }
     if ($DoPull) {
@@ -1917,6 +1969,7 @@ if ($Mode -eq "codeimport") {
             -Ssh $PiSsh `
             -ExcludeDirs $MirrorExcludeDirs `
             -ExcludeFiles $MirrorExcludeFiles `
+            -ContentChecksum `
             -DryRun:$DryRun
     }
     if ($DoPull) {

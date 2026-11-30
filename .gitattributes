@@ -1,6 +1,24 @@
-# Force Linux line endings (LF) for all shell scripts
+# --- file: .gitattributes ---
+# Deploy text must stay LF on the Pi (wanos-sync + helpers/wlw-sync.sh).
+# Keep in sync with helpers/wanos-sync.config.txt [LfNormalizeExtensions].
 *.sh text eol=lf
-
-# Force LF for other execution or configuration scripts if you have them
 *.bash text eol=lf
+*.php text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+*.csv text eol=lf
 *.py text eol=lf
+*.txt text eol=lf
+*.conf text eol=lf
+*.inc text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+*.sudoers text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.htm text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.webmanifest text eol=lf
+LICENSE text eol=lf

@@ -24,9 +24,9 @@ Product locks: be90webserver `docs/wlw-sync.md`. **Agent pair rule:** `.cursor/r
 
 **Excludes SSoT:** `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` in `helpers/wanos-sync.config.txt` — **one list** for main + lcd + wlw + Pi `wlw-sync.sh`. Sync does **not** read `.gitignore`. No bare `bootstrap`; no AI Studio names. `LICENSE` deploys; `_lcd-agent` is mirrored on main if present.
 
-**Compare:** PC and Pi **wlw** mirrors use `--checksum --no-times`. The Pi **wanos** mirror uses the same checksum compare. PC WanOS and LCD mirrors stay `-avz` (mtime).
+**Compare:** PC and Pi mirrors for **wanos**, **lcd**, and **wlw** all use `--checksum --no-times` (content, not size+mtime).
 
-**Line endings:** Pi live tree must be **LF**. `test wlw` / `run wlw` CRLF→LF-normalize deploy text under the be90 tree before rsync (`.sh`, `.php`, `.js`, `.css`, **`.svg`**, `.csv`, `.py`, `.txt`, `.conf`, `.inc`, `.service`, **`.timer`**, **`.sudoers`**, `.json`, `.html` / `.htm`). Binaries are left alone. be90 `.gitattributes` sets `eol=lf` for those types (incl. `*.svg`, `*.timer`, `*.sudoers`). Main WanOS / LCD still normalize `*.sh` only.
+**Line endings:** Pi live tree must be **LF**. PC `test` / `run` / `push` / `codeimport` CRLF→LF-normalize from one SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` (shared by wanos + lcd + wlw). Includes `.yaml` / `.yml` / `.bash` / `.webmanifest` and basename `LICENSE`; binaries left alone. Skips `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` (e.g. `docs/logs` session CSVs — logcopy-owned). `test` dry-runs preview (no write). Normal console: normalize **count** only; `verbose` lists each path. WanOS and be90 `.gitattributes` set `eol=lf` for the same extension set.
 
 ---
 
@@ -51,7 +51,7 @@ Edit lights/groups locally → `run` pushes `config_hue.yaml`. Edit presets on P
 
 Pi cutover for Hue presets is complete; `config_hue_presets.auto.yaml` is now the operational source of truth.
 
-Also: LF-normalize on `run` / `codeimport` (`*.sh` for main/LCD; broader text set for `wlw` — see **WLW pair**). `test wlw` also previews that normalize (no write when dry-run).
+Also: LF-normalize on `test` / `run` / `push` / `codeimport` from `[LfNormalize*]` in config (all repo words; see **WLW pair**). `test` previews only (no write when dry-run).
 
 ### Modes
 
@@ -130,9 +130,9 @@ helpers\wanos-sync.bat diff <repo-relative-file> wlw verbose
 | `run` | Normalize + mirror + stats pull + log pull + sessionlog pull + **logcopy** (main WanOS) |
 | `logcopy` | Log pull + sessionlog pull + copy `wanos*` / `sauna_session_*.csv` / `sauna_sessions.db` into git `docs\logs` only (no mirror / stats / normalize) |
 | `diff <path>` | Compare one repo-relative file PC vs Pi (normalized text); binary = sizes only; missing-side info (exit 0) |
-| `… lcd` | Same modes against **LCD Pi**: mirror `_lcd-agent/` → `10.32.251.51:/home/wannes/wanos` (no stats/YAML pull); logcopy → `_lcd-agent\docs\logs`; diff uses `_lcd-agent` as local root |
-| `… wanos` | Main WanOS. Required word (no default). |
-| `… wlw` | Same modes against **WLW**: mirror `C:\data\git\be90webserver` → `10.32.251.30:/home/wannes/be90webserver` (no stats/sessionlog); log pull `/var/log/wlw/wlw*` + Nginx vhost logs; logcopy → `be90webserver\docs\logs`; diff uses be90 tree as local root. LF-normalize deploy text before mirror (`test` dry-run / `run` write). Mutually exclusive with `wanos` and `lcd`. |
+| `… lcd` | Same modes against **LCD Pi**: mirror `_lcd-agent/` → `10.32.251.51:/home/wannes/wanos` (no stats/YAML pull); logcopy → `_lcd-agent\docs\logs`; diff uses `_lcd-agent` as local root. Checksum compare + `[LfNormalize*]` like main. |
+| `… wanos` | Main WanOS. Required word (no default). Checksum compare + `[LfNormalize*]` (`test` preview / `run` write). |
+| `… wlw` | Same modes against **WLW**: mirror `C:\data\git\be90webserver` → `10.32.251.30:/home/wannes/be90webserver` (no stats/sessionlog); log pull `/var/log/wlw/wlw*` + Nginx vhost logs; logcopy → `be90webserver\docs\logs`; diff uses be90 tree as local root. Checksum + shared `[LfNormalize*]`. Mutually exclusive with `wanos` and `lcd`. |
 | `test pull … logcopy` | Dry-run also previews the git `docs\logs` copy (requires `test pull`; default `test` is mirror-only) |
 | `codeimport <path>` | Local mirror into folder only (path required; no SSH; not with `wanos` / `lcd` / `wlw` / `logcopy`) |
 
@@ -162,6 +162,7 @@ bash ~/wanos/helpers/wlw-sync.sh info wlw
 |--------|--------|-----------|
 | Config load / full rsync command lines / path diagnostics | off | on |
 | Mirror changed files; stats / repo / LOG / SESSIONLOG / WLW EXTRA LOG transfer names | on | on |
+| LF-normalize paths (`Converted CRLF-->LF: …`) | off — print **count** only (`Would normalize N` / `Normalized N`) | on (each path + extension list banner) |
 | LogCopy per-file (`LogCopy: …`) | off — print **count** + done only | on |
 | WLW STATE per-path header / file names | only when something **actually transferred** (+ transfer **count** on done) | every path (incl. idle) |
 
@@ -286,6 +287,7 @@ helpers\wanos-sync.bat run wanos
 `helpers/wanos-sync.config.txt`:
 
 - `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` — shared for main + lcd + wlw + Pi `wlw-sync.sh`. Not copied / not deleted on dest when matched. **`bootstrap` is not excluded** (`helpers/bootstrap/**` deploys). **`_lcd-agent` is not excluded** (main may carry the LCD tree). **`sessionlog`** excluded (Pi-owned; pull only). `*.md` excluded; **`LICENSE` deploys**. `wanos-sync.config.txt` **deploys** (Pi sh needs it); `.bat`/`.ps1` stay PC-only. File excludes include `*.bak` / `*.bak-*`, WLW `db+credentials` / file `logs`, `_tmp*`, `_archive` (dir).
+- `[LfNormalizeExtensions]` / `[LfNormalizeBasenames]` — PC-only CRLF→LF before `test`/`run`/`push`/`codeimport` (one set for wanos + lcd + wlw). Walk skips `[MirrorExclude*]` paths. Pi `wlw-sync.sh` ignores these sections. Keep `.gitattributes` in sync with the extension list.
 - **`.cursor`** — IDE rules; excluded dir segment (PC-only)
 - `[StatsInclude]` / `[StatsRepoPull]` — pull rules (repo YAML always overwrite; missing remote file skipped with warning)
 - `[PiSsh]` — Host, User, RemoteRoot, RemoteLogDir, LocalLogSubdir (empty = flat into StatsDest), RemoteGlob
