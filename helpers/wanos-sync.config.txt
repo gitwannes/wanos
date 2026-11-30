@@ -25,8 +25,11 @@
 #   Main: StatsDest\  |  LCD: StatsDest\lcd-agent\  |  WLW: StatsDest\wlw\ (+ [WlwExtraLogFiles])
 # Job 4 SESSIONLOG PULL (main Pi only): RemoteRoot/sessionlog/* --> StatsDest (flat)
 #   logcopy then also copies sauna_session_*.csv + sauna_sessions.db into git docs\logs (with wanos*)
-# LCD mode: helpers\wanos-sync.bat test|run|logcopy lcd  (source = repo\_lcd-agent\ --> LcdPiSsh)
-# WLW mode: helpers\wanos-sync.bat test|run|logcopy wlw (source = C:\data\git\be90webserver --> WlwPiSsh)
+# Repo word is required (no default): wanos | lcd | wlw. codeimport takes a folder, not a repo.
+# WanOS: helpers\wanos-sync.bat test|run|logcopy wanos
+# LCD:    helpers\wanos-sync.bat test|run|logcopy lcd  (source = repo\_lcd-agent\ --> LcdPiSsh)
+# WLW:    helpers\wanos-sync.bat test|run|logcopy wlw (source = C:\data\git\be90webserver --> WlwPiSsh)
+# Pi clone --> live: bash helpers/wlw-sync.sh test|run|info wanos|wlw
 # logcopy: always after run; also mode "logcopy" alone (pull + copy into git docs\logs)
 #          test = mirror dry-run only; test pull logcopy = dry-run preview of that copy
 # =============================================================================

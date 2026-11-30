@@ -12,9 +12,9 @@ Two tools must stay **behaviourally matched** for the WLW app-tree mirror. Both 
 | Side | Repo | Tool |
 |---|---|---|
 | PC → Pi live | **wanos** | `helpers/wanos-sync.ps1` (`… wlw`) — `[MirrorExclude*]` from config |
-| Pi clone → Pi live | **wanos** | `helpers/wlw-sync.sh` — same config sections (deploy via main WanOS sync) |
+| Pi clone → Pi live | **wanos** | `helpers/wlw-sync.sh test\|run\|info wlw` — same config sections |
 
-be90webserver has **no** `helpers/wlw-sync.sh` — do not re-add one. Pi operators run `bash ~/wanos/helpers/wlw-sync.sh`.
+be90webserver has **no** `helpers/wlw-sync.sh` — do not re-add one. Pi operators run `bash ~/wanos/helpers/wlw-sync.sh … wlw`. The same script mirrors WanOS with `wanos` (`/home/wannes/git/wanos/` → `/home/wannes/wanos/`, checksum). PC `wanos-sync.bat` requires `wanos`, `wlw`, or `lcd` (no default). Pi WanOS compare is checksum; PC WanOS mirror stays `-avz`.
 
 Product locks: be90webserver `docs/wlw-sync.md`. This repo: [`docs/wanos-sync.md`](docs/wanos-sync.md) (WLW pair section).
 

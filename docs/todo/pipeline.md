@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-11-30 (**C46** / **G25** code landed — not closed. **G25** follow-up: HomeWizard readiness probe + Water-Link tooltip. **G26** cancelled.)
+**Last updated:** 2026-11-30 (**P4** code landed — not closed. **C46** / **G25** code landed — not closed. **G26** cancelled.)
 
 ---
 
@@ -170,8 +170,9 @@ All open items. **Detail** = phase file section.
 47  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 48  open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
 49  open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
+50  open   mid  P4           sync: PC and Pi CLI require wanos|wlw; Pi CLI can mirror WanOS  phaseP § P4
 ```
-Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **C46** / **G25** are parallel (no Ops7 prereq; live incident 2026-11-28). **G26** cancelled. **P2** / **P3** / **C44** Done.
+Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **C46** / **G25** / **P4** are parallel (no Ops7 prereq). **P4** code landed, not closed. **G26** cancelled. **P2** / **P3** / **C44** Done.
 
 ---
 

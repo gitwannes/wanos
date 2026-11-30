@@ -118,9 +118,10 @@ be90 `docs/edge.md` still cites `php7.4-fpm.sock` while overlay targets Trixie/8
 | Host flash / PHP apt / system Python / WanOS nginx baseline / no Samba | **wanos** Ops7 |
 | WLW nginx site + `/var/lib/wlw` + SSH bridge + OpenVPN + budget | **be90webserver** overlay after host green |
 | LE renew crontab | WanOS-owned; certbot prefers `wanos_venv` — shared availability |
-| Deploy WanOS | `helpers\wanos-sync.bat test\|run` (+ pull/logcopy as needed) |
+| Deploy WanOS (PC) | `helpers\wanos-sync.bat test\|run wanos` (+ pull/logcopy as needed) |
+| Deploy WanOS (Pi clone→live) | `bash ~/wanos/helpers/wlw-sync.sh test\|run wanos` |
 | Deploy WLW (PC) | `helpers\wanos-sync.bat … wlw` |
-| Deploy WLW (Pi clone→live) | `bash ~/wanos/helpers/wlw-sync.sh` — **not** a be90 script |
+| Deploy WLW (Pi clone→live) | `bash ~/wanos/helpers/wlw-sync.sh test\|run wlw` — **not** a be90 script |
 | Python trio | `wanos_venv` · system python (bridge) · obio uv 3.12 — no fourth venv without assess |
 | log2ram / rsyslog host | WanOS Phase 1; WLW bootstrap must **not** touch |
 | Auth / SSO | Separate stores; SSO deferred |

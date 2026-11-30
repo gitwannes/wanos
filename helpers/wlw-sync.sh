@@ -3,7 +3,8 @@
 # ==============================================================================
 # WLW deploy mirror (on the Pi) - lives in the WanOS tree (P2)
 #
-# Copies the be90 git clone onto the live tree. Excludes come from the same
+# Copies one git clone onto its live tree. Repo word is required (wanos or wlw).
+# Excludes come from the same
 # helpers/wanos-sync.config.txt used by wanos-sync.ps1 (main / lcd / wlw).
 # Compare by checksum, not modification time (a checkout stamps new times).
 #   rsync -a --checksum --no-times --delete
@@ -11,18 +12,18 @@
 # -v lists copy and delete paths. Unchanged stays a count.
 # No SSH, no log pull, no SQLite pull, no bootstrap.
 #
-# Modes:
-#   test   Dry run (rsync -n). Counts only. Writes nothing.
-#   run    Mirror clone --> live.
-#   info   Show the clone, and the git commands to pull or check out a branch.
-#          Does not fetch, pull, or check out.
+# Modes (repo word is required; there is no default):
+#   test wanos|wlw   Dry run (rsync -n). Counts only. Writes nothing.
+#   run  wanos|wlw   Mirror clone --> live.
+#   info wanos|wlw   Show that clone, and the git commands to pull or check out.
+#                    Does not fetch, pull, or check out.
 #
-# After main WanOS sync has deployed helpers + config:
-#   bash ~/wanos/helpers/wlw-sync.sh test
-#   bash ~/wanos/helpers/wlw-sync.sh test -v
-#   bash ~/wanos/helpers/wlw-sync.sh run
-#   bash ~/wanos/helpers/wlw-sync.sh run -v
-#   bash ~/wanos/helpers/wlw-sync.sh info
+#   bash ~/wanos/helpers/wlw-sync.sh test wanos
+#   bash ~/wanos/helpers/wlw-sync.sh test wlw -v
+#   bash ~/wanos/helpers/wlw-sync.sh run wanos
+#   bash ~/wanos/helpers/wlw-sync.sh run wlw -v
+#   bash ~/wanos/helpers/wlw-sync.sh info wanos
+#   bash ~/wanos/helpers/wlw-sync.sh info wlw
 #
 # Excluded paths are not copied and are not deleted on the live tree.
 # helpers/bootstrap/ is included (no bare "bootstrap" exclude).
@@ -30,9 +31,11 @@
 
 set -euo pipefail
 
-# Locked paths (docs/wlw-sync.md RemoteRoot + the Pi clone).
-SOURCE="/home/wannes/git/be90webserver"
-DEST="/home/wannes/be90webserver"
+# Set from the repo word in main (no default).
+#   wanos  /home/wannes/git/wanos           --> /home/wannes/wanos
+#   wlw    /home/wannes/git/be90webserver   --> /home/wannes/be90webserver
+SOURCE=""
+DEST=""
 
 # Follow symlinks (~/wlw-sync.sh -> helpers/wlw-sync.sh) so the config is
 # the wanos-sync.config.txt next to the real script, not next to the link.
@@ -51,11 +54,13 @@ EXCLUDE_DIRS=()
 EXCLUDE_FILES=()
 
 usage() {
-    echo "Usage: bash $0 test|run|info [-v]" >&2
-    echo "  test   Dry-run mirror (rsync -n). Counts copies, deletes, unchanged." >&2
-    echo "  run    Mirror ${SOURCE}/ --> ${DEST}/" >&2
-    echo "  info   Clone state, and git commands to pull or check out a branch." >&2
-    echo "  -v     With test or run: list copy and delete paths. Unchanged stays a count." >&2
+    echo "Usage: bash $0 test|run|info wanos|wlw [-v]" >&2
+    echo "  test wanos|wlw   Dry-run mirror (rsync -n). Counts copies, deletes, unchanged." >&2
+    echo "  run  wanos|wlw   Mirror that clone onto its live tree." >&2
+    echo "  info wanos|wlw   That clone's state, and git commands to pull or check out." >&2
+    echo "  -v               With test or run: list copy and delete paths. Unchanged stays a count." >&2
+    echo "  WanOS: /home/wannes/git/wanos/ --> /home/wannes/wanos/" >&2
+    echo "  WLW:   /home/wannes/git/be90webserver/ --> /home/wannes/be90webserver/" >&2
     echo "  Config: ${CONFIG_FILE}" >&2
 }
 
@@ -264,12 +269,14 @@ mirror() {
 }
 
 show_info() {
+    local label="$1"
+    local repo="$2"
     load_excludes_from_config
     require_source
     local src
     src="$(realpath -e "$SOURCE")"
 
-    echo "=== WLW sync info ==="
+    echo "=== ${label} sync info ==="
     echo "Tool:               ${SCRIPT_DIR}/wlw-sync.sh"
     echo "Config:             ${CONFIG_FILE}"
     echo "Source (git clone): ${src}/"
@@ -302,9 +309,9 @@ show_info() {
     echo ""
     echo "--- check out another branch, then mirror ---"
     echo "git -C ${src} checkout <branch>"
-    echo "bash ${SCRIPT_DIR}/wlw-sync.sh test"
-    echo "bash ${SCRIPT_DIR}/wlw-sync.sh test -v"
-    echo "bash ${SCRIPT_DIR}/wlw-sync.sh run"
+    echo "bash ${SCRIPT_DIR}/wlw-sync.sh test ${repo}"
+    echo "bash ${SCRIPT_DIR}/wlw-sync.sh test ${repo} -v"
+    echo "bash ${SCRIPT_DIR}/wlw-sync.sh run ${repo}"
     echo ""
     echo "--- excludes (from wanos-sync.config.txt; not copied, not deleted) ---"
     echo "dirs:  ${EXCLUDE_DIRS[*]}"
@@ -320,6 +327,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 mode=""
+repo=""
 verbose=0
 for arg in "$@"; do
     case "$arg" in
@@ -333,6 +341,13 @@ for arg in "$@"; do
             fi
             mode=$arg
             ;;
+        wanos|wlw)
+            if [ -n "$repo" ]; then
+                usage
+                exit 2
+            fi
+            repo=$arg
+            ;;
         *)
             usage
             exit 2
@@ -340,13 +355,26 @@ for arg in "$@"; do
     esac
 done
 
-if [ -z "$mode" ]; then
+if [ -z "$mode" ] || [ -z "$repo" ]; then
     usage
     exit 2
 fi
 
+case "$repo" in
+    wanos)
+        SOURCE="/home/wannes/git/wanos"
+        DEST="/home/wannes/wanos"
+        LABEL="WanOS"
+        ;;
+    wlw)
+        SOURCE="/home/wannes/git/be90webserver"
+        DEST="/home/wannes/be90webserver"
+        LABEL="WLW"
+        ;;
+esac
+
 case "$mode" in
     test) mirror 1 "$verbose" ;;
     run)  mirror 0 "$verbose" ;;
-    info) show_info ;;
+    info) show_info "$LABEL" "$repo" ;;
 esac

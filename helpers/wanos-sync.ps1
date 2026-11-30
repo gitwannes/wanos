@@ -30,6 +30,7 @@ Switches:
    -Direction <both|push|pull> With run: limit sync scope. With test: both/push = mirror
                                dry-run only; pull = dry-run stats/log/state (no mirror).
    -VerboseSync              Extra diagnostics; LogCopy per-file; WLW STATE every path
+   -Wanos                    Main WanOS target (required unless -Lcd or -Wlw; not a default)
    -Lcd                      LCD Pi target (diff / test / run / push / pull / logcopy)
    -Wlw                      WLW / be90webserver target (diff / test / run / push / pull / logcopy)
    -LogCopy                  Git log mirror (forced on for run / pull / logcopy)
@@ -37,15 +38,15 @@ Switches:
    -DiffFile <relpath>       Required for mode diff (repo-relative path)
 
 Usage (prefer helpers\wanos-sync.bat — lists all combinations):
-   powershell ... -File helpers\wanos-sync.ps1 -Mode test
-   powershell ... -File helpers\wanos-sync.ps1 -Mode test -Direction push
-   powershell ... -File helpers\wanos-sync.ps1 -Mode test -Direction pull
-   powershell ... -File helpers\wanos-sync.ps1 -Mode push
-   powershell ... -File helpers\wanos-sync.ps1 -Mode pull
-   powershell ... -File helpers\wanos-sync.ps1 -Mode run -LogCopy
-   powershell ... -File helpers\wanos-sync.ps1 -Mode logcopy
+   powershell ... -File helpers\wanos-sync.ps1 -Mode test -Wanos
+   powershell ... -File helpers\wanos-sync.ps1 -Mode test -Wanos -Direction push
+   powershell ... -File helpers\wanos-sync.ps1 -Mode test -Wanos -Direction pull
+   powershell ... -File helpers\wanos-sync.ps1 -Mode push -Wanos
+   powershell ... -File helpers\wanos-sync.ps1 -Mode pull -Wanos
+   powershell ... -File helpers\wanos-sync.ps1 -Mode run -Wanos -LogCopy
+   powershell ... -File helpers\wanos-sync.ps1 -Mode logcopy -Wanos
    powershell ... -File helpers\wanos-sync.ps1 -Mode codeimport -CodeImportPath C:\data\git\wanos\code-import
-   powershell ... -File helpers\wanos-sync.ps1 -Mode diff -DiffFile automations.auto.yaml
+   powershell ... -File helpers\wanos-sync.ps1 -Mode diff -Wanos -DiffFile automations.auto.yaml
 ================================================================================
 #>
 
@@ -63,6 +64,8 @@ param(
 
     # Named VerboseSync (not -Verbose) to avoid clashing with PS common parameters.
     [switch]$VerboseSync,
+
+    [switch]$Wanos,
 
     [switch]$Lcd,
 
@@ -1683,13 +1686,17 @@ Write-SyncVerbose "Mode: $Mode"
 Write-SyncVerbose "Timestamp: $(Get-Date)"
 Write-SyncVerbose ""
 
-if ($Lcd -and $Wlw) {
-    Write-Error "Switches -Lcd and -Wlw cannot be combined."
-    exit 14
-}
-
-if (($Lcd -or $Wlw) -and $Mode -eq "codeimport") {
-    Write-Error "Switches -Lcd / -Wlw and mode codeimport cannot be combined."
+$repoSwitches = 0
+if ($Wanos) { $repoSwitches++ }
+if ($Lcd) { $repoSwitches++ }
+if ($Wlw) { $repoSwitches++ }
+if ($Mode -eq "codeimport") {
+    if ($repoSwitches -ne 0) {
+        Write-Error "Mode codeimport does not take -Wanos, -Wlw, or -Lcd."
+        exit 14
+    }
+} elseif ($repoSwitches -ne 1) {
+    Write-Error "Repo switch required. Pass exactly one of -Wanos, -Wlw, or -Lcd."
     exit 14
 }
 

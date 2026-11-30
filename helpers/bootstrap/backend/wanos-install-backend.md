@@ -98,8 +98,8 @@ sudo ./wanos_bootstrap_phase1.sh
    → [`docs/wanos-sync.md`](../../../docs/wanos-sync.md)
 
    ```text
-   helpers\wanos-sync.bat test
-   helpers\wanos-sync.bat run
+   helpers\wanos-sync.bat test wanos
+   helpers\wanos-sync.bat run wanos
    ```
 
    That deploys the WanOS tree to `/home/wannes/wanos/` (excludes venvs, docs, sync tooling, Pi-owned YAML/DBs). Ensure these are available on the Pi for later phases (via sync and/or bootstrap copy):
@@ -113,7 +113,7 @@ sudo ./wanos_bootstrap_phase1.sh
 
 ### 1.3 Existing host — rsyslog logcap (**Ops1** 2026-08-16) ✅ **Done**
 
-These files live in `helpers/` so day-to-day `wanos-sync` **mirrors** them (`helpers/bootstrap` stays excluded). After `helpers\wanos-sync.bat run`:
+These files live in `helpers/` so day-to-day `wanos-sync` **mirrors** them (`helpers/bootstrap` stays excluded). After `helpers\wanos-sync.bat run wanos`:
 
 ```bash
 sudo bash /home/wannes/wanos/helpers/wanos_rsyslog_logcap.sh

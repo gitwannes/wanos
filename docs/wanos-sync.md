@@ -15,8 +15,8 @@ Samba is **not used** (Ops7: do not install on fresh main Pi). Sync does not use
 
 | Side | Tool |
 |------|------|
-| PC → Pi live | This repo: `helpers\wanos-sync.bat … wlw` |
-| Pi clone → Pi live | This repo: `helpers/wlw-sync.sh` (`test` / `run` / `info`) — reads **`wanos-sync.config.txt`**. `-v` lists copy and delete paths; unchanged stays a count. Deploy via main `run` first. |
+| PC → Pi live | This repo: `helpers\wanos-sync.bat … wlw` (repo word required) |
+| Pi clone → Pi live | This repo: `helpers/wlw-sync.sh test\|run\|info wlw` — reads **`wanos-sync.config.txt`**. `-v` lists copy and delete paths; unchanged stays a count. The same script mirrors WanOS with `wanos`. |
 
 be90webserver has **no** sync script — do not re-add `helpers/wlw-sync.sh` there.
 
@@ -24,7 +24,7 @@ Product locks: be90webserver `docs/wlw-sync.md`. **Agent pair rule:** `.cursor/r
 
 **Excludes SSoT:** `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` in `helpers/wanos-sync.config.txt` — **one list** for main + lcd + wlw + Pi `wlw-sync.sh`. Sync does **not** read `.gitignore`. No bare `bootstrap`; no AI Studio names. `LICENSE` deploys; `_lcd-agent` is mirrored on main if present.
 
-**WLW compare (both tools):** `--checksum --no-times` (content, not size+mtime). Main WanOS / LCD mirrors stay `-avz` (mtime).
+**Compare:** PC and Pi **wlw** mirrors use `--checksum --no-times`. The Pi **wanos** mirror uses the same checksum compare. PC WanOS and LCD mirrors stay `-avz` (mtime).
 
 **Line endings:** Pi live tree must be **LF**. `test wlw` / `run wlw` CRLF→LF-normalize deploy text under the be90 tree before rsync (`.sh`, `.php`, `.js`, `.css`, **`.svg`**, `.csv`, `.py`, `.txt`, `.conf`, `.inc`, `.service`, **`.timer`**, **`.sudoers`**, `.json`, `.html` / `.htm`). Binaries are left alone. be90 `.gitattributes` sets `eol=lf` for those types (incl. `*.svg`, `*.timer`, `*.sudoers`). Main WanOS / LCD still normalize `*.sh` only.
 
@@ -55,20 +55,20 @@ Also: LF-normalize on `run` / `codeimport` (`*.sh` for main/LCD; broader text se
 
 ### Modes
 
-**WanOS (main Pi `.30`)**
+**WanOS (main Pi `.30`)** — repo word `wanos` is required. A bare `test` or `run` is an error.
 
 ```text
-helpers\wanos-sync.bat test
-helpers\wanos-sync.bat test verbose
-helpers\wanos-sync.bat test pull
-helpers\wanos-sync.bat test pull logcopy
-helpers\wanos-sync.bat test pull logcopy verbose
+helpers\wanos-sync.bat test wanos
+helpers\wanos-sync.bat test wanos verbose
+helpers\wanos-sync.bat test pull wanos
+helpers\wanos-sync.bat test pull wanos logcopy
+helpers\wanos-sync.bat test pull wanos logcopy verbose
 
-helpers\wanos-sync.bat run
-helpers\wanos-sync.bat run verbose
+helpers\wanos-sync.bat run wanos
+helpers\wanos-sync.bat run wanos verbose
 
-helpers\wanos-sync.bat logcopy
-helpers\wanos-sync.bat logcopy verbose
+helpers\wanos-sync.bat logcopy wanos
+helpers\wanos-sync.bat logcopy wanos verbose
 ```
 
 **LCD (LCD Pi `.51`; `_lcd-agent` → `/home/wannes/wanos`)**
@@ -115,8 +115,8 @@ helpers\wanos-sync.bat codeimport <windows-folder> verbose
 **diff (one file PC vs Pi; SSH only; no mirror / stats / logcopy)**
 
 ```text
-helpers\wanos-sync.bat diff <repo-relative-file>
-helpers\wanos-sync.bat diff <repo-relative-file> verbose
+helpers\wanos-sync.bat diff <repo-relative-file> wanos
+helpers\wanos-sync.bat diff <repo-relative-file> wanos verbose
 helpers\wanos-sync.bat diff <repo-relative-file> lcd
 helpers\wanos-sync.bat diff <repo-relative-file> lcd verbose
 helpers\wanos-sync.bat diff <repo-relative-file> wlw
@@ -131,11 +131,30 @@ helpers\wanos-sync.bat diff <repo-relative-file> wlw verbose
 | `logcopy` | Log pull + sessionlog pull + copy `wanos*` / `sauna_session_*.csv` / `sauna_sessions.db` into git `docs\logs` only (no mirror / stats / normalize) |
 | `diff <path>` | Compare one repo-relative file PC vs Pi (normalized text); binary = sizes only; missing-side info (exit 0) |
 | `… lcd` | Same modes against **LCD Pi**: mirror `_lcd-agent/` → `10.32.251.51:/home/wannes/wanos` (no stats/YAML pull); logcopy → `_lcd-agent\docs\logs`; diff uses `_lcd-agent` as local root |
-| `… wlw` | Same modes against **WLW**: mirror `C:\data\git\be90webserver` → `10.32.251.30:/home/wannes/be90webserver` (no stats/sessionlog); log pull `/var/log/wlw/wlw*` + Nginx vhost logs; logcopy → `be90webserver\docs\logs`; diff uses be90 tree as local root. LF-normalize deploy text before mirror (`test` dry-run / `run` write). Mutually exclusive with `lcd`. Pi clone→live: wanos `helpers/wlw-sync.sh` (shared config). |
+| `… wanos` | Main WanOS. Required word (no default). |
+| `… wlw` | Same modes against **WLW**: mirror `C:\data\git\be90webserver` → `10.32.251.30:/home/wannes/be90webserver` (no stats/sessionlog); log pull `/var/log/wlw/wlw*` + Nginx vhost logs; logcopy → `be90webserver\docs\logs`; diff uses be90 tree as local root. LF-normalize deploy text before mirror (`test` dry-run / `run` write). Mutually exclusive with `wanos` and `lcd`. |
 | `test pull … logcopy` | Dry-run also previews the git `docs\logs` copy (requires `test pull`; default `test` is mirror-only) |
-| `codeimport <path>` | Local mirror into folder only (path required; no SSH; not with `lcd` / `wlw` / `logcopy`) |
+| `codeimport <path>` | Local mirror into folder only (path required; no SSH; not with `wanos` / `lcd` / `wlw` / `logcopy`) |
 
-Modes are **mutually exclusive**. `wanos-sync.bat test run` (or any two of `test` / `run` / `logcopy` / `codeimport` / `diff`) exits with an error — do not combine them. Do not pass trailing `logcopy` with `run` — it is always included. Mode `diff` allows only trailing `lcd`, `wlw`, and `verbose`.
+Modes are **mutually exclusive**. `wanos-sync.bat test run` (or any two of `test` / `run` / `logcopy` / `codeimport` / `diff`) exits with an error — do not combine them. Do not pass trailing `logcopy` with `run` — it is always included. Every mode except `codeimport` requires exactly one of `wanos`, `wlw`, or `lcd`. `diff` allows that repo word, the file path, and `verbose`.
+
+### Pi clone → live
+
+`helpers/wlw-sync.sh` is mirror-only (no log or state pull). Repo word is required. Compare is `--checksum --no-times` for both repos. Same exclude list.
+
+```text
+bash ~/wanos/helpers/wlw-sync.sh test wanos
+bash ~/wanos/helpers/wlw-sync.sh run wanos
+bash ~/wanos/helpers/wlw-sync.sh info wanos
+bash ~/wanos/helpers/wlw-sync.sh test wlw
+bash ~/wanos/helpers/wlw-sync.sh run wlw -v
+bash ~/wanos/helpers/wlw-sync.sh info wlw
+```
+
+| Repo | Source | Dest |
+|------|--------|------|
+| `wanos` | `/home/wannes/git/wanos/` | `/home/wannes/wanos/` |
+| `wlw` | `/home/wannes/git/be90webserver/` | `/home/wannes/be90webserver/` |
 
 ### Normal vs `verbose` (console)
 
@@ -256,8 +275,8 @@ sudo apt update && sudo apt install -y rsync
 ### First sync
 
 ```text
-helpers\wanos-sync.bat test
-helpers\wanos-sync.bat run
+helpers\wanos-sync.bat test wanos
+helpers\wanos-sync.bat run wanos
 ```
 
 ---
@@ -276,7 +295,7 @@ helpers\wanos-sync.bat run
 - `[WlwSqlitePullFiles]` — listed `/var/lib/wlw` paths (exact + shell globs on Pi) → `logs\wlw\state\` (pull only; never mirror whole dir; never `.env`; never push; not logcopied to git). Locked set: `wlw.sqlite`; top-level `budget*.sql` / `budget*.zip`; `budget/*.sqlite` (incl. B74 archived backups); `budget/*.json` (per-user `obio-credentials-*.json`). Legacy root `budget.sqlite` **removed**. Engine allows `.sqlite` / `.sql` / `.zip` / `.json`.
 - **Z-Wave JS UI store (Ops7):** Pi path **`/opt/zwave-js-ui`**. **Not** pulled by wanos-sync — **operator-manual** backup (`rsync`/`scp`) before flash and **operator restore** before `docker compose up`. See [`ops7-operator-checklist.md`](ops7-operator-checklist.md).
 
-Never push Pi-owned YAML/DBs/NVRAM in the same workflow that pulls them. Always `test` before the first `run` on a new machine. First LCD deploy: `test lcd` then `run lcd` (install: `_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md`). First WLW deploy: `test wlw` then `run wlw`, then on Pi `sudo bash /home/wannes/be90webserver/helpers/bootstrap/wlw_bootstrap.sh` (creates `/var/lib/wlw` + `/var/log/wlw`). Pi clone→live: `bash ~/wanos/helpers/wlw-sync.sh test|run` (after main WanOS sync). Product locks: be90webserver `docs/wlw-sync.md`.
+Never push Pi-owned YAML/DBs/NVRAM in the same workflow that pulls them. Always `test wanos` before the first `run wanos` on a new machine. First LCD deploy: `test lcd` then `run lcd` (install: `_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md`). First WLW deploy: `test wlw` then `run wlw`, then on Pi `sudo bash /home/wannes/be90webserver/helpers/bootstrap/wlw_bootstrap.sh` (creates `/var/lib/wlw` + `/var/log/wlw`). Pi clone→live: `bash ~/wanos/helpers/wlw-sync.sh test|run wanos|wlw`. Product locks: be90webserver `docs/wlw-sync.md`.
 
 ---
 

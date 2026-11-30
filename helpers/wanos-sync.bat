@@ -19,13 +19,15 @@ REM
 REM Optional trailing modifiers:
 REM   push/pull With test: push = same as default (mirror dry-run);
 REM             pull = dry-run stats/log/state only (no mirror)
+REM   wanos     Target main WanOS (C:\data\git\wanos --> 10.32.251.30:/home/wannes/wanos)
 REM   lcd       Target LCD Pi (\_lcd-agent --> 10.32.251.51:/home/wannes/wanos)
 REM   wlw       Target WLW portal (be90webserver --> 10.32.251.30:/home/wannes/be90webserver)
+REM Exactly one of wanos / lcd / wlw is required, except mode codeimport.
 REM   logcopy   With "test pull" only: also dry-run the git docs\logs copy
 REM             (run/pull always logcopies; logcopy-as-mode already does it)
 REM   verbose   Pass -VerboseSync to the .ps1
-REM diff mode: required relpath arg after mode; only lcd, wlw, and verbose allowed.
-REM lcd and wlw are mutually exclusive.
+REM diff mode: required relpath arg after mode; repo word and verbose allowed.
+REM wanos, lcd, and wlw are mutually exclusive. There is no default repo.
 REM
 REM Includes/excludes: wanos-sync.config.txt  |  engine: wanos-sync.ps1
 REM Doc: docs\wanos-sync.md  |  WLW locks: be90webserver docs\wlw-sync.md
@@ -37,11 +39,13 @@ set "DIRECTION="
 set "CODEIMPORT_PATH="
 set "DIFF_FILE="
 set "VERBOSE=0"
+set "WANOS=0"
 set "LCD=0"
 set "WLW=0"
 set "LOGCOPY=0"
 set "PS_DIRECTION_ARG="
 set "PS_VERBOSE_ARG="
+set "PS_WANOS_ARG="
 set "PS_LCD_ARG="
 set "PS_WLW_ARG="
 set "PS_LOGCOPY_ARG="
@@ -75,6 +79,8 @@ if /I "%~1"=="verbose"  set "VERBOSE=1" & shift & goto :parse_args
 if /I "%~1"=="-verbose" set "VERBOSE=1" & shift & goto :parse_args
 if /I "%~1"=="--verbose" set "VERBOSE=1" & shift & goto :parse_args
 if /I "%~1"=="/verbose" set "VERBOSE=1" & shift & goto :parse_args
+if /I "%~1"=="wanos"    set "WANOS=1" & shift & goto :parse_args
+if /I "%~1"=="-wanos"   set "WANOS=1" & shift & goto :parse_args
 if /I "%~1"=="lcd"      set "LCD=1" & shift & goto :parse_args
 if /I "%~1"=="-lcd"     set "LCD=1" & shift & goto :parse_args
 if /I "%~1"=="wlw"      set "WLW=1" & shift & goto :parse_args
@@ -144,16 +150,29 @@ echo.
 goto :show_help
 
 :err_diff_bad_flag
-echo ERROR: Mode diff only allows trailing lcd, wlw, and verbose.
+echo ERROR: Mode diff only allows a repo word (wanos, wlw, or lcd), the file path, and verbose.
 echo Example: wanos-sync.bat diff helpers/bootstrap/wlw_bootstrap.sh wlw verbose
 echo.
 goto :show_help
 
 :args_done
-if "!LCD!"=="1" if "!WLW!"=="1" (
-    echo ERROR: lcd and wlw cannot be combined.
-    echo.
-    exit /b 1
+set "TARGET_N=0"
+if "!WANOS!"=="1" set /a TARGET_N+=1
+if "!WLW!"=="1" set /a TARGET_N+=1
+if "!LCD!"=="1" set /a TARGET_N+=1
+if /I "%MODE%"=="codeimport" (
+    if not "!TARGET_N!"=="0" (
+        echo ERROR: codeimport does not take wanos, wlw, or lcd.
+        echo.
+        exit /b 1
+    )
+) else (
+    if not "!TARGET_N!"=="1" (
+        echo ERROR: Repo is required. Pass exactly one of: wanos, wlw, lcd.
+        echo Example: wanos-sync.bat run wanos
+        echo.
+        exit /b 1
+    )
 )
 
 REM run, pull, and logcopy modes always include logcopy
@@ -163,6 +182,7 @@ if /I "%MODE%"=="logcopy" set "LOGCOPY=1"
 
 if defined DIRECTION set "PS_DIRECTION_ARG=-Direction !DIRECTION!"
 if "!VERBOSE!"=="1" set "PS_VERBOSE_ARG=-VerboseSync"
+if "!WANOS!"=="1" set "PS_WANOS_ARG=-Wanos"
 if "!LCD!"=="1" set "PS_LCD_ARG=-Lcd"
 if "!WLW!"=="1" set "PS_WLW_ARG=-Wlw"
 if "!LOGCOPY!"=="1" set "PS_LOGCOPY_ARG=-LogCopy"
@@ -183,24 +203,24 @@ goto :show_help
 :show_help
 echo Usage - all valid combinations:
 echo.
-echo   WanOS ^(main Pi .30^)
-echo     wanos-sync.bat test [push] [verbose]
+echo   WanOS ^(main Pi .30^)  -- repo word wanos is required
+echo     wanos-sync.bat test wanos [push] [verbose]
 echo         Dry-run MIRROR only ^(rsync -n^). No stats/log/state pull.
 echo.
-echo     wanos-sync.bat test pull [logcopy] [verbose]
+echo     wanos-sync.bat test pull wanos [logcopy] [verbose]
 echo         Dry-run pull jobs only ^(stats/logs/sessionlog; optional docs\logs^).
 echo.
-echo     wanos-sync.bat push [verbose]
+echo     wanos-sync.bat push wanos [verbose]
 echo         Code only: normalize, bootstrap, and mirror to Pi. No state/log pull.
 echo.
-echo     wanos-sync.bat pull [verbose]
+echo     wanos-sync.bat pull wanos [verbose]
 echo         State only: pull stats, logs, sessionlog, and docs\logs. No mirror push.
 echo.
-echo     wanos-sync.bat run [verbose]
+echo     wanos-sync.bat run wanos [verbose]
 echo         Full bidirectional sync: push code, then pull stats and logs.
 echo         logcopy is always included ^(no need to pass logcopy^).
 echo.
-echo     wanos-sync.bat logcopy [verbose]
+echo     wanos-sync.bat logcopy wanos [verbose]
 echo         Log + sessionlog pull, then copy logs into git docs\logs only.
 echo         No mirror, no stats, no normalize.
 echo.
@@ -227,7 +247,7 @@ echo     wanos-sync.bat codeimport ^<windows-folder^> [verbose]
 echo         Mirror repo into the given folder. Path is required. Not with lcd/wlw.
 echo.
 echo   diff ^(one file PC vs Pi; SSH only; no mirror/stats/logcopy^)
-echo     wanos-sync.bat diff ^<repo-relative-file^> [lcd^|wlw] [verbose]
+echo     wanos-sync.bat diff ^<repo-relative-file^> wanos^|lcd^|wlw [verbose]
 echo         Normalized text diff when both sides exist and file is text.
 echo.
 echo     verbose  Config load, rsync command lines, paths; LogCopy per-file;
@@ -239,11 +259,11 @@ exit /b 1
 
 :invoke_ps1
 if "!VERBOSE!"=="1" (
-    echo Invoking: powershell -File "%PS_SCRIPT%" -Mode %MODE% !PS_DIRECTION_ARG! !PS_LCD_ARG! !PS_WLW_ARG! !PS_LOGCOPY_ARG! !PS_CODEIMPORT_ARG! !PS_DIFF_ARG! !PS_VERBOSE_ARG!
+    echo Invoking: powershell -File "%PS_SCRIPT%" -Mode %MODE% !PS_DIRECTION_ARG! !PS_WANOS_ARG! !PS_LCD_ARG! !PS_WLW_ARG! !PS_LOGCOPY_ARG! !PS_CODEIMPORT_ARG! !PS_DIFF_ARG! !PS_VERBOSE_ARG!
     echo Script: %PS_SCRIPT%
     echo.
 )
-powershell -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -Mode %MODE% !PS_DIRECTION_ARG! !PS_LCD_ARG! !PS_WLW_ARG! !PS_LOGCOPY_ARG! !PS_CODEIMPORT_ARG! !PS_DIFF_ARG! !PS_VERBOSE_ARG!
+powershell -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -Mode %MODE% !PS_DIRECTION_ARG! !PS_WANOS_ARG! !PS_LCD_ARG! !PS_WLW_ARG! !PS_LOGCOPY_ARG! !PS_CODEIMPORT_ARG! !PS_DIFF_ARG! !PS_VERBOSE_ARG!
 set "RC=!ERRORLEVEL!"
 if not "!RC!"=="0" (
     REM diff exit 1 = files differ (expected); not a script failure
@@ -264,24 +284,24 @@ if "!LOGCOPY!"=="1" if /I not "!DIRECTION!"=="pull" (
     echo.
     exit /b 1
 )
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: test wanos  ^(!DRY_LBL!^)
+) else if "!LCD!"=="1" (
     echo Mode: test lcd  ^(!DRY_LBL! LCD Pi^)
 ) else if "!WLW!"=="1" (
     echo Mode: test wlw  ^(!DRY_LBL! WLW / be90webserver^)
-) else (
-    echo Mode: test  ^(!DRY_LBL!^)
 )
 if "!LOGCOPY!"=="1" echo Option: logcopy
 call :invoke_ps1
 exit /b %ERRORLEVEL%
 
 :mode_run
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: run wanos  ^(bidirectional main Pi; always logcopy^)
+) else if "!LCD!"=="1" (
     echo Mode: run lcd  ^(bidirectional LCD Pi; always logcopy^)
 ) else if "!WLW!"=="1" (
     echo Mode: run wlw  ^(bidirectional WLW; always logcopy^)
-) else (
-    echo Mode: run  ^(bidirectional main Pi; always logcopy^)
 )
 echo Option: logcopy ^(always on for run^)
 call :invoke_ps1
@@ -293,49 +313,40 @@ if "!LOGCOPY!"=="1" (
     echo.
     exit /b 1
 )
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: push wanos  ^(code only PC --^> main Pi^)
+) else if "!LCD!"=="1" (
     echo Mode: push lcd  ^(code only PC --^> LCD Pi^)
 ) else if "!WLW!"=="1" (
     echo Mode: push wlw  ^(code only PC --^> WLW Pi^)
-) else (
-    echo Mode: push  ^(code only PC --^> main Pi^)
 )
 call :invoke_ps1
 exit /b %ERRORLEVEL%
 
 :mode_pull
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: pull wanos  ^(stats + logs + sessionlog + docs\logs main Pi --^> PC^)
+) else if "!LCD!"=="1" (
     echo Mode: pull lcd  ^(logs + docs\logs LCD Pi --^> PC^)
 ) else if "!WLW!"=="1" (
     echo Mode: pull wlw  ^(logs + state + docs\logs WLW Pi --^> PC^)
-) else (
-    echo Mode: pull  ^(stats + logs + sessionlog + docs\logs main Pi --^> PC^)
 )
 call :invoke_ps1
 exit /b %ERRORLEVEL%
 
 :mode_logcopy
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: logcopy wanos  ^(log pull + git docs\logs; main Pi^)
+) else if "!LCD!"=="1" (
     echo Mode: logcopy lcd  ^(log pull + git docs\logs; LCD Pi^)
 ) else if "!WLW!"=="1" (
     echo Mode: logcopy wlw  ^(log pull + be90webserver\docs\logs^)
-) else (
-    echo Mode: logcopy  ^(log pull + git docs\logs; main Pi^)
 )
 call :invoke_ps1
 exit /b %ERRORLEVEL%
 
 :mode_codeimport
-if "!LCD!"=="1" (
-    echo ERROR: lcd cannot be combined with codeimport.
-    echo.
-    exit /b 1
-)
-if "!WLW!"=="1" (
-    echo ERROR: wlw cannot be combined with codeimport.
-    echo.
-    exit /b 1
-)
+REM Repo words are rejected for codeimport in :args_done.
 if "!LOGCOPY!"=="1" (
     echo ERROR: logcopy cannot be combined with codeimport.
     echo.
@@ -373,16 +384,16 @@ if "!LOGCOPY!"=="1" (
 )
 if "!DIFF_FILE!"=="" (
     echo ERROR: Mode diff requires a repo-relative file path.
-    echo Example: wanos-sync.bat diff automations.auto.yaml
+    echo Example: wanos-sync.bat diff automations.auto.yaml wanos
     echo.
     exit /b 1
 )
-if "!LCD!"=="1" (
+if "!WANOS!"=="1" (
+    echo Mode: diff wanos  ^(PC repo vs main Pi^)
+) else if "!LCD!"=="1" (
     echo Mode: diff lcd  ^(PC _lcd-agent vs LCD Pi^)
 ) else if "!WLW!"=="1" (
     echo Mode: diff wlw  ^(PC be90webserver vs Pi RemoteRoot^)
-) else (
-    echo Mode: diff  ^(PC repo vs main Pi^)
 )
 echo File: !DIFF_FILE!
 call :invoke_ps1
