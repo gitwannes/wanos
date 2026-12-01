@@ -22,3 +22,4 @@
 *.yml text eol=lf
 *.webmanifest text eol=lf
 LICENSE text eol=lf
+motd text eol=lf

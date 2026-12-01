@@ -26,7 +26,7 @@ Product locks: be90webserver `docs/wlw-sync.md`. **Agent pair rule:** `.cursor/r
 
 **Compare:** PC and Pi mirrors for **wanos**, **lcd**, and **wlw** all use `--checksum --no-times` (content, not size+mtime).
 
-**Line endings:** Pi live tree must be **LF**. PC `test` / `run` / `push` / `codeimport` CRLF→LF-normalize from one SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` (shared by wanos + lcd + wlw). Includes `.yaml` / `.yml` / `.bash` / `.webmanifest` and basename `LICENSE`; binaries left alone. Skips `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` (e.g. `docs/logs` session CSVs — logcopy-owned). `test` dry-runs preview (no write). Normal console: normalize **count** only; `verbose` lists each path. WanOS and be90 `.gitattributes` set `eol=lf` for the same extension set.
+**Line endings:** Pi live tree must be **LF**. PC `test` / `run` / `push` / `codeimport` CRLF→LF-normalize from one SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` (shared by wanos + lcd + wlw). Includes `.yaml` / `.yml` / `.bash` / `.webmanifest` and basenames `LICENSE` / `motd`; binaries left alone. Skips `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` (e.g. `docs/logs` session CSVs — logcopy-owned). `test` dry-runs preview (no write). Normal console: normalize **count** only; `verbose` lists each path. WanOS and be90 `.gitattributes` set `eol=lf` for the same extension set (+ `LICENSE` / `motd`).
 
 ---
 
@@ -287,7 +287,7 @@ helpers\wanos-sync.bat run wanos
 `helpers/wanos-sync.config.txt`:
 
 - `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` — shared for main + lcd + wlw + Pi `wlw-sync.sh`. Not copied / not deleted on dest when matched. **`bootstrap` is not excluded** (`helpers/bootstrap/**` deploys). **`_lcd-agent` is not excluded** (main may carry the LCD tree). **`sessionlog`** excluded (Pi-owned; pull only). `*.md` excluded; **`LICENSE` deploys**. `wanos-sync.config.txt` **deploys** (Pi sh needs it); `.bat`/`.ps1` stay PC-only. File excludes include `*.bak` / `*.bak-*`, WLW `db+credentials` / file `logs`, `_tmp*`, `_archive` (dir).
-- `[LfNormalizeExtensions]` / `[LfNormalizeBasenames]` — PC-only CRLF→LF before `test`/`run`/`push`/`codeimport` (one set for wanos + lcd + wlw). Walk skips `[MirrorExclude*]` paths. Pi `wlw-sync.sh` ignores these sections. Keep `.gitattributes` in sync with the extension list.
+- `[LfNormalizeExtensions]` / `[LfNormalizeBasenames]` — PC-only CRLF→LF before `test`/`run`/`push`/`codeimport` (one set for wanos + lcd + wlw). Basenames include `LICENSE` and `motd`. Walk skips `[MirrorExclude*]` paths. Pi `wlw-sync.sh` ignores these sections. Keep `.gitattributes` in sync with the extension/basename set.
 - **`.cursor`** — IDE rules; excluded dir segment (PC-only)
 - `[StatsInclude]` / `[StatsRepoPull]` — pull rules (repo YAML always overwrite; missing remote file skipped with warning)
 - `[PiSsh]` — Host, User, RemoteRoot, RemoteLogDir, LocalLogSubdir (empty = flat into StatsDest), RemoteGlob

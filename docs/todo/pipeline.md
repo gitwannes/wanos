@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-11-30 (**P5** code landed — smoke open. **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
+**Last updated:** 2026-11-30 (**P5** Done. **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
 
 ---
 
@@ -112,6 +112,7 @@ When a phase finishes: Sequence → **Done**; trim Sequence only.
 | **C44** | bugfix: UI SSE reconnect (reboot + Android snapshot loop) — **close-out 2026-11-14** — [`phaseC-shell.md`](phaseC-shell.md) § C44 · [`../reference.md`](../reference.md) / [`../architecture.md`](../architecture.md) |
 | **G26** | Cancelled **2026-11-30** — no nightly re-enable — [`phaseG-integrations.md`](phaseG-integrations.md) § G26 |
 | **P4** | sync: repo word + Pi WanOS mirror; PC checksum/LF align — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P4 · [`../wanos-sync.md`](../wanos-sync.md) · be90 `docs/wlw-sync.md` |
+| **P5** | startwanos.sh bare/status short status (+ motd LF basename) — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P5 · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
 
 ---
 
@@ -171,9 +172,8 @@ All open items. **Detail** = phase file section.
 47  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 48  open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
 49  open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
-50  open   low  P5           startwanos.sh: bare/status short service status (no sudo)  phaseP § P5
 ```
-Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **C46** / **G25** / **P5** are parallel (no Ops7 prereq). **P5** code landed, smoke open. **P4** Done. **G26** cancelled. **P2** / **P3** / **C44** Done.
+Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **C46** / **G25** are parallel (no Ops7 prereq). **P4** / **P5** Done. **G26** cancelled. **P2** / **P3** / **C44** Done.
 
 ---
 

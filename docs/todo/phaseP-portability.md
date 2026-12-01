@@ -2,7 +2,7 @@
 
 Make WanOS **usable for another house**: engine stays generic; **home-specific** facts live only in clearly marked config (and docs). Today much of Borsbeek is YAML **and** duplicated in Python/HTML.
 
-**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** Done **2026-11-30**. **P5** code landed **2026-11-30** (smoke open). Not the portability epic.
+**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** / **P5** Done **2026-11-30**. Not the portability epic.
 
 **Related:** Cursor rule [`.cursor/rules/general-purpose-code.mdc`](../../.cursor/rules/general-purpose-code.mdc). Sauna/IR handlers vs automations → **B17** (subset; do not double-implement). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -220,7 +220,7 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 
 * PC + Pi sync require repo word (`wanos` / `wlw`; PC also `lcd`). Pi `helpers/wlw-sync.sh` mirrors WanOS and WLW clone → live.
 * PC mirrors for **wanos** / **lcd** / **wlw** use `--checksum --no-times`.
-* One LF-normalize SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]`; normalize skips `[MirrorExclude*]`; `test` count (verbose = paths).
+* One LF-normalize SSoT: `helpers/wanos-sync.config.txt` `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` (`LICENSE`, **`motd`**); normalize skips `[MirrorExclude*]`; `test` count (verbose = paths).
 * Matching `.gitattributes` in wanos + be90; product docs + both `wlw-sync-pair.mdc` updated.
 
 **Product reference:** [`../wanos-sync.md`](../wanos-sync.md) · be90 `docs/wlw-sync.md` · config `helpers/wanos-sync.config.txt`.
@@ -229,45 +229,17 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 
 ---
 
-## 📋 P5 — startwanos.sh: bare invoke → service status 🔜 TODO
+## P5 — startwanos.sh: bare/status short service status — Done 2026-11-30
 
-**Letter:** **P5**. **Sequence** #50 (parallel — no Ops7 prereq). **Affinity:** Portability / ops helpers (P track). Size **low**. **Not** a bugfix. **Triaged 2026-11-30.** **Kickoff locked 2026-11-30.** **Code landed 2026-11-30** — not closed (operator smoke).
+**Letter:** **P5**. Size **low**. **Close-out 2026-11-30.**
 
-**Operator request (verbatim, 2026-11-30):**
+**Shipped summary:**
 
-> close P4 and triage & kickoff this as P5: startwanos.sh:
-> when no switches given: print the status of the wanos service (plural if applicable)
+* `startwanos.sh` / `_lcd-agent/startwanoslcd.sh`: bare → short status + Usage (exit 0, no sudo); `status` → short status only; `start|stop|restart|log` still elevate.
+* One unit each: `wanos.service` / `wanos-lcd-agent.service`.
+* Follow-on same day: `[LfNormalizeBasenames]` + `.gitattributes` include **`motd`** (was CRLF hole vs Pi checksum).
 
-### Prereqs
+**Product reference:** [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) § Day-to-day service control · `_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md` · sync LF set in [`../wanos-sync.md`](../wanos-sync.md).
 
-None. Independent of Ops7 / sync.
-
-### Verified facts (kickoff)
-
-* Repo root `startwanos.sh`: elevates to root; switches `start` / `stop` / `restart` / `log` for **`wanos.service` only**. Bare / unknown → Usage + **exit 1**. No `status` switch.
-* `_lcd-agent/startwanoslcd.sh`: same for `wanos-lcd-agent.service`, plus full `systemctl status --no-pager`. Bare still Usage + exit 1.
-* **Units in this repo:** main app unit = `helpers/bootstrap/backend/wanos.service` → **`wanos.service`**. LCD = `wanos-lcd-agent.service` (other script). `firstboot.service` is panel one-shot, not day-to-day WanOS. Mosquitto/nginx/Z-Wave are host/Docker — **not** managed by `startwanos.sh`. → **only `wanos.service`** for this script (plural N/A).
-* No dedicated product doc for `startwanos.sh` today.
-
-### Locked 2026-11-30 (from answers)
-
-| # | Lock |
-|---|---|
-| 1 | Bare (`$#` = 0 / empty `$1`) → **status** then **Usage** (incl. `status` in the brace list), exit **0**. Unknown words → Usage + exit **1**. |
-| 2 | Explicit **`status`** → short status only (no Usage line), exit **0**. |
-| 3 | **One unit only:** `wanos.service` in `startwanos.sh`; `wanos-lcd-agent.service` in `startwanoslcd.sh`. |
-| 4 | Short one-liner: `unit: active (running), enabled since …` (omit since when not active). Missing: `unit: not-found`. Exit 0. |
-| 5 | **Status path does not elevate** (no sudo). `start` / `stop` / `restart` / `log` keep sudo elevate. |
-| 6 | **LCD:** same bare + `status` on `startwanoslcd.sh` (short status; replaces full `systemctl status`). |
-| 7 | Docs: [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) day-to-day subsection; LCD install doc updated. No new standalone doc. |
-
-### Open
-
-Operator smoke on Pi: `./startwanos.sh` / `status` (no password); LCD same.
-
-**Out of scope:** changing start/stop/restart/log (except no sudo on status); WLW helpers; Admin UI restart; managing mosquitto/nginx/zwave from this script.
-
-**Shipped paths:** `startwanos.sh` · `_lcd-agent/startwanoslcd.sh` · product docs above.
-
-**P5 DoD:** Bare + `status` short status without sudo; Usage for unknown; LCD parity; docs updated. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.** (Code + docs landed; smoke open.)
+**DoD:** [x] Code + LCD parity · [x] Docs · [x] motd LF basename · [x] Last DoD (**2026-11-30**).
 

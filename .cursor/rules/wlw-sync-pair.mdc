@@ -26,7 +26,7 @@ Product locks: be90webserver `docs/wlw-sync.md`. This repo: [`docs/wanos-sync.md
 | Excludes SSoT | `helpers/wanos-sync.config.txt` `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` — **one list** for main + lcd + wlw + Pi sh |
 | Dir excludes (locked set) | `.git`, `.cursor`, `.idea`, `.venv`, `docs`, `code-import`, `backup*`, `logs`, `temp`, `wanos_venv`, `migration_venv`, `billit_venv`, `__pycache__`, `sessionlog`, **`_archive`** — **not** bare `bootstrap`, **not** `_lcd-agent`, **not** `aistudio-preview` |
 | File excludes (high level) | `.env*`, `*.md`, gitignore/attrs, sync `.bat`/`.ps1`, Pi-owned WanOS YAML/db, `ssh-term-full.js`, WLW symlinks `db+credentials`/`logs`, `*.lnk`, `_tmp*`, `*.pyc`, … — **not** `LICENSE`; **no** AI Studio `server.ts`/`tsconfig.json`/`metadata.json`/`package.json` |
-| LF normalize (PC) | SSoT `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` in `wanos-sync.config.txt` — **one list** for wanos + lcd + wlw (`test` preview / `run` write). Skips `[MirrorExclude*]`. Incl. **`.yaml`**, **`.yml`**, **`.bash`**, **`.webmanifest`**, basename **`LICENSE`**. WanOS + be90 `.gitattributes` `eol=lf` for the same extensions |
+| LF normalize (PC) | SSoT `[LfNormalizeExtensions]` + `[LfNormalizeBasenames]` in `wanos-sync.config.txt` — **one list** for wanos + lcd + wlw (`test` preview / `run` write). Skips `[MirrorExclude*]`. Incl. **`.yaml`**, **`.yml`**, **`.bash`**, **`.webmanifest`**, basenames **`LICENSE`**, **`motd`**. WanOS + be90 `.gitattributes` `eol=lf` for the same extensions + those basenames |
 | Sync vs gitignore | Sync does **not** read `.gitignore`; `_archive` exclude covers gitignored archive dirs |
 
 ## When either side changes
