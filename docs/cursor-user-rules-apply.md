@@ -31,4 +31,4 @@ That file is a **backup** (`.md`, not loaded as a project rule). After you paste
 | **wanos** | Same + User Rules backup |
 | **wanos-pcb** | `implement-gate.mdc`, phase-archive, authorize-commands doc |
 | **homepower_dashboard** | `implement-gate.mdc`, pipeline / phaseA pointers |
-| **hofmans.be** | **Not edited** — read-only reference per be90 rule; account User Rules still apply when that repo is open |
+| **hofmans.be** | `implement-gate.mdc`, phase-archive, `docs/pipeline.md` Code gate (docs pass under explicit operator exception; be90 still treats the live site as read-only reference for product work) |
