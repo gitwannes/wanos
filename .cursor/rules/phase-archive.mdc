@@ -43,4 +43,5 @@ On **hofmans.be**, pipeline lives at `docs/pipeline.md` (not under `todo/`).
 
 ## Conflicts
 
-User Rule **Phase / ship docs close-out** still requires product-doc audit. This rule replaces "operator manually moves offline" with **in-repo `_archive/`**.
+User Rule **Phase close-out (`close phase`)** still requires product-doc audit. This rule replaces "operator manually moves offline" with **in-repo `_archive/`**.
+Authorize command table: [`docs/cursor-authorize-commands.md`](../../docs/cursor-authorize-commands.md).

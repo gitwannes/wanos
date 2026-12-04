@@ -138,7 +138,7 @@
 | Ops2 folded | Yes — superseded |
 | Docs triage present | Yes — this file + `bootstrap-main-pi.md` + WLW pointer |
 | Blocked on other letters | No |
-| Code allowed | Scripts shipped; further code only on `implement` / `ship` / `patch` |
+| Code allowed | Scripts shipped; further code only on `implement`. Docs: `generate docs`. Close-out: `close phase`. See [`../cursor-authorize-commands.md`](../cursor-authorize-commands.md) |
 
 ### Verified (repo / locks) — refreshed 2026-10-22
 

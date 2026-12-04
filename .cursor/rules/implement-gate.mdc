@@ -9,7 +9,9 @@ alwaysApply: true
 
 Universal authorize / Plan-UI / undo / git gates: User Rule **Collaboration standards** (and **Git — operator only**). Those win.
 
-Authorize product edits only with operator chat verbs **`implement`** or **`patch`**. Plan cards / attached plans do not count.
+Authorize product edits only with operator chat verb **`implement`**. Plan cards / attached plans do not count.
+
+Five commands (account SSoT): **`triage`**, **`kickoff`**, **`implement`**, **`generate docs`**, **`close phase`** — see [`docs/cursor-authorize-commands.md`](../../docs/cursor-authorize-commands.md).
 
 ## Product in this repo
 
@@ -21,11 +23,11 @@ Do not edit until authorized above — includes **all** of:
 
 ## Pipeline docs (this repo)
 
-- **triage** / **kickoff**: may edit `docs/todo/*` only — no product code, no `helpers/**`.
-- Product docs under `docs/**` outside `todo/` only when the operator explicitly asks for a docs change (still no code without `implement` / `patch`).
-- **implement** / **patch**: product code + helpers allowed; pipeline close-out when ship/DoD says so (`ship` is docs/close-out language, not a code authorize verb).
-- Phase close-out: move Done `docs/todo/phase*.md` → `docs/todo/_archive/` — [`.cursor/rules/phase-archive.mdc`](phase-archive.mdc).
+- **`triage`** / **`kickoff`**: may edit `docs/todo/*` only — no product code, no `helpers/**`.
+- **`generate docs`**: documentation under `docs/**` (no code / no `helpers/**`).
+- **`implement`**: product code + helpers allowed; incidental docs tied to that change OK.
+- **`close phase`**: Last DoD + docs/pipeline/archive — [`.cursor/rules/phase-archive.mdc`](phase-archive.mdc). No code unless also `implement`.
 
 ## When unsure
 
-Stop and ask: **triage**, **kickoff**, **implement**, or **patch**? Do not start coding.
+Stop and ask: **triage**, **kickoff**, **implement**, **generate docs**, or **close phase**? Do not start coding.
