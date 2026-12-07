@@ -43,4 +43,4 @@ Canonical name: **Johan**. Alias: **Wannes** (same person). Address as **Johan**
 
 ## Apply / refresh User Rules
 
-Paste pack and Settings scrub steps: sibling **wanos** file [`.cursor/rules/backup-cursur-user-rules.md`](https://github.com/gitwannes/wanos/blob/main/.cursor/rules/backup-cursur-user-rules.md) (backup of Settings User Rules; not loaded as a project rule).
+Paste pack and Settings scrub steps: **ai-rules** file `cursor-user-rules.backup.md` (full backup of Settings User Rules; not loaded as a project rule). Operator how-to: `ai-rules/README.md`. The old path `wanos/.cursor/rules/backup-cursur-user-rules.md` is a pointer stub only.

@@ -1,35 +1,23 @@
 ---
-description: Config-first, no hardcoded site/env values; generalize only after operator OK
+description: WanOS site forbid list — config/registry only; generic config-first is User Rule Shared coding
 alwaysApply: true
 ---
 
-# General-purpose / configurable code (WanOS)
+<!-- --- file: .cursor/rules/general-purpose-code.mdc --- -->
 
-New and changed code must stay **portable**. Site facts live in **configuration** (`config.yaml`, `*.auto.yaml`, env, existing registry) — not in Python/JS literals.
+# WanOS site values (repo delta)
 
-## Do not hardcode (environment-specific)
+Generic config-first / propose-before-extract: User Rule **Shared coding conventions** (`ai-rules/coding-standards.md`). This file is **WanOS-only**.
+
+## Do not hardcode (this repo)
 
 - Pi **IP**, **URLs**, **usernames**
 - **All IDX** numbers (use entity_id / registry / config maps)
 - **Hue key path** and **all credentials**
 - **Sauna / IR:** SHT11 use, sensor count and wiring/config, heater control, and similar plant-specific control
 
-Prefer **plain-text config** (YAML/JSON/TOML) already used in this repo. Document new fields next to the key. Do **not** invent a second config system or a settings UI unless the operator asks.
-
-## New code
-
-Write environment-agnostic logic. Read site values from config/registry. Defaults may exist; they must be overridable.
-
-## Existing hardcodes — propose, do not apply
-
-When an edit would **move** hardcoded site facts into config (general-purpose extraction):
-
-1. **Propose** the change (what moves, which file, what stays).
-2. **Ask** the operator.
-3. **Do not** apply until they confirm.
-
-Unrelated bugfixes/features still must not **add** new hardcodes from the list above.
+Site facts live in **configuration** (`config.yaml`, `*.auto.yaml`, env, existing registry) — not in Python/JS literals. Document new fields next to the key.
 
 ## Conflicts
 
-User Rule “Collaboration standards” still wins: no unsolicited patches. This rule does not authorize drive-by refactors.
+User Rule **Collaboration standards** wins. This rule does not authorize drive-by refactors.
