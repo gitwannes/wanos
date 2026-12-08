@@ -30,7 +30,7 @@ flowchart TB
     Obio["obio venv 3.12"]
     MQTT["Mosquitto"]
     Zwave["Z-Wave UI :8091"]
-    VPN["OpenVPN Schilde"]
+    VPN["OpenVPN to Schilde LAN 192.168.0.0/24"]
   end
   subgraph lan [LAN]
     Homepower["homepower_dashboard"]
@@ -40,10 +40,11 @@ flowchart TB
   Nginx --> PHP
   Nginx -->|"grant /login.html /api/"| Uvicorn
   Nginx --> Bridge
-  Nginx -->|"/gw/power-*"| Homepower
+  Nginx -->|"/gw/power-be90"| Homepower
+  Nginx -->|"/gw/power-schilde"| VPN
   Uvicorn -->|"power_bridge API"| Homepower
   Bridge --> LCD
-  VPN --> Homepower
+  VPN --> Sofie["Sofie NAS 192.168.0.250 (2nd homepower site)"]
 ```
 
 ---
@@ -55,7 +56,8 @@ flowchart TB
 | Host OS / PHP apt / system Python / no Samba | **wanos** Ops7 | Blocks WLW **B30b** + overlay smoke |
 | WLW nginx site, `/var/lib/wlw`, SSH bridge, OpenVPN | **be90webserver** overlay | Assumes host packages already present |
 | Deploy PC→Pi + Pi clone→live | **wanos** `wanos-sync` + `wlw-sync.sh` | Shared `[MirrorExclude*]` SSoT; be90 has **no** sync script |
-| Public HTTPS portal | WLW | Proxies WanOS, Synology, site.eu/evo, Power |
+| Public HTTPS portal | WLW | Proxies WanOS, Synology, site.eu/evo, Power BE90 (DS723 `10.32.251.246`), Power Schilde (Sofie `192.168.0.250` via OpenVPN) |
+| Schilde OpenVPN (Ops9 surface) | **be90webserver** (client on `.30`) | Route is the full `192.168.0.0/24` LAN; kept as an accepted decision (operator, 2026-12-08). Sofie is a second homepower site, not a WanOS target and not a backup target for WLW |
 | LAN WanOS | `app.wanos.be` → `:8080` | Separate LE + vhost; must not break on WLW bootstrap |
 | Auth | Separate | WanOS JWT/PIN vs WLW session/OTP/TOTP/Budget PIN; SSO deferred (N6) |
 | Mail | Divergent | WLW **SMTP** App Password (`auth.md`); WanOS **E** planned **Gmail OAuth** outbox |
