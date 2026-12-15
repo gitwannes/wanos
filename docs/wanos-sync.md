@@ -20,7 +20,7 @@ Samba is **not used** (Ops7: do not install on fresh main Pi). Sync does not use
 
 be90webserver has **no** sync script — do not re-add `helpers/wlw-sync.sh` there.
 
-Product locks: be90webserver `docs/wlw-sync.md`. **Agent pair rule:** `.cursor/rules/wlw-sync-pair.mdc` (this repo + be90webserver).
+Product locks: be90webserver `docs/wlw-sync.md`. Sync/deploy tools are **operator-only** (User Rule **Deploy / sync - operator only**). Keep PC + Pi tools matched when you change excludes/compare/LF rules; update both product docs together.
 
 **Excludes SSoT:** `[MirrorExcludeDirs]` / `[MirrorExcludeFiles]` in `helpers/wanos-sync.config.txt` — **one list** for main + lcd + wlw + Pi `wlw-sync.sh`. Sync does **not** read `.gitignore`. No bare `bootstrap`; no AI Studio names. `LICENSE` deploys; `_lcd-agent` is mirrored on main if present.
 

@@ -2,8 +2,6 @@ deviceexplorer_hide:
   - hue.group.verd_0_hue
   - hue.group.verd_1_hue
   - hue.group.verd_2_hue
-  - rfx.kerst_lichten_voor
-  - rfx.kerstboom
   - sensor.door.badkamer_deur
   - sensor.door.sauna_deur
   - sensor.energy.homewizard.p1_export_kwh
@@ -61,7 +59,6 @@ deviceexplorer_hide:
   - zwave.badk_1e_hue_physical
   - zwave.badk_2e_binnen_unused
   - zwave.badk_2e_hue_physical
-  - zwave.kerst_lichten_tuin
   - zwave.living_special
   - zwave.pc
   - zwave.sauna_hue_physical

@@ -94,7 +94,7 @@ be90 `docs/security.md`: no INPUT firewall; Z-Wave UI `*:8091`; no portal login 
 
 ### 7. Sync is healthy — do not “optimize” it away [Certain]
 
-Shared MirrorExclude + checksum WLW pair + pull-only `/var/lib/wlw` state is the right model. Drift risk is **process** (change config without both docs/rules), not architecture. Agent pair rule: `.cursor/rules/wlw-sync-pair.mdc` in both repos.
+Shared MirrorExclude + checksum WLW pair + pull-only `/var/lib/wlw` state is the right model. Drift risk is **process** (change config without both product docs), not architecture. Sync tools are operator-only; pair locks live in `docs/wanos-sync.md` + be90 `docs/wlw-sync.md`.
 
 ### 8. Pre-cutover doc drift [Certain]
 
