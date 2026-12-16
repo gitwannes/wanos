@@ -2,9 +2,9 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G17b** Energy Socket telemetry (no switching); **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
 
-**Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** = LG TV *browser skins* (shell), not power bridge — keep separate. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9–G13** new vendor bridges; **G16** ✅).
+**Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** LG TV skins cancelled **2026-12-16**. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9 / G11 / G13** vendor bridges; **G12** cancelled; **G16** ✅).
 
 **DoD convention:** every G subphase ends with **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
 
@@ -26,13 +26,14 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G11 — Samsung SmartThings** | Airco climate — **own ship** (1st of 5) — kickoff locked **2026-08-20**; **IDX band TBD** at implement (not `810xx`) |
 | **G9 — Honeywell** | Thermostats / Evohome — **own ship** (2nd) |
 | **G10 — HomeWizard** | Energy local API — **✅ Done 2026-09-10** (Pi smoke OK; P1 + PV; sockets deferred) — [`integration_homewizard.md`](../integration_homewizard.md) |
-| **G17 — HomeWizard map UI** | Z-Wave-style field picker + add hosts/devices (no hand-YAML) — G10 follow-up |
+| **G17 — HomeWizard map UI** | Z-Wave-style field picker + add hosts/devices (no hand-YAML) — G10 follow-up; sockets → **G17b** |
+| **G17b — HomeWizard socket telemetry** | Energy Socket power/energy/gauges via map UI — no switching |
 | **G18 — Z-Wave vent OFF** | bugfix: `zwave.vent.badk_1e` OFF not sent (unmapped/disabled/empty) |
 | **G19 — IWHW ledger empty** | assess: empty `wanos_iwhw.log` (Grok claim: `self.iwhw_logger` missing) — hold |
 | **G20 — LG OFF bounce** | ✅ **Done 2026-09-22** — commanded-OFF latch; product [`integration_lg.md`](../integration_lg.md) |
 | **G21 — HomeWizard health** | ✅ **Done 2026-09-22** — A+B+D poll-staleness health; product [`integration_homewizard.md`](../integration_homewizard.md) |
 | **G22 — Onkyo power-ON volume** | ✅ **Done 2026-10-01** — no SYNC wipe on ON; Onkyo Blocky power vs volume split; product [`integration_onkyo.md`](../integration_onkyo.md) |
-| **G12 — SMA** | Solar inverters — **own ship** (4th) |
+| **G12 — SMA** | ❌ **Cancelled 2026-12-16** — superseded by Homepower **W1** (Power → WanOS) |
 | **G13 — HomeConnect** | BSH appliances — **own ship** (5th) |
 | **G23 — Water-Link scout** | ✅ **Done 2026-11-04** — standalone scout; product [`integration_waterlink.md`](../integration_waterlink.md) |
 | **G24 — Water-Link WanOS bridge** | ✅ **Done 2026-11-05** — poll → `82001` fluid; product [`integration_waterlink.md`](../integration_waterlink.md) |
@@ -44,7 +45,9 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 
 Pipeline may run **G2 before G1** if daily color lies hurt more than Epson boot lies. **G6** may jump ahead of **G2/G1** if Blocky-save bridge thrash / timer re-arm pain wins. **G7** anytime (low). **G8** may jump on boot UX pain (separate from **B10G** / **B10H**). **G14** ✅ **Done 2026-11-14**. **G15** ✅ **Done 2026-08-22** (Pi smoke **2026-08-22**). **G16** ✅ **Done 2026-08-27** (Pi smoke **2026-08-27**). **G4** still owns the automatic hot-sun morning open.
 
-**G11 → G9 → G12 → G13:** remaining vendor bridges — **one integration per code run**, **never combined**. **G24** ✅ shipped ahead of G11–G13 (**2026-11-05**). Original letter order G11 first (**2026-08-20**); **G10** shipped before G11+G9 (**2026-09-10**). **G16** ✅ shipped **2026-08-27**. **G23** scout ✅ **2026-11-04**. After current G reliability ships (default: after **G4**, before **F**). Credentials / IPs / device maps = home-specific → **P**. **Library assessment and choice** (candidates in operator inbox) = **in-scope of each phase at that phase’s kickoff** — **not now**, not this triage. **How to add any new vendor** (files, C18 success/fail, IDX bands, logging, Admin/reload) → [`docs/integration-playbook.md`](../integration-playbook.md). Do not duplicate that checklist into G9–G13 stubs.
+**G11 → G9 → G13:** remaining vendor bridges — **one integration per code run**, **never combined**. **G12** cancelled **2026-12-16** (SMA → Homepower **W1**). **G24** ✅ shipped ahead of G11–G13 (**2026-11-05**). Original letter order G11 first (**2026-08-20**); **G10** shipped before G11+G9 (**2026-09-10**). **G16** ✅ shipped **2026-08-27**. **G23** scout ✅ **2026-11-04**. Credentials / IPs / device maps = home-specific → **P**. **Library assessment and choice** (candidates in operator inbox) = **in-scope of each phase at that phase’s kickoff** — **not now**, not this triage. **How to add any new vendor** (files, C18 success/fail, IDX bands, logging, Admin/reload) → [`docs/integration-playbook.md`](../integration-playbook.md). Do not duplicate that checklist into G9–G13 stubs.
+
+**Pipeline reorder 2026-12-16:** Sequence head **G17** → **G17b** → bugfix block → **G19** (assess, after bugfixes). **Ops7** / **L2** → Parallel.
 
 ---
 
@@ -425,7 +428,7 @@ Kickoff: profile `on_state_changed` if gap persists after thread offload.
 > The Library: homeconnect or aiohomeconnect
 > How it works: This library interfaces with the official BSH Home Connect REST API. It establishes a local Server-Sent Events (SSE) stream connected to their cloud servers, allowing your Python code to listen for real-time oven temperatures, dishwasher states, or laundry cycle updates.
 
-**Locked for all five:** **one integration per PR / code run**; do not combine. Size **high** each. Letter order was **G11 → G9 → G10 → G12 → G13** (**2026-08-20**); **G10 may ship before G11+G9** (**2026-09-10**). Default sequence: after **G4**, before **F**. Config/creds/IPs/device maps → home pack (**P**). **Library pick stays inside each phase** (G9/G11/G12/G13 kickoff) — **not this triage**. Admin enable + Explorer/Blockly surface + G6 reload row: **assess at that ship’s kickoff**. Shared procedure (do not copy into each stub): [`docs/integration-playbook.md`](../integration-playbook.md).
+**Locked for remaining vendor bridges:** **one integration per PR / code run**; do not combine. Size **high** each. Letter order was **G11 → G9 → G10 → G12 → G13** (**2026-08-20**); **G10** shipped; **G12** cancelled **2026-12-16** (Homepower **W1**). Remaining: **G11 → G9 → G13**. Config/creds/IPs/device maps → home pack (**P**). **Library pick stays inside each phase** (G9/G11/G13 kickoff) — **not this triage**. Admin enable + Explorer/Blockly surface + G6 reload row: **assess at that ship’s kickoff**. Shared procedure (do not copy into each stub): [`docs/integration-playbook.md`](../integration-playbook.md).
 
 ---
 
@@ -496,8 +499,8 @@ See kickoff table in git history / product doc — key locks: telemetry-only; `8
 
 ## 📋 G17 — HomeWizard map UI (Z-Wave-style picker + add devices) 🔜 TODO
 
-**Status:** open · size **high** · Sequence → [`pipeline.md`](pipeline.md) (#27, after **G13**, before **F**)  
-**Affinity:** Integrations (**G**). Follow-up to **G10** (bridge already shipped). Not **P1** (history series contract) — related but separate. HomeWizard-style **power graphs** → **C42** (∥ **G17** / **C33** / **P1**).
+**Status:** open · size **high** · Sequence → [`pipeline.md`](pipeline.md) (**#1**, before **G17b**)  
+**Affinity:** Integrations (**G**). Follow-up to **G10** (bridge already shipped). Not phase **P1** (history series contract) — related but separate. HomeWizard-style **power graphs** → **C42** (∥ **G17** / **C33** / phase **P1**). Energy Socket **telemetry** → **G17b**. Socket **switching** not triaged.
 
 ### Operator request (verbatim, 2026-09-10)
 
@@ -506,6 +509,13 @@ See kickoff table in git history / product doc — key locks: telemetry-only; `8
 **Earlier G10 kickoff (verbatim, 2026-09-10):**
 > proposal ok (helpers/homewizard_discovery.py, this is now) - in pipeline = z-wave style picker
 
+### Operator request (verbatim, 2026-12-16)
+
+> G17: Energy Socket switching (turning it on and off - shelly-style): not this phase and don't triage now
+> Socket telemetry (power etc): fold into G17b
+>
+> yes: change triage for G17 and G17b
+
 ### Today (verified — not already the case for UI)
 
 | What | State |
@@ -513,27 +523,60 @@ See kickoff table in git history / product doc — key locks: telemetry-only; `8
 | Device / field list | **`config.yaml` → `homewizard.device_map`** (YAML curated by hand) — **not** Python literals |
 | Add a new host / field | Scout (`scan` / `pair` / `dump`) + **edit YAML** + reload — **no** Admin/Z-Wave-style page |
 | Persist like Z-Wave | Z-Wave uses **`config_zwave.auto.yaml`** + map page; HomeWizard has **no** `.auto.yaml` writer / UI yet |
-| History | Separate: `history.tracked_entities` (+ hardcoded `SENSOR_META` until **P1**) |
+| History | Separate: `history.tracked_entities` (+ hardcoded `SENSOR_META` until phase **P1**) |
+| Energy Sockets | G10 deferred; telemetry → **G17b**; switching **not triaged** |
 
 So: not hardcoded in bridge code, but **still hand-config** — operator must edit YAML to include sensors or add devices.
 
 ### Intent (delivery — lock at kickoff)
 
-1. **Z-Wave-style page** to choose which measurement fields are mapped (include/exclude, idx/name/type) for known HomeWizard hosts.
+1. **Z-Wave-style page** to choose which measurement fields are mapped (include/exclude, idx/name/type) for known HomeWizard hosts (P1 / PV class already supported by G10).
 2. **Add HomeWizard devices** from the UI (discover / pair / assign next free `810xx`) **without** hand-editing `config.yaml` — persist to an auto/owned map (shape vs Z-Wave `.auto.yaml` locked at kickoff).
 3. Bridge remaps after save (full reload and/or G6 `homewizard` scope if/when G6 lands — assess at kickoff).
 
 ### Out of scope (this triage)
 
 * Re-implement G10 poll bridge
-* Energy Socket **switching** (read-only power still deferred unless kickoff expands)
-* **P1** history kind/unit config (may stay manual / follow-up until P1)
+* Energy Socket **telemetry** → **G17b**
+* Energy Socket **switching** (on/off) — **not this phase; do not triage now** (operator **2026-12-16**)
+* Phase **P1** history kind/unit config (may stay manual / follow-up until that ship)
 * HomeWizard-style power graphs (**C42** — parallel ship, not this phase)
 * SMA / Samsung / HomeConnect map UIs
 
 ### G17 DoD (stub)
 
 Kickoff locks page + persist path + add-device flow; Pi smoke: pick fields + add host without hand-YAML; docs match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+---
+
+## 📋 G17b — HomeWizard Energy Socket telemetry 🔜 TODO
+
+**Status:** open · size **mid** · Sequence → [`pipeline.md`](pipeline.md) (**#2**, after **G17**)  
+**Affinity:** Integrations (**G**). Follow-up to **G17** map UI + G10 deferred sockets. Not socket switching. Not phase **P1**.
+
+### Operator request (verbatim, 2026-12-16)
+
+> G17: Energy Socket switching (turning it on and off - shelly-style): not this phase and don't triage now
+> Socket telemetry (power etc): fold into G17b
+>
+> yes: change triage for G17 and G17b
+
+### Intent (delivery — lock at kickoff)
+
+* Include HomeWizard **Energy Socket** hosts for **read-only** metrics (power W, energy kWh, voltage/current/… as selected) via the **G17** map/include path (or extension locked at kickoff).
+* Assign `810xx` (or confirmed free band) + history tracking for selected fields — same curated include pattern as Shelly signals / G10 `device_map`.
+* Bridge must poll sockets on the supported Local API path locked at kickoff (v2 beta vs v1 — **ask**, do not assume).
+
+### Out of scope (this triage)
+
+* Energy Socket **switching** (on/off, Shelly-style) — **not triaged**
+* Replacing **G17** map UI (depends on / extends it)
+* Phase **P1** series-config redesign
+* HomeWizard-style power graphs (**C42**)
+
+### G17b DoD (stub)
+
+Kickoff locks API version + fields + persist; Pi smoke: include a socket, see power (etc.) in Explorer/History without hand-YAML; docs match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
 
 ---
 
@@ -674,33 +717,27 @@ Second call reveals capabilities (temperature, humidity, switch, thermostatMode,
 
 ---
 
-## 📋 G12 — SMA solar inverters 🔜 TODO
+## ❌ G12 — SMA solar inverters — Cancelled 2026-12-16
 
-**Origin:** operator inbox **2026-08-14**. **4th of 5.** Own ship. After **G11**.
+**Letter:** **G12**. **Pipeline:** Done (cancelled). Size **high**.
 
-**Operator request (verbatim):**
-> - 5 integrations, each to be done seperately, not in the same code run - but in this order
+### Operator request (verbatim, 2026-12-16)
+
+> cancel G12, that is W1 in homepower: check & confirm
 >
-> ☀️ SMA (Solar Inverters)
-> The Library: pysma or native pymodbus
-> How it works: * pysma communicates asynchronously directly with the built-in Webconnect/WebUI server on modern Sunny Boy and Tripower inverters.
-> Alternatively, because SMA natively adheres to the SunSpec Modbus TCP standard (Port 502), you can drop standard pymodbus into a background logic service to fetch live grid production variables directly.
->
-> *(Full five-integration inbox text in § Inbox 2026-08-14.)*
+> 1: cancel, indeed superseded by W1
 
-**Intent:** Live grid production from Sunny Boy / Tripower.
+**Assess:** WanOS **G12** was a native SMA bridge (`pysma` / Modbus) in WanOS. Homepower **W1** is Power → WanOS push/display — not the same ship. Operator lock: **no native SMA in WanOS**; solar/production enters via Homepower **W1**.
 
-**Playbook:** follow [`docs/integration-playbook.md`](../integration-playbook.md); this stub is G12-only.
+**Original inbox (verbatim, 2026-08-14):** SMA Sunny Boy / Tripower via `pysma` or `pymodbus` — superseded, not shipping.
 
-**Library:** `pysma` (Webconnect) vs `pymodbus` SunSpec TCP 502 — **in-scope of G12 kickoff** (not now).
-
-**G12 DoD:** SMA production in WanOS on Pi; own ship. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+**Out of scope forever unless re-triaged:** WanOS-local SMA poll bridge.
 
 ---
 
 ## 📋 G13 — HomeConnect (Bosch / Siemens / Neff) 🔜 TODO
 
-**Origin:** operator inbox **2026-08-14**. **5th of 5.** Own ship. After **G12**.
+**Origin:** operator inbox **2026-08-14**. **5th of 5** (G12 cancelled). Own ship. After **G9**.
 
 **Operator request (verbatim):**
 > - 5 integrations, each to be done seperately, not in the same code run - but in this order
@@ -981,7 +1018,7 @@ After midnight until OWM daily refresh (`sun_refresh_hour`, default **03:00** �
 
 ## 📋 G19 — assess: empty `wanos_iwhw.log` (Grok claim) 🔜 TODO (hold)
 
-**Letter:** **G19**. **Sequence** (see [`pipeline.md`](pipeline.md)). **Affinity:** Integrations / core logging (IWHW ledger). Size **mid**. **Status:** **hold** — evaluate only; **do not** implement in this triage.
+**Letter:** **G19**. **Sequence** (see [`pipeline.md`](pipeline.md)) — **after** the bugfix block (**2026-12-16**); not a confirmed `bugfix:` until assess. **Affinity:** Integrations / core logging (IWHW ledger). Size **mid**. **Status:** **hold** — evaluate only; **do not** implement in this triage.
 
 **Operator request (verbatim, 2026-09-15):**
 

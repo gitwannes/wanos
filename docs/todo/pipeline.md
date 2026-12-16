@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-16 (**D3** Done — switch read-only; Phase **D** archived. **G27** Done. **P5** / **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
+**Last updated:** 2026-12-16 (reorder: **G17** / **G17b** first; bugfixes next; **G19** after bugfixes; **Ops7** + **L2** → Parallel; **C28** / **G12** cancelled — G12 superseded by Homepower **W1**)
 
 ---
 
@@ -11,7 +11,8 @@ Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase
 | Band | Meaning |
 |---|---|
 | **Done** | Closed (shipped or cancelled) — archive only |
-| **Sequence** | All open work, in order. Status: **open** \| **coding** \| **hold** |
+| **Sequence** | Open work, in order. Status: **open** \| **coding** \| **hold** |
+| **Parallel** | May run beside Sequence (no order dependency on the next Sequence id unless noted) |
 | **Ops** | Operator / site / non-lettered leftovers |
 
 **Status:** `open` = eligible · `coding` = actively being implemented right now · `hold` = parked (prereq, assess-only, or pause).
@@ -115,6 +116,8 @@ When a phase finishes: Sequence → **Done**; trim Sequence only.
 | **P5** | startwanos.sh bare/status short status (+ motd LF basename) — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P5 · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
 | **G27** | Shelly Gen2+ include + selectable signals; reopen bugfix history units / host charts (dynamic meta) — **close-out 2026-12-16** — [`phaseG-integrations.md`](phaseG-integrations.md) § G27 · [`../integration_shelly.md`](../integration_shelly.md) |
 | **D3** | Switch read-only on Hidden devices (`device_switch_readonly`); outbound ban; `SHELLY_METRIC` → DEBUG — **close-out 2026-12-16** — [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) · [`../reference.md`](../reference.md) |
+| **C28** | Cancelled **2026-12-16** — LG TV skins not open; re-triage when wanted — [`phaseC-shell.md`](phaseC-shell.md) § C28 |
+| **G12** | Cancelled **2026-12-16** — native SMA in WanOS superseded by Homepower **W1** (Power → WanOS) — [`phaseG-integrations.md`](phaseG-integrations.md) § G12 |
 
 ---
 
@@ -125,57 +128,66 @@ All open items. **Detail** = phase file section.
 ```text
 #   Status Size Id           What                                               Detail
 ──  ────── ──── ──────────── ────────────────────────────────────────────────── ──────────────────────────
-1   open   high Ops7         fresh main Pi: Trixie + PHP≥8.4.27 + Python 3.13 (scripts) ops7-fresh-install.md
-2   hold   high O1           WanOS+WLW co-tenancy optimization (after Ops7)     phaseO § O1 · be90 O1
-3   open   low  B12          rule-list folder/tag                               phaseB § B12
-4   open   mid  B26          independent If sequence under Then (all-match)     phaseB § B26
-5   open   mid  B24          per-rule sweep reconcile (level-hold @ sweep)      phaseB § B24
-6   hold   high B28          assess: auto-off SoT → singular automation rules   phaseB § B28
-7   hold   mid  B29          H7 Auto/Manual override (entry model undecided)    phaseB § B29
-8   open   high E            Gmail transport / outbox + Blockly Messages        phaseE
-9   open   mid  C3           Force ALL-OFF                                      phaseC § C3
-10  open   mid  C4           Rename HTML entrypoints (commander→wisc, blocky→blockly; login landing)  phaseC § C4
-11  open   mid  C28          LG TV skins (explorer-tv + wisc-tv; gate from login) phaseC § C28
-12  open   mid  C26          Frontend JS modularization + reference.md JS catalog phaseC § C26
-13  hold   low  C11          Control vs History list membership (assess)        phaseC § C11
-14  hold   low  C17          Alert banner dismiss vs reload (assess)            phaseC § C17
-15  open   low  C15          Admin lab switch → Debug Commands row              phaseC § C15
-16  open   mid  C13          Merge Hidden → Timers & types                      phaseC § C13
-17  open   mid  C30          WISC douche session (live + last summary)           phaseC § C30
-18  open   mid  G2           bugfix: Hue color/bri truth                        phaseG § G2
-19  open   mid  G6           Admin scoped CONFIG_RELOAD modal + API scopes      phaseG § G6
-20  open   low  G7           Integration log tags                               phaseG § G7
-21  open   mid  G8           bugfix: Boot autostart timing (A+B)                phaseG § G8
-22  open   mid  G1           bugfix: Epson get_power_state                      phaseG § G1
-23  open   mid  G4           OWM One Call + hot-sun cinema 60%                  phaseG § G4
-24  open   high G11          Samsung SmartThings / Airco (kickoff locked)       phaseG § G11
-25  open   high G9           Honeywell / Evohome                                phaseG § G9
-26  open   high G12          SMA solar                                          phaseG § G12
-27  open   high G13          HomeConnect BSH                                    phaseG § G13
-28  open   high G17          HomeWizard map UI (Z-Wave-style picker + add devices)  phaseG § G17
-29  open   high F            Security bridge (F1→F7)                            phaseF
-30  hold   mid  B20          Domoticz Time trigger / clock rules (after F)       phaseB § B20
-31  hold   mid  B15          Demote schedule edges → user origin (after F)      phaseB § B15
-32  hold   high B16          Full-bus UUID for internal EventTypes (after F)    phaseB § B16
-33  hold   mid  B17          Sauna/IR hardcoded → automation (assess)           phaseB § B17
-34  open   mid  B18          bugfix: Sauna session_end ≤ absolute_cutoff        phaseB § B18
-35  hold   high P            Other homes / portability (assess)                 phaseP
-36  open   high P1           Configurable sensor-history series (replace SENSOR_META)  phaseP § P1
-37  open   mid  L2           LCDs on WanOS Pi; retire LCD Pi (.env→config_hardware) phaseL § L2
-38  open   low  B27          bugfix: TV ON rule — Sonos OFF not applied / log2 gap phaseB § B27
-39  open   mid  C33          Sauna/IR History + nameplates + sauna kWh (Admin timers→C39)  phaseC § C33
-40  open   mid  C36          Device event history modal (right-click → table)     phaseC § C36
-41  open   mid  C42          HomeWizard-style power graphs (Explorer History)     phaseC § C42
-42  open   low  C43          Explorer view presets: Control/History + clear on filter drift  phaseC § C43
-43  open   mid  G18          bugfix: zwave.vent.badk_1e OFF not sent (unmapped/empty)    phaseG § G18
-44  hold   mid  G19          assess: empty wanos_iwhw.log (Grok: missing self.iwhw_logger)  phaseG § G19
-45  open   low  B30          numeric Compare edge vs level (was B14b row 2)     phaseB § B30
-46  open   low  B31          H6 number helpers (was B14b)                       phaseB § B31
-47  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
-48  open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
-49  open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
+1   open   high G17          HomeWizard map UI (Z-Wave-style picker + add devices; no socket switch)  phaseG § G17
+2   open   mid  G17b         HomeWizard Energy Socket telemetry (power etc; no switching)  phaseG § G17b
+3   open   mid  G2           bugfix: Hue color/bri truth                        phaseG § G2
+4   open   mid  G8           bugfix: Boot autostart timing (A+B)                phaseG § G8
+5   open   mid  G1           bugfix: Epson get_power_state                      phaseG § G1
+6   open   mid  B18          bugfix: Sauna session_end ≤ absolute_cutoff        phaseB § B18
+7   open   low  B27          bugfix: TV ON rule — Sonos OFF not applied / log2 gap phaseB § B27
+8   open   mid  G18          bugfix: zwave.vent.badk_1e OFF not sent (unmapped/empty)    phaseG § G18
+9   open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
+10  open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
+11  hold   mid  G19          assess: empty wanos_iwhw.log (Grok: missing self.iwhw_logger)  phaseG § G19
+12  hold   high O1           WanOS+WLW co-tenancy optimization (after Ops7)     phaseO § O1 · be90 O1
+13  open   low  B12          rule-list folder/tag                               phaseB § B12
+14  open   mid  B26          independent If sequence under Then (all-match)     phaseB § B26
+15  open   mid  B24          per-rule sweep reconcile (level-hold @ sweep)      phaseB § B24
+16  hold   high B28          assess: auto-off SoT → singular automation rules   phaseB § B28
+17  hold   mid  B29          H7 Auto/Manual override (entry model undecided)    phaseB § B29
+18  open   high E            Gmail transport / outbox + Blockly Messages        phaseE
+19  open   mid  C3           Force ALL-OFF                                      phaseC § C3
+20  open   mid  C4           Rename HTML entrypoints (commander→wisc, blocky→blockly; login landing)  phaseC § C4
+21  open   mid  C26          Frontend JS modularization + reference.md JS catalog phaseC § C26
+22  hold   low  C11          Control vs History list membership (assess)        phaseC § C11
+23  hold   low  C17          Alert banner dismiss vs reload (assess)            phaseC § C17
+24  open   low  C15          Admin lab switch → Debug Commands row              phaseC § C15
+25  open   mid  C13          Merge Hidden → Timers & types                      phaseC § C13
+26  open   mid  C30          WISC douche session (live + last summary)           phaseC § C30
+27  open   mid  G6           Admin scoped CONFIG_RELOAD modal + API scopes      phaseG § G6
+28  open   low  G7           Integration log tags                               phaseG § G7
+29  open   mid  G4           OWM One Call + hot-sun cinema 60%                  phaseG § G4
+30  open   high G11          Samsung SmartThings / Airco (kickoff locked)       phaseG § G11
+31  open   high G9           Honeywell / Evohome                                phaseG § G9
+32  open   high G13          HomeConnect BSH                                    phaseG § G13
+33  open   high F            Security bridge (F1→F7)                            phaseF
+34  hold   mid  B20          Domoticz Time trigger / clock rules (after F)       phaseB § B20
+35  hold   mid  B15          Demote schedule edges → user origin (after F)      phaseB § B15
+36  hold   high B16          Full-bus UUID for internal EventTypes (after F)    phaseB § B16
+37  hold   mid  B17          Sauna/IR hardcoded → automation (assess)           phaseB § B17
+38  hold   high P            Other homes / portability (assess)                 phaseP
+39  open   high P1           Configurable sensor-history series (replace SENSOR_META)  phaseP § P1
+40  open   mid  C33          Sauna/IR History + nameplates + sauna kWh (Admin timers→C39)  phaseC § C33
+41  open   mid  C36          Device event history modal (right-click → table)     phaseC § C36
+42  open   mid  C42          HomeWizard-style power graphs (Explorer History)     phaseC § C42
+43  open   low  C43          Explorer view presets: Control/History + clear on filter drift  phaseC § C43
+44  open   low  B30          numeric Compare edge vs level (was B14b row 2)     phaseB § B30
+45  open   low  B31          H6 number helpers (was B14b)                       phaseB § B31
+46  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 ```
-Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **G27** / **D3** Done **2026-12-16** (Phase **D** archived). **C46** / **G25** are parallel (no Ops7 prereq). **P4** / **P5** Done. **G26** cancelled. **P2** / **P3** / **C44** Done.
+
+Near-term Sequence: **G17** → **G17b** → bugfix block → **G19**. Parallel: **Ops7** · **L2**. **O1** holds until Ops7. **G12** / **C28** cancelled **2026-12-16**. **G27** / **D3** Done. **C46** / **G25** in bugfix block (no Ops7 prereq).
+
+---
+
+## Parallel
+
+May run beside Sequence (Homepower-style). No order dependency on the next Sequence id unless noted.
+
+| Status | Size | Id | What | Detail |
+|---|---|---|---|---|
+| coding | high | **Ops7** | Fresh main Pi: Trixie + PHP ≥ 8.4.27 + Python 3.13 (scripts); folds Ops2 | [`ops7-fresh-install.md`](ops7-fresh-install.md) · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
+| open | mid | **L2** | LCDs on WanOS Pi; retire LCD Pi (`.env` → `config_hardware`) | [`phaseL-lcd.md`](phaseL-lcd.md) § L2 |
 
 ---
 
@@ -187,7 +199,7 @@ Not lettered product phases. Detail stays here (no `phaseX` file) unless re-home
 |---|---|---|
 | **Ops1 later** | hold | uvicorn `--no-access-log` / no `?jwt=`; ForwardToSyslog; log2ram SIZE; auth/kern no-archive |
 | **Ops8 — PHP2Shell bridge** | **done** | **2026-11-04** B2 pristine + mitigation on `.30`. Archive [`_archive/ops8-php2shell-bridge.md`](_archive/ops8-php2shell-bridge.md) · product [`../ops8-operator-checklist.md`](../ops8-operator-checklist.md) · helpers [`../../helpers/ops8-php2shell/`](../../helpers/ops8-php2shell/) |
-| **Ops7 — Fresh main Pi** | coding · Sequence **#1** | Trixie Lite 64-bit + PHP ≥ **8.4.27** + Python **3.13**; no Samba; folds **Ops2**. Scripts **2026-10-22**; cutover open. Checklist [`../ops7-operator-checklist.md`](../ops7-operator-checklist.md) · [`ops7-fresh-install.md`](ops7-fresh-install.md) · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
+| **Ops7 — Fresh main Pi** | coding · **Parallel** | Trixie Lite 64-bit + PHP ≥ **8.4.27** + Python **3.13**; no Samba; folds **Ops2**. Scripts **2026-10-22**; cutover open. Checklist [`../ops7-operator-checklist.md`](../ops7-operator-checklist.md) · [`ops7-fresh-install.md`](ops7-fresh-install.md) · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
 | **Ops2 — Pi Python runtime** | superseded | **2026-10-22** → **Ops7** (Trixie locks system Python 3.13; soak in Ops7 DoD) |
 | **PCB / carrier board (KiCad, JLCPCB)** | open | **Not in this pipeline.** Design + fab backlog → [**wanos-pcb**](https://github.com/gitwannes/wanos-pcb) (`docs/todo/pipeline.md`). This repo: `config_hardware.yaml` runtime pin map only. |
 | **Pull auto.yaml from Pi** | hold | Prefer non-repo pull dir — see [`wanos-sync.md`](../wanos-sync.md) |
@@ -229,7 +241,7 @@ Not lettered product phases. Detail stays here (no `phaseX` file) unless re-home
 
 ### Ops7 — Fresh main Pi (OS / PHP / Python) — coding
 
-**Status:** coding · size **high** · Sequence **#1**  
+**Status:** coding · size **high** · **Parallel** (moved off Sequence head **2026-12-16**)  
 **Detail:** [`ops7-fresh-install.md`](ops7-fresh-install.md) · product [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md)  
 **WLW overlay after host:** be90webserver Ops7 (pointer).
 

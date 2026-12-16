@@ -2,9 +2,9 @@
 
 Dedicated 16x2 HD44780 screens (WISC-compatible text). **L1** = agent on a second Pi (**Done**). **L2** = same screens on the WanOS Pi (queued).
 
-**Status:** **L1** Done — Pi smoke **2026-08-24**. **L3** Done — shipped with **C34** **2026-09-02**. **L4** Done — shipped with **C38** **2026-09-08**. **L2** queued.
+**Status:** **L1** Done — Pi smoke **2026-08-24**. **L3** Done — shipped with **C34** **2026-09-02**. **L4** Done — shipped with **C38** **2026-09-08**. **L2** open · **Parallel** (moved off Sequence **2026-12-16**).
 
-**Related:** Product home → [`docs/sauna-ir.md`](../sauna-ir.md) § 3.7. Sync → [`docs/wanos-sync.md`](../wanos-sync.md). Install → [`_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md`](../../_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md). Sequence → [`pipeline.md`](pipeline.md).
+**Related:** Product home → [`docs/sauna-ir.md`](../sauna-ir.md) § 3.7. Sync → [`docs/wanos-sync.md`](../wanos-sync.md). Install → [`_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md`](../../_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md). Parallel → [`pipeline.md`](pipeline.md).
 
 **DoD convention:** Last DoD = audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.
 
@@ -15,7 +15,7 @@ Dedicated 16x2 HD44780 screens (WISC-compatible text). **L1** = agent on a secon
 | Id | What | Status |
 |----|------|--------|
 | **L1** | LCD Pi agent under `_lcd-agent/`, MQTT render, bootstrap/SSH, `wanos-sync` `lcd` + `logcopy`, WISC screen1 mirror | **Done** 2026-08-24 |
-| **L2** | Move physical LCDs onto the WanOS Pi; retire dedicated LCD Pi | Queued |
+| **L2** | Move physical LCDs onto the WanOS Pi; retire dedicated LCD Pi | Parallel |
 | **L3** | LCD log `§1` → `°C` + DEBUG semantic dedupe (no countdown-only lines) | **Done** 2026-09-02 (with **C34**) |
 | **L4** | WISC screen1 timer remaining + door-closed duration | **Done** 2026-09-08 (with **C38**) |
 
@@ -31,7 +31,9 @@ Dedicated 16x2 HD44780 screens (WISC-compatible text). **L1** = agent on a secon
 
 ---
 
-## L2 — LCDs on WanOS Pi (queued)
+## L2 — LCDs on WanOS Pi (Parallel)
+
+**Pipeline:** **Parallel** (operator reorder **2026-12-16** — with **Ops7**; Homepower-style).
 
 Same hardware on `10.32.251.30`; drop the dedicated LCD Pi. Split at L2 kickoff (venv/service merge, I2C on WanOS Pi, retire `.51`).
 
