@@ -279,6 +279,68 @@ async def handle_homewizard_toggled(event: Event, manager: Any) -> Tuple[bool, S
     return state_changed, changed_domains
 
 
+async def handle_shelly_toggled(event: Event, manager: Any) -> Tuple[bool, Set[str]]:
+    """Admin / boot enable for the Shelly Gen2+ bridge (G27)."""
+    payload = event.payload or {}
+    state_changed = False
+    changed_domains = set()
+    is_enabled = payload.get("enabled", False)
+
+    bridge = getattr(manager, "shelly_bridge", None)
+    if is_enabled and bridge is None:
+        await manager.logger.warning(
+            "[Shelly] Command rejected: bridge not loaded."
+        )
+        ch, dom = AlertManager.process_alert(
+            manager._state,
+            "Command rejected: Shelly bridge not loaded.",
+        )
+        state_changed |= ch
+        changed_domains |= dom
+        return state_changed, changed_domains
+
+    # Same readiness rule as HomeWizard G25: last status, including the disabled probe.
+    if (
+        is_enabled
+        and bridge is not None
+        and hasattr(bridge, "_health_ok")
+        and not bridge._health_ok()
+    ):
+        await manager.logger.warning(
+            "[Shelly] Command rejected: no included plug is ready."
+        )
+        ch, dom = AlertManager.process_alert(
+            manager._state,
+            "Command rejected: Shelly is offline.",
+        )
+        state_changed |= ch
+        changed_domains |= dom
+        return state_changed, changed_domains
+
+    manager._state.system.shelly_integration_enabled = is_enabled
+    if bridge is not None and hasattr(bridge, "set_enabled"):
+        bridge.set_enabled(bool(is_enabled))
+    rearm = bool(is_enabled and bridge is not None and getattr(bridge, "awaiting_enable_poll", False))
+    if is_enabled and not rearm:
+        manager._state.system.shelly_connected = True
+        if bridge is not None:
+            bridge.is_connected = True
+    state_changed = True
+    changed_domains.add("system")
+
+    ch, dom = _emit_integration_toggle_alerts(
+        manager,
+        integration="shelly",
+        display_name="Shelly",
+        is_enabled=is_enabled,
+        raw_error=payload.get("error_msg"),
+    )
+    state_changed |= ch
+    changed_domains |= dom
+
+    return state_changed, changed_domains
+
+
 async def handle_waterlink_toggled(event: Event, manager: Any) -> Tuple[bool, Set[str]]:
     """Admin / boot enable for Water-Link portal poll bridge (G24)."""
     payload = event.payload or {}

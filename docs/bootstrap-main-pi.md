@@ -62,8 +62,8 @@ Copy bootstrap helpers onto the Pi (path segment `bootstrap` is **excluded** fro
 
 | Script / file | Intent |
 |---|---|
-| `wanos_bootstrap_phase1.sh` | apt (nginx + PHP-FPM + **mosquitto**), PHP gate, **`app.wanos.be` nginx site**, Mosquitto conf, UART/BT, log2ram, sudoers — **no Samba** |
-| `apt-packages.txt` | Host packages (PHP + nginx + certbot + mosquitto; no samba) |
+| `wanos_bootstrap_phase1.sh` | apt (nginx + PHP-FPM + **mosquitto** + **avahi**), PHP gate, **`app.wanos.be` nginx site**, Mosquitto conf, enable `avahi-daemon` (fail if `avahi-browse` is missing), UART/BT, log2ram, sudoers — **no Samba** |
+| `apt-packages.txt` | Host packages (PHP + nginx + certbot + mosquitto + avahi-daemon + avahi-utils; no samba) |
 | `wanos.nginx.conf` | Template → `/etc/nginx/sites-available/wanos` (self-signed until LE) |
 | `mosquitto-st.conf` | Deployed to `/etc/mosquitto/conf.d/`; **`st.pwd` = operator** |
 | `wanos_bootstrap_phase2.sh` | venv + RFX udev + **install/enable `wanos.service`** + nginx site refresh (prefer LE) |

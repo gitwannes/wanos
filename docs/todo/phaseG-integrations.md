@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**.
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+; product [`integration_shelly.md`](../integration_shelly.md).
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** = LG TV *browser skins* (shell), not power bridge — keep separate. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9–G13** new vendor bridges; **G16** ✅).
 
@@ -38,6 +38,7 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G24 — Water-Link WanOS bridge** | ✅ **Done 2026-11-05** — poll → `82001` fluid; product [`integration_waterlink.md`](../integration_waterlink.md) |
 | **G25 — Stuck re-enable** | bugfix: HomeWizard + Water-Link Admin switch stays disabled after auto-kill |
 | **G26 — Nightly re-enable** | ❌ **Cancelled 2026-11-30** — no 01:30 retry, no badge |
+| **G27 — Shelly Gen2+** | ✅ **Done 2026-12-16** — include page + selectable signals; product [`integration_shelly.md`](../integration_shelly.md) |
 | **G16 — LG webOS TV** | ✅ **Done 2026-08-27** — power + Blockly apps; product [`integration_lg.md`](../integration_lg.md) |
 | **G15 — Evening twilight cross-day** | ✅ **Done 2026-08-22** — twilight guards + OWM rollover + sweeper/timer hardening; **C27** + Admin timeline in same ship |
 
@@ -1326,5 +1327,80 @@ In scope is every Admin integration whose health **cannot** go true again while 
 > G26: drop entirely
 
 No 01:30 retry. No result badge. **G14** stays as shipped: after an auto-kill, re-enable is manual. The stuck switches that made a manual retry impossible are **G25**.
+
+---
+
+## ✅ G27 — Shelly Plug M Gen3 — **Done 2026-12-16**
+
+**Letter:** **G27**. **Pipeline:** Done. Size **high**. **Operator close 2026-12-16.** Own ship — not bundled with **G9–G13**, **G17**, or **D3**. **D3** stays open and does not block this ship.
+**Product (canonical):** [`docs/integration_shelly.md`](../integration_shelly.md).
+**Playbook:** [`docs/integration-playbook.md`](../integration-playbook.md) (idx **83000–83999**).
+
+### Operator request (verbatim)
+
+**2026-12-16 (intake):**
+
+> wanos: new integration: Shelly - for starters, I have two plug M gen 3 installed - what is needed for this new integration
+
+**2026-12-16 (triage + kickoff):**
+
+> wannes@wanos:~ $ curl -sS "http://10.32.251.47/rpc/Shelly.GetDeviceInfo"
+> {"name":null,"id":"shellyplugmg3-083af2cc8de4","mac":"083AF2CC8DE4","slot":1,"model":"S3PL-30110EU","gen":3,"fw_id":"20261109-150320/2.2.0-g7968dca","ver":"2.2.0","app":"PlugMG3","auth_en":false,"auth_domain":null,"matter":true,"provision":"complete","enhanced_security":false}wannes@wanos:~ $
+> wannes@wanos:~ $ curl -sS "http://10.32.251.47/rpc/Switch.GetStatus?id=0"
+> {"id":0,"source":"init","tag":null, "output":true, "apower":0.0, "voltage":229.3, "freq":50.1, "current":0.000, "aenergy":{"total":157.927,"by_minute":[0.000,0.000,0.000],"minute_ts":1797403020}, "ret_aenergy":{"total":0.000,"by_minute":[0.000,0.000,0.000],"minute_ts":1797403020},"counts":{"on_time":43260,"on_time_rst_ts":0,"switch_on":1,"switch_on_rst_ts":0,"on_above_thr":0,"on_above_thr_rst_ts":0},"temperature":{"tC":46.5, "tF":115.7}}wannes@wanos:~ $no device password for now - additionaly, I want a page which scans the network and presents me with all plugs so I can choose which to include in wanos (like the zwave page) - also, in a page like "timers & types" - I want to be able to see all switch-type devices and wether they can be switches in device explorer or not (or are just read only) (this needs to be a new page I assume?) - triage into new phase and kickoff -- also, the current power (W) and total consumption (Wh or kWh) needs to be available + graph history - triage now and give me a scope ssummary
+
+The “all switch-type devices / commandable vs read-only” sentence is **D3** ([`phaseD-typing.md`](phaseD-typing.md) § D3), not this ship.
+
+**Kickoff answers (verbatim, 2026-12-16):**
+
+> 1: jump ahead
+> 2: irrelevant - this will come from the scan-and-inclusion page you need to design
+> 3: which is best: mDNS or subnet sweep? - all shelly switches
+> 4: included plugs are by default switchable (explorer on/off) - if I turn the "read only" on in this new page, the output (status on/off, W and Wh, Voltage, freq etc) is readable, but wanos explorer cannot switch it
+> 5: kWh in the UI
+> 6: history: power consumption, so kWh - I also want voltage as a graph -- does this mean several idxs?
+> 7: depends, lets answer Q6 first
+> 8: ?? if it is switchable (not RO) then explorer can switch the device, yes
+> 9: diff?
+> 10: D subphase - triage differently than the shelly integration
+
+**Kickoff answers (verbatim, 2026-12-16, continued):**
+
+> 1: exclude gen1
+> 2: idx table is ok - in the new Shell inclusion page, have all sensors available but selectable: user can select which sensors to include (eg for plug 1, I want relay & energy, for plug 2, I want relay, energy, power, voltage & freq) - also with friendlyname etc
+> 3: ok - volt & freq is also available?
+> 4: yes, but by default, force is not used - confirm
+> 5: compare, give proposal
+> 6: ok
+> 7: D3: if device is set as RO, wanos cannot switch it, not manually via explorer, not in automations - if an automation rule exist causing it to switch: bypass that switch command - in this "RO" page: show only devices which can be switched in explorer
+> to be sure: when a shelly is switched, either with the physicla button on the device or via the shelly app, wanos gets a msg for this? how?
+
+**Kickoff answers (verbatim, 2026-12-16, close):**
+
+> 1: ok
+> 2: ok
+> 3: in the RO page, if RO is turned ON it can be turned OFF here, this is the only exception
+> 4: D3 after G27
+
+### Shipped summary
+
+| Piece | Where |
+|---|---|
+| Bridge | `integrations/shelly.py` — Gen2+ RPC, inbound `ws://<ip>/rpc`, 60 s `Shelly.GetStatus` |
+| Include | `/shellyconfig.html` writes `config_shelly.auto.yaml` (live tree, **MirrorExclude**) |
+| Idx | **83000–83999**, one per selected signal |
+| Portal | be90 `wlw.nginx.gw.inc` exact locations `/shellyconfig.html` and `/shelly.js` |
+
+Contract, save-banner text, health, and history: [`integration_shelly.md`](../integration_shelly.md).
+
+**Out of scope:** Gen1, Matter, Cloud, MQTT, LED UI, BLE, scripts, device password, `ret_aenergy`, **C42**, full **P1**, a **G6** row, the **D3** page.
+
+### G27 DoD
+
+- [x] Include page: Gen2+ channels, optional signals, friendly names, sticky idx
+- [x] Energy kWh in the UI; Wh stored; voltage / frequency / current / temperature are gauge charts when selected
+- [x] Inbound WebSocket; no automatic force; Admin enable; C18 on the relay; `[Shelly]` logs
+- [x] Operator close **2026-12-16** (include page used on the live Pi; config file written)
+- [x] Last DoD: product [`integration_shelly.md`](../integration_shelly.md) + README + reference + sync exclude — **2026-12-16**
 
 ---

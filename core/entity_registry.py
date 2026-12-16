@@ -69,6 +69,16 @@ def classify_entity_prefix(
     if origin_l == "waterlink":
         return "sensor.fluid.waterlink"
 
+    # Shelly Gen2+ (G27): one prefix per signal family
+    if origin_l == "shelly":
+        if dtype == "power":
+            return "sensor.power.shelly"
+        if dtype == "energy":
+            return "sensor.energy.shelly"
+        if dtype == "switch":
+            return "switch.shelly"
+        return "sensor.shelly"
+
     if dtype == "blinds":
         return "blinds"
     if dtype == "power":

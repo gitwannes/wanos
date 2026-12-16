@@ -194,6 +194,9 @@ class SensorHistoryManager:
         self.climate_max_interval = float(getattr(sample, "climate_max_interval_secs", 300.0) or 300.0)
         tracked_eids = list(getattr(cfg, "tracked_entities", None) or [])
         self.tracked_idxs: List[int] = []
+        # Shelly (and any later map-driven series) overlay SENSOR_META. Untick drops
+        # the idx from this dict and from tracked_idxs. The SQLite rows stay.
+        self._dynamic_meta: Dict[int, Dict[str, str]] = {}
         for eid in tracked_eids:
             idx = state_manager.resolve_entity_id(str(eid))
             if idx is None:
@@ -485,7 +488,7 @@ class SensorHistoryManager:
         """
         if idx not in self.tracked_idxs:
             return
-        meta = SENSOR_META.get(idx, {})
+        meta = self._series_meta(idx)
         if meta.get("kind") != "energy":
             return
         try:
@@ -689,7 +692,7 @@ class SensorHistoryManager:
     def note_power_watts(self, idx: int, watts: float) -> None:
         if idx not in self.tracked_idxs:
             return
-        meta = SENSOR_META.get(idx, {})
+        meta = self._series_meta(idx)
         if meta.get("kind") != "power":
             return
 
@@ -727,7 +730,7 @@ class SensorHistoryManager:
         """Persist host / mains / HomeWizard gauge samples (min/max rollups; no consumption)."""
         if idx not in self.tracked_idxs and not self._is_host_gauge(idx):
             return
-        meta = SENSOR_META.get(idx)
+        meta = self._series_meta(idx)
         if not meta or meta.get("kind") != "host":
             return
         try:
@@ -1097,6 +1100,65 @@ class SensorHistoryManager:
         conn.close()
 
     # ------------------------------------------------------------------ queries
+    def _series_meta(self, idx: int) -> Dict[str, str]:
+        """SENSOR_META wins. Dynamic rows (Shelly map) fill idxs that table does not list."""
+        try:
+            key = int(idx)
+        except (TypeError, ValueError):
+            return {}
+        meta = SENSOR_META.get(key)
+        if meta:
+            return meta
+        return self._dynamic_meta.get(key, {})
+
+    def sync_dynamic_from_metadata(self) -> None:
+        """
+        Register included Shelly signals that have a history kind.
+
+        Relays are switches, so they are not sensor-history series.
+        Untick removes the idx from tracking. Stored samples are kept.
+        Re-include clears the absolute cursor so the gap is not dumped into one hour.
+        """
+        from integrations.shelly import SIGNAL_SPEC
+
+        live: Dict[int, Dict[str, str]] = {}
+        for idx, meta in (self.sm._state.device_metadata or {}).items():
+            if not isinstance(meta, dict) or meta.get("origin") != "shelly":
+                continue
+            spec = SIGNAL_SPEC.get(str(meta.get("shelly_signal") or ""))
+            if not spec or not spec.get("history_kind"):
+                continue
+            try:
+                key = int(idx)
+            except (TypeError, ValueError):
+                continue
+            live[key] = {
+                "label": str(meta.get("name") or f"IDX {key}"),
+                "kind": str(spec["history_kind"]),
+                "unit": str(spec.get("unit") or ""),
+            }
+
+        for old in list(self._dynamic_meta.keys()):
+            if old in live or old in SENSOR_META:
+                continue
+            self._dynamic_meta.pop(old, None)
+            if old in self.tracked_idxs:
+                self.tracked_idxs.remove(old)
+            rt = self._runtime.get(old)
+            if rt is not None:
+                rt.last_absolute = None
+
+        for key, row in live.items():
+            prev = self._dynamic_meta.get(key)
+            self._dynamic_meta[key] = row
+            if key not in self.tracked_idxs:
+                self.tracked_idxs.append(key)
+            if key not in self._runtime:
+                self._runtime[key] = _IdxRuntime()
+            elif prev is None:
+                # First registration this process. The next absolute sample seeds.
+                self._runtime[key].last_absolute = None
+
     def _climate_label(self, idx: int) -> str:
         meta = SENSOR_META.get(idx)
         if meta:
@@ -1123,7 +1185,7 @@ class SensorHistoryManager:
         out = []
         water_emitted = False
         for idx in self.tracked_idxs:
-            meta = SENSOR_META.get(idx, {"label": f"IDX {idx}", "kind": "unknown", "unit": ""})
+            meta = self._series_meta(idx) or {"label": f"IDX {idx}", "kind": "unknown", "unit": ""}
             if meta.get("kind") == "water":
                 if water_emitted:
                     continue

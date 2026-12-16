@@ -650,6 +650,63 @@ class WaterLinkConfig(BaseModel):
     name: str = "Water-Link m\u00b3"
 
 
+class ShellySignalNode(BaseModel):
+    """One optional signal on a Shelly switch channel (G27). Idx sticks after untick."""
+    model_config = ConfigDict(extra="ignore")
+    name: str = ""
+    included: bool = False
+    idx: Optional[int] = None
+
+
+class ShellyChannelNode(BaseModel):
+    """switch:N. Signal keys are relay, power, energy, voltage, frequency, current, temperature."""
+    model_config = ConfigDict(extra="ignore")
+    signals: Dict[str, ShellySignalNode] = Field(default_factory=dict)
+
+    @field_validator("signals", mode="before")
+    @classmethod
+    def _signal_keys(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {str(k): v for k, v in value.items()}
+        return value
+
+
+class ShellyDeviceNode(BaseModel):
+    """One Gen2+ Shelly, keyed by the device id Shelly.GetDeviceInfo returns."""
+    model_config = ConfigDict(extra="ignore")
+    host: str = ""
+    mac: str = ""
+    model: str = ""
+    app: str = ""
+    gen: int = 0
+    fw: str = ""
+    name: Optional[str] = None
+    auth_en: bool = False
+    channels: Dict[str, ShellyChannelNode] = Field(default_factory=dict)
+
+    @field_validator("channels", mode="before")
+    @classmethod
+    def _channel_keys(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {str(k): v for k, v in value.items()}
+        return value
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _blank_name(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        text = str(value).strip()
+        return text or None
+
+
+class ShellyConfig(BaseModel):
+    """Local Shelly Gen2+ include map (G27). File is config_shelly.auto.yaml."""
+    model_config = ConfigDict(extra="ignore")
+    poll_secs: float = 60.0
+    devices: Dict[str, ShellyDeviceNode] = Field(default_factory=dict)
+
+
 class SonosDeviceNode(BaseModel):
     ip: str
     name: str
@@ -743,6 +800,7 @@ class AppConfig(BaseModel):
     lg: Optional[LgConfig] = None
     homewizard: Optional[HomeWizardConfig] = None
     waterlink: Optional[WaterLinkConfig] = None
+    shelly: Optional[ShellyConfig] = None
     sonos: Optional[SonosConfig] = None
     onkyo: Optional[OnkyoConfig] = None
     zwave: Optional[ZwaveConfig] = None
@@ -774,6 +832,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     lab_yaml_path = BASE_DIR / "config_lab.yaml"
     hue_yaml_path = BASE_DIR / "config_hue.yaml"  # PC-owned maps / bridge
     zwave_yaml_path = BASE_DIR / "config_zwave.auto.yaml"  # ⚡ UI/system-owned Z-Wave profile
+    shelly_yaml_path = BASE_DIR / "config_shelly.auto.yaml"  # UI-owned Shelly include map (G27)
     automations_yaml_path = BASE_DIR / "automations.auto.yaml"  # ⚡ UI/system-owned hide / auto-off / rules
 
     # STRICT CHECK 1: Ensure .env file physically exists
@@ -832,6 +891,16 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
             if isinstance(zwave_file_raw, dict):
                 zwave_data = zwave_file_raw.get("zwave", zwave_file_raw)
 
+    # 3b2. UI-owned Shelly include map. Missing file = empty map (bridge still starts).
+    shelly_data: Dict[str, Any] = {"poll_secs": 60.0, "devices": {}}
+    if shelly_yaml_path.exists():
+        with open(shelly_yaml_path, "r", encoding="utf-8") as file:
+            shelly_file_raw = yaml.safe_load(file)
+            if isinstance(shelly_file_raw, dict):
+                loaded = shelly_file_raw.get("shelly", shelly_file_raw)
+                if isinstance(loaded, dict):
+                    shelly_data = loaded
+
     # 3c. Read automatic automations / auto-off / soft-hide / events profile
     auto_data: Dict[str, Any] = {}
     if automations_yaml_path.exists():
@@ -886,6 +955,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         "sonos": runtime_data.get("sonos"),
         "onkyo": runtime_data.get("onkyo"),
         "zwave": zwave_data,  # ⚡ Injecting modular Z-Wave configuration profile
+        "shelly": shelly_data,  # G27 include map (empty when the auto file is absent)
         "deviceexplorer_hide": deviceexplorer_hide,  # ⚡ From automations.auto.yaml
         "hardware_links": runtime_data.get("hardware_links"),
         "history": runtime_data.get("history") or {},

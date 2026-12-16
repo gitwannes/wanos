@@ -51,7 +51,10 @@ async def handle_power_updated(event: Event, manager: Any) -> Tuple[bool, Set[st
         state_changed = True
         changed_domains.add("devices")
 
-    if hasattr(manager, "sensor_history") and idx is not None:
+    # Shelly NotifyStatus updates RAM on every push. History stays on the 60s poll
+    # (note_power_watts accrues Wh from the last accepted sample, so a fast notify
+    # would count the same interval again).
+    if hasattr(manager, "sensor_history") and idx is not None and not payload.get("skip_history"):
         manager.sensor_history.note_power_watts(idx, float(avg_val))
 
     return state_changed, changed_domains
@@ -90,6 +93,42 @@ async def handle_homewizard_metric(event: Event, manager: Any) -> Tuple[bool, Se
         elif dtype == "fluid":
             manager.sensor_history.note_absolute_fluid(int(idx), raw)
         elif dtype == "sensor":
+            manager.sensor_history.note_gauge(int(idx), raw)
+
+    return state_changed, changed_domains
+
+
+async def handle_shelly_metric(event: Event, manager: Any) -> Tuple[bool, Set[str]]:
+    """
+    Shelly energy or gauge (G27).
+
+    Energy value is already Wh (aenergy.total). devices[] stays Wh.
+    note_absolute_energy_kwh multiplies by 1000, so it receives Wh/1000.
+    Voltage, frequency, current, and temperature are gauge samples.
+    """
+    payload = event.payload or {}
+    state_changed = False
+    changed_domains = set()
+
+    idx = payload.get("idx")
+    signal = str(payload.get("signal") or "").strip().lower()
+    try:
+        raw = float(payload.get("value", 0.0))
+    except (TypeError, ValueError):
+        return False, set()
+
+    prev = manager._state.devices.get(idx) if idx is not None else None
+    if "old_value" not in payload:
+        payload["old_value"] = prev
+    if idx is not None and prev != raw:
+        manager._state.devices[idx] = raw
+        state_changed = True
+        changed_domains.add("devices")
+
+    if hasattr(manager, "sensor_history") and idx is not None:
+        if signal == "energy":
+            manager.sensor_history.note_absolute_energy_kwh(int(idx), raw / 1000.0)
+        elif signal in ("voltage", "frequency", "current", "temperature"):
             manager.sensor_history.note_gauge(int(idx), raw)
 
     return state_changed, changed_domains
@@ -199,6 +238,7 @@ async def handle_system_metrics_updated(event: Event, manager: Any) -> Tuple[boo
     lg_conn = payload.get("lg_connected", False)
     homewizard_conn = payload.get("homewizard_connected", False)
     waterlink_conn = payload.get("waterlink_connected", False)
+    shelly_conn = payload.get("shelly_connected", False)
     onkyo_conn = payload.get("onkyo_connected", False)
     sonos_conn = payload.get("sonos_connected", False)
     zwave_hardware_conn = payload.get("zwave_hardware_connected", False)
@@ -214,6 +254,7 @@ async def handle_system_metrics_updated(event: Event, manager: Any) -> Tuple[boo
     prev_lg = manager._state.system.lg_connected
     prev_homewizard = manager._state.system.homewizard_connected
     prev_waterlink = manager._state.system.waterlink_connected
+    prev_shelly = manager._state.system.shelly_connected
     prev_onkyo = manager._state.system.onkyo_connected
     prev_sonos = manager._state.system.sonos_connected
     prev_zwave_hw = manager._state.system.zwave_hardware_connected
@@ -299,6 +340,17 @@ async def handle_system_metrics_updated(event: Event, manager: Any) -> Tuple[boo
         state_changed |= ch
         changed_domains |= dom
 
+    if prev_shelly and not shelly_conn:
+        ch, dom = await _emit_connection_transition(
+            manager, down=True, message="Shelly plugs unreachable")
+        state_changed |= ch
+        changed_domains |= dom
+    elif not prev_shelly and shelly_conn and manager._state.system.app_boot_unix is not None:
+        ch, dom = await _emit_connection_transition(
+            manager, down=False, message="Shelly plugs online")
+        state_changed |= ch
+        changed_domains |= dom
+
     if prev_onkyo and not onkyo_conn:
         ch, dom = await _emit_connection_transition(
             manager, down=True, message="Onkyo Receivers unreachable")
@@ -373,6 +425,7 @@ async def handle_system_metrics_updated(event: Event, manager: Any) -> Tuple[boo
             prev_lg != lg_conn or
             prev_homewizard != homewizard_conn or
             prev_waterlink != waterlink_conn or
+            prev_shelly != shelly_conn or
             prev_onkyo != onkyo_conn or
             prev_sonos != sonos_conn or
             prev_zwave_hw != zwave_hardware_conn or
@@ -387,6 +440,7 @@ async def handle_system_metrics_updated(event: Event, manager: Any) -> Tuple[boo
         manager._state.system.lg_connected = lg_conn
         manager._state.system.homewizard_connected = homewizard_conn
         manager._state.system.waterlink_connected = waterlink_conn
+        manager._state.system.shelly_connected = shelly_conn
         manager._state.system.onkyo_connected = onkyo_conn
         manager._state.system.sonos_connected = sonos_conn
         manager._state.system.zwave_hardware_connected = zwave_hardware_conn

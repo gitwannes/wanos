@@ -60,7 +60,7 @@ Before executing Phase 1, transfer the bootstrap scripts and helper files into `
 
 ## Phase 1: System Bootstrapping & OS Tuning (Scripted + Manual Post-Actions)
 
-Phase 1 optimizes the OS, installs packages from `apt-packages.txt` (incl. **nginx**, **PHP-FPM**, **mosquitto**), gates patched PHP (≥ 8.4.27 on Trixie), installs the **`app.wanos.be`** nginx site + Mosquitto conf, disables onboard Bluetooth for UART, sets up `log2ram`, applies **rsyslog logcap** when available, and **does not install Samba**.
+Phase 1 optimizes the OS, installs packages from `apt-packages.txt` (incl. **nginx**, **PHP-FPM**, **mosquitto**, **avahi-daemon** + **avahi-utils**), gates patched PHP (≥ 8.4.27 on Trixie), installs the **`app.wanos.be`** nginx site + Mosquitto conf, enables **avahi-daemon** (fails if `avahi-browse` is missing), disables onboard Bluetooth for UART, sets up `log2ram`, applies **rsyslog logcap** when available, and **does not install Samba**.
 
 ### 1.1 Execute Phase 1 Script
 Run `wanos_bootstrap_phase1.sh` with superuser privileges:
@@ -74,7 +74,7 @@ sudo ./wanos_bootstrap_phase1.sh
 
 > **What `wanos_bootstrap_phase1.sh` performs automatically:**
 > * Updates APT and upgrades system packages.
-> * Installs packages from `apt-packages.txt` (tools, **nginx**, **PHP-FPM**, **mosquitto**, python3-venv/pip, …). **No Samba.**
+> * Installs packages from `apt-packages.txt` (tools, **nginx**, **PHP-FPM**, **mosquitto**, **avahi-daemon**, **avahi-utils**, python3-venv/pip, …). **No Samba.** Enables **avahi-daemon** and exits if `avahi-browse` is missing.
 > * Enables PHP-FPM; **fails** if `php -v` is below patched gate (8.4.27 / 8.2.35).
 > * Installs **`app.wanos.be`** nginx site from `wanos.nginx.conf` (self-signed under `/etc/ssl/wanos/` until LE).
 > * Deploys **`mosquitto-st.conf`**; enables mosquitto when `st.pwd` exists (else prints `mosquitto_passwd` hint).

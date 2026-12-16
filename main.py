@@ -251,6 +251,18 @@ elif _wl_cfg is not None:
 else:
     logger.info("[WaterLink] no waterlink: block in config - bridge not started")
 
+# 8e. Bind Shelly Gen2+ bridge (G27). Always constructed so the include page can scan
+# before any plug is selected. An empty map stays OFFLINE until one host answers.
+shelly_bridge = None
+try:
+    from integrations.shelly import ShellyBridge
+    shelly_bridge = ShellyBridge(state_manager=state_manager, config=config)
+    state_manager.shelly_bridge = shelly_bridge
+    _sh_n = len(getattr(shelly_bridge, "_by_idx", {}) or {})
+    logger.info(f"[Shelly] Bridge initialized ({_sh_n} included signal(s))")
+except Exception as e:
+    logger.exception(f"CRITICAL: Crash loading ShellyBridge: {e}")
+
 # 9. Bind the Physical Hardware Layer
 hw_inputs = HardwareInputs(state_manager=state_manager)
 hw_sensors = HardwareSensors(state_manager=state_manager)
@@ -346,6 +358,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             except Exception as e:
                 logger.exception(f"[WaterLink] Bridge start failed: {e}")
 
+        if shelly_bridge:
+            try:
+                await shelly_bridge.start()
+                state_manager.dispatch(
+                    Event(type=EventType.SHELLY_TOGGLED, payload={"enabled": True})
+                )
+            except Exception as e:
+                logger.exception(f"[Shelly] Bridge start failed: {e}")
+
         # Start Physical Hardware Layer
         logger.info("Initializing Raspberry Pi Hardware Layer...")
         await hw_inputs.start()
@@ -378,6 +399,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 state_manager.dispatch(Event(type=EventType.HOMEWIZARD_TOGGLED, payload={"enabled": True}))
                 # Phase 3d: Water-Link portal meter (G24)
                 state_manager.dispatch(Event(type=EventType.WATERLINK_TOGGLED, payload={"enabled": True}))
+                # Phase 3e: Shelly Gen2+ (G27). Rejected until an included plug is ready.
+                state_manager.dispatch(Event(type=EventType.SHELLY_TOGGLED, payload={"enabled": True}))
                 # Phase 4: Enable Z-Wave (may defer silently until MQTT data plane is alive;
                 # telemetry auto-recovery arms it when ready — no false "frozen" reject alert).
                 state_manager.dispatch(Event(type=EventType.ZWAVE_TOGGLED, payload={"enabled": True}))
@@ -435,6 +458,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await homewizard_bridge.stop()
     if waterlink_bridge:
         await waterlink_bridge.stop()
+    if shelly_bridge:
+        await shelly_bridge.stop()
     await zwave_bridge.stop()
 
     await state_manager.stop()
@@ -624,6 +649,14 @@ class ZwaveConfigRequest(BaseModel):
     yaml_content: str
 
 
+class ShellyScanRequest(BaseModel):
+    mode: str
+
+
+class ShellySaveRequest(BaseModel):
+    devices: list[dict[str, Any]]
+
+
 @app.post("/api/config/zwave")
 async def update_zwave_config(request: ZwaveConfigRequest, req: Request):
     """Directly injects the YAML payload from the UI into the local server file."""
@@ -645,6 +678,79 @@ async def update_zwave_config(request: ZwaveConfigRequest, req: Request):
     except Exception as e:
         logger.error(f"Failed to write Z-Wave config from UI: {e}")
         return JSONResponse(status_code=500, content={"error": "Failed to save configuration file on server."})
+
+
+def _shelly_admin(req: Request) -> Optional[JSONResponse]:
+    """403 when the caller is not an admin. None when the call may proceed."""
+    if getattr(req.state, "role", None) != "admin":
+        return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
+    return None
+
+
+@app.get("/api/shelly/config")
+async def get_shelly_config(req: Request):
+    """Saved Shelly include map for the include page."""
+    denied = _shelly_admin(req)
+    if denied is not None:
+        return denied
+    from integrations.shelly import SIGNAL_ORDER, public_devices
+
+    shelly = getattr(config, "shelly", None)
+    # Prefer the live bridge config after a reload (module-level config is boot-time).
+    live = getattr(state_manager, "_config", None)
+    if live is not None and getattr(live, "shelly", None) is not None:
+        shelly = live.shelly
+    poll = float(getattr(shelly, "poll_secs", 60.0) or 60.0)
+    return {
+        "poll_secs": poll,
+        "signals": list(SIGNAL_ORDER),
+        "devices": public_devices(shelly),
+    }
+
+
+@app.post("/api/shelly/scan")
+async def scan_shelly(request: ShellyScanRequest, req: Request):
+    """mDNS or subnet sweep. Does not write the include file."""
+    denied = _shelly_admin(req)
+    if denied is not None:
+        return denied
+    bridge = getattr(state_manager, "shelly_bridge", None)
+    if bridge is None:
+        return JSONResponse(status_code=503, content={"error": "Shelly bridge is not loaded."})
+    try:
+        return await bridge.scan(request.mode)
+    except Exception as exc:
+        logger.error(f"[Shelly] scan failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Shelly scan failed."})
+
+
+@app.post("/api/shelly/config")
+async def save_shelly_config(request: ShellySaveRequest, req: Request):
+    """
+    Merge the include page onto config_shelly.auto.yaml.
+
+    The browser then sends CONFIG_RELOAD_REQUESTED, same as the Z-Wave page.
+    """
+    denied = _shelly_admin(req)
+    if denied is not None:
+        return denied
+    from integrations.shelly import build_saved_tree, public_devices, write_shelly_file
+
+    live = getattr(state_manager, "_config", None)
+    existing = getattr(live, "shelly", None) if live is not None else getattr(config, "shelly", None)
+    try:
+        tree = build_saved_tree(existing, request.devices)
+        write_shelly_file(tree)
+    except ValueError as exc:
+        return JSONResponse(status_code=400, content={"error": str(exc)})
+    except Exception as exc:
+        logger.error(f"[Shelly] save failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Failed to save Shelly configuration."})
+    return {
+        "status": "Success",
+        "message": "Shelly configuration written to disk.",
+        "devices": public_devices(tree),
+    }
 
 
 @app.get("/api/automations")

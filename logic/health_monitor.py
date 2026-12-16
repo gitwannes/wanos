@@ -36,7 +36,7 @@ class HealthMonitor:
         # USB hardware gets 1 strike (2 seconds) because a missing /dev/tty is immediately fatal.
         self.strikes = {
             "hue": 0, "epson": 0, "rfxcom": 0, "zwave": 0, "onkyo": 0, "sonos": 0,
-            "lg": 0, "homewizard": 0, "waterlink": 0,
+            "lg": 0, "homewizard": 0, "waterlink": 0, "shelly": 0,
         }
 
         # ⚡ Stateful Hysteresis Tracker for System Telemetry
@@ -183,6 +183,21 @@ class HealthMonitor:
                         except Exception:
                             pass
 
+                # Shelly: staleness of last status (no extra probe every 2s). G27.
+                sh_bridge = getattr(sm, "shelly_bridge", None)
+                sh_pending = bool(sh_bridge and getattr(sh_bridge, "awaiting_enable_poll", False))
+                sh_conn = False
+                if sh_bridge is not None and not sh_pending:
+                    try:
+                        sh_conn = bool(await sh_bridge.ping())
+                        sh_bridge.is_connected = sh_conn
+                    except Exception:
+                        sh_conn = False
+                        try:
+                            sh_bridge.is_connected = False
+                        except Exception:
+                            pass
+
                 # Water-Link: 2 consecutive poll fails (no portal ping every 2s).
                 # G25: a re-enable poll is in flight — report OFFLINE and do not strike.
                 wl_bridge = getattr(sm, "waterlink_bridge", None)
@@ -237,6 +252,9 @@ class HealthMonitor:
                 self.strikes["waterlink"] = (
                     0 if wl_conn or wl_bridge is None or wl_pending else self.strikes["waterlink"] + 1
                 )
+                self.strikes["shelly"] = (
+                    0 if sh_conn or sh_bridge is None or sh_pending else self.strikes["shelly"] + 1
+                )
 
                 # Z-Wave USB drop is fatal immediately (1 strike). Web/Data drops get 3 strikes (network blips).
                 self.strikes["zwave"] = 0 if zwave_conn else self.strikes["zwave"] + 1
@@ -272,6 +290,11 @@ class HealthMonitor:
                     sm.dispatch(Event(type=EventType.HOMEWIZARD_TOGGLED, payload={
                         "enabled": False,
                         "error_msg": "🔌 HomeWizard unreachable after 3 retries. Integration disabled."}))
+
+                if self.strikes["shelly"] >= 3 and sys_state.system.shelly_integration_enabled:
+                    sm.dispatch(Event(type=EventType.SHELLY_TOGGLED, payload={
+                        "enabled": False,
+                        "error_msg": "Shelly unreachable after 3 retries. Integration disabled."}))
 
                 if self.strikes["waterlink"] >= 3 and sys_state.system.waterlink_integration_enabled:
                     sm.dispatch(Event(type=EventType.WATERLINK_TOGGLED, payload={
@@ -348,6 +371,7 @@ class HealthMonitor:
                     "lg_connected": lg_conn,
                     "homewizard_connected": hw_conn,
                     "waterlink_connected": wl_conn,
+                    "shelly_connected": sh_conn,
                     "onkyo_connected": onkyo_conn,
                     "sonos_connected": sonos_conn,
                     "zwave_hardware_connected": zwave_physical,

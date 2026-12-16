@@ -145,6 +145,8 @@ def origin_from_idx(idx: int) -> str:
         return "homewizard"
     if 82000 <= idx <= 82999:
         return "waterlink"
+    if 83000 <= idx <= 83999:
+        return "shelly"
     return ""
 
 
@@ -261,6 +263,21 @@ def enrich_from_configs(root: Path) -> Tuple[Dict[int, Dict[str, Any]], Set[str]
         )
     if cfg.get("epson"):
         put(80001, name="cinema projector", dtype="switch", origin="epson")
+    # Shelly include file is UI-owned and not inside config.yaml.
+    shelly_doc = load_yaml(root / "config_shelly.auto.yaml") or {}
+    shelly = shelly_doc.get("shelly") if isinstance(shelly_doc, dict) else None
+    if not isinstance(shelly, dict):
+        shelly = {}
+    if isinstance(shelly.get("devices"), dict):
+        from integrations.shelly import iter_included
+
+        for row in iter_included(shelly):
+            put(
+                row.get("idx"),
+                name=row.get("name"),
+                dtype=str(row.get("type") or "sensor"),
+                origin="shelly",
+            )
     for eid in auto_cfg.get("deviceexplorer_hide") or cfg.get("deviceexplorer_hide") or []:
         if eid:
             hidden.add(str(eid).strip())

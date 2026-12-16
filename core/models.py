@@ -63,6 +63,8 @@ class EventType(str, Enum):
     HOMEWIZARD_METRIC = "HOMEWIZARD_METRIC"  # Absolute energy/fluid/sensor reading from HW poll
     WATERLINK_TOGGLED = "WATERLINK_TOGGLED"  # Block/allow Water-Link portal poll (G24)
     WATERLINK_METRIC = "WATERLINK_METRIC"  # Absolute cumulative m3 from Water-Link poll
+    SHELLY_TOGGLED = "SHELLY_TOGGLED"  # Block/allow Shelly Gen2+ bridge (G27)
+    SHELLY_METRIC = "SHELLY_METRIC"  # Energy (Wh) or gauge reading from a Shelly signal
     SONOS_TOGGLED = "SONOS_TOGGLED"  # Block/allow local Sonos API control
     ONKYO_TOGGLED = "ONKYO_TOGGLED"  # Block/allow Onkyo TCP streaming
     LCD_TOGGLED = "LCD_TOGGLED"  # Block/allow MQTT LCD screen payloads
@@ -131,6 +133,8 @@ class SystemAdminState(BaseModel):
     homewizard_integration_enabled: bool = False  # Master UI switch for HomeWizard poll (G10)
     waterlink_connected: bool = False  # Water-Link bridge reachable (G24)
     waterlink_integration_enabled: bool = False  # Master UI switch for Water-Link poll (G24)
+    shelly_connected: bool = False  # At least one included Shelly answered recently (G27)
+    shelly_integration_enabled: bool = False  # Master UI switch for Shelly ingest and commands (G27)
     sonos_connected: bool = False  # G14: Sonos LAN reachability (health ping)
     sonos_integration_enabled: bool = False  # Master UI switch to block/allow Sonos commands
     onkyo_connected: bool = False  # Tracks physical TCP availability of Onkyo Receivers

@@ -80,9 +80,11 @@ If an edit would *move* an existing hardcode into config: **propose, ask, do not
 | `7xxxx` | Z-Wave (sub-bands in `config_zwave.auto.yaml`) |
 | `80001` | Epson |
 | `810xx` | HomeWizard (**G10**) |
+| `82000–82999` | Water-Link (**G24**; live idx **82001**) |
+| `83000–83999` | Shelly Gen2+ (**G27**) |
 | `900xxx` | Scene-history synthetic |
 
-**Free (examples, not locked):** `31xxx–39xxx`, `63xxx–69xxx`, `82xxx–89xxx`. Pick **one unused band per vendor** at that ship’s kickoff (Samsung **G11** IDX band = lock at G11 implement / re-kickoff — **not** `810xx`). Do not invent a scheme in code before it is confirmed.
+**Free (examples, not locked):** `31xxx–39xxx`, `63xxx–69xxx`, `84000–89999`. Pick **one unused band per vendor** at that ship’s kickoff (Samsung **G11** IDX band = lock at G11 implement / re-kickoff — **not** `810xx` and **not** `83000–83999`). Do not invent a scheme in code before it is confirmed.
 
 ### What to do with the chosen band
 

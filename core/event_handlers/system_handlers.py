@@ -264,6 +264,10 @@ async def handle_config_reload_requested(event: Event, manager: Any) -> Tuple[bo
             if getattr(manager, "waterlink_bridge", None):
                 manager.waterlink_bridge.apply_reload(new_config)
 
+            # Refresh Shelly include map (G27); keep poll and sockets running
+            if getattr(manager, "shelly_bridge", None):
+                manager.shelly_bridge.apply_reload(new_config)
+
         state_changed = True
         changed_domains.update({"system", "devices", "device_metadata"})
 

@@ -185,6 +185,15 @@ fi
 # NOTE: The package is named 'bat', but Debian renames its binary to 'batcat' to avoid conflicts
 command -v batcat &>/dev/null || echo "WARNING: batcat binary not found after package installation."
 
+# Shelly scan (G27) calls avahi-browse. The binary is avahi-utils, not avahi-daemon.
+# --no-install-recommends does not pull it (daemon Recommends libnss-mdns only).
+echo "[1a] Enabling avahi-daemon and checking avahi-browse..."
+if ! command -v avahi-browse >/dev/null 2>&1; then
+    echo "ERROR: avahi-browse not found. apt-packages.txt must list avahi-utils." >&2
+    exit 1
+fi
+systemctl enable --now avahi-daemon
+
 # Ensure PHP-FPM is enabled; gate patched micro-release (Ops7 / PHP2Shell)
 echo "[1b] Enabling PHP-FPM + version gate..."
 FPM_UNIT=""

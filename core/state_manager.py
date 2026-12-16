@@ -120,6 +120,7 @@ class StateManager:
         # (must run before SensorHistoryManager so tracked_entities resolve newborn entity_ids)
         self.rebuild_core_metadata()
         self.sensor_history = SensorHistoryManager(self)
+        self.sensor_history.sync_dynamic_from_metadata()
 
         # Timer Manager placeholder.
         # Instantiation has been moved to start() to safely bind to the asyncio loop!
@@ -284,6 +285,27 @@ class StateManager:
                 yaml_idxs.add(idx_i)
                 if idx_i not in self._state.devices:
                     self._state.devices[idx_i] = None
+
+        shelly_cfg = getattr(self._config, "shelly", None)
+        if shelly_cfg is not None:
+            from integrations.shelly import iter_included
+
+            for row in iter_included(shelly_cfg):
+                idx_i = int(row["idx"])
+                signal = str(row.get("signal") or "")
+                self._state.device_metadata[idx_i] = {
+                    "name": row.get("name") or f"Shelly {idx_i}",
+                    "type": row.get("type") or "sensor",
+                    "origin": "shelly",
+                    "shelly_signal": signal,
+                    "shelly_device_id": row.get("device_id") or "",
+                    "shelly_switch_id": row.get("switch_id"),
+                    "shelly_host": row.get("host") or "",
+                }
+                yaml_idxs.add(idx_i)
+                if idx_i not in self._state.devices:
+                    # Relay starts OFF until the first status sync. Meters stay empty.
+                    self._state.devices[idx_i] = "OFF" if signal == "relay" else None
 
         if getattr(self._config, "waterlink", None):
             wl = self._config.waterlink
@@ -488,6 +510,10 @@ class StateManager:
         self.entity_registry.reconcile(self._state.device_metadata)
         self._stamp_resolved_product_types()
         self.refresh_meter_total_kwh()
+        # Shelly charts are not in SENSOR_META. Register them after metadata exists.
+        hist = getattr(self, "sensor_history", None)
+        if hist is not None and hasattr(hist, "sync_dynamic_from_metadata"):
+            hist.sync_dynamic_from_metadata()
 
     def refresh_meter_total_kwh(self) -> None:
         """Admin Total kWh = NVRAM pulse counter (absolute sauna-circuit Wh) / 1000."""

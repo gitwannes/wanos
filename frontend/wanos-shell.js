@@ -38,7 +38,8 @@
         blocky: 29,
         hiddendevices: 12,
         lightingautooff: 12,
-        zwave: 13
+        zwave: 13,
+        shelly: 1
     };
 
     /** B10G: exact AlertManager-stored strings for reload suppress (T4 C). */
@@ -253,6 +254,14 @@
                 "</div>"
             );
         }
+        if (page === "shelly") {
+            return (
+                '<div class="flex items-center gap-1 min-w-0">' +
+                '<span class="text-xs sm:text-sm md:text-xl font-black tracking-wider text-secondary truncate">⚡ WanOS // Admin - Shelly</span>' +
+                pageVersionBadge("shelly") +
+                "</div>"
+            );
+        }
         return "";
     }
 
@@ -310,7 +319,7 @@
             : "navbar bg-base-100 shadow-md px-3 md:px-6 mb-6 flex-nowrap gap-2 items-center min-h-[3rem] relative z-[60]";
 
         // C2: system-command pages are gear → Admin only (no Explorer/WISC/History/Automation join)
-        const systemCmd = page === "hiddendevices" || page === "lightingautooff" || page === "zwave";
+        const systemCmd = page === "hiddendevices" || page === "lightingautooff" || page === "zwave" || page === "shelly";
 
         const join = systemCmd
             ? ""

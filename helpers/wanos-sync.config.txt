@@ -65,6 +65,8 @@ _archive
 entity_registry.auto.yaml
 automations.auto.yaml
 config_hue_presets.auto.yaml
+# Include page writes this on the live tree. Not in the clone.
+config_shelly.auto.yaml
 wanos-nvram.json
 wanos-nvram.json.tmp
 .lgd-nfy0

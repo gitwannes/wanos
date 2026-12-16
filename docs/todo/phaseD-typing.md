@@ -2,11 +2,11 @@
 
 Product **light** vs **switch** for binary actuators, plus origin-neutral **`entity_id`** rehome for Z-Wave / RFX. Cross-cuts Explorer, **Timers & types** (renamed from Auto-off timers), Planned Automations, auto-off, and Blocky consumers — **not** Blocky editor chrome.
 
-**Status:** ✅ **DONE** — D1 + D2 Pi smoke OK **2026-08-11** (Admin Debug GREEN; automations / auto-off / hide / Epson / vent). Migrators + D2 backup folder deleted **2026-08-11**.
+**Status:** **D1 + D2** ✅ Pi smoke **2026-08-11** (Admin Debug GREEN; automations / auto-off / hide / Epson / vent). Migrators + D2 backup folder deleted **2026-08-11**. **D3** open — kickoff **locked 2026-12-16**. Sequence **#50**. **G27** closed **2026-12-16** and does not block **D3**.
 
 **Related:** Shell → [`phaseC-shell.md`](phaseC-shell.md) (**C2** Planned Automations; **C13** merge soft-hide into Timers & types — assess). Blocky → [`phaseB-blocky.md`](phaseB-blocky.md). Sequence → [`pipeline.md`](pipeline.md).
 
-**Sequence (historical):** **D1** then **D2** (hard cutover migrator on Pi; no dual-read). Next in pipeline = **B9A**.
+**Sequence:** **D1** then **D2** ✅ (hard cutover migrator on Pi; no dual-read). **D3** → [`pipeline.md`](pipeline.md) #50. **G27** closed **2026-12-16**. Kickoff locked **2026-12-16**.
 
 ---
 
@@ -16,6 +16,7 @@ Product **light** vs **switch** for binary actuators, plus origin-neutral **`ent
 |---|---|---|
 | **D1 — Timers & types + resolved type** | Product type SoT, page rename, Explorer filters/labels, Z-Wave read-only resolved type, scoped reload | mid |
 | **D2 — Entity id rehome** | `zwave.*` / `rfx.*` / `zwave.vent.*` migrator; birth rules; Admin Debug GREEN | mid |
+| **D3 — Switch read-only** | New page: switch-type devices, default commandable; read-only blocks Explorer commands; telemetry stays | mid |
 
 ---
 
@@ -267,4 +268,54 @@ Shutters, **`zwave.vent.*` motors** (read-only switch), SSR, safety, Epson (read
 
 ## ❓ Residual Open Qs
 
-**None.**
+**D1 / D2:** none.
+
+**D3:** none. Kickoff locked **2026-12-16**.
+
+---
+
+## 📋 D3 — Switch read-only (Explorer command gate) 🔜 TODO
+
+**Letter:** **D3**. **Sequence** #50. **Affinity:** Device typing (**D**). Size **mid**. Own ship — not part of **G27**. Not a bugfix. **Kickoff locked 2026-12-16.** **G27** closed **2026-12-16**. No code until the operator says `implement` or `patch`.
+
+Distinct from **D1**. Timers & types edits product type `light` | `switch`. “Read-only” on that page means the type cell is not editable. **D3** is a WanOS outbound-command ban.
+
+### Operator request (verbatim)
+
+**2026-12-16 (intake, same message as G27 — this sentence only):**
+
+> also, in a page like "timers & types" - I want to be able to see all switch-type devices and wether they can be switches in device explorer or not (or are just read only) (this needs to be a new page I assume?)
+
+**2026-12-16 (placement + behavior):**
+
+> 4: included plugs are by default switchable (explorer on/off) - if I turn the "read only" on in this new page, the output (status on/off, W and Wh, Voltage, freq etc) is readable, but wanos explorer cannot switch it
+
+> 10: D subphase - triage differently than the shelly integration
+
+**2026-12-16 (behavior):**
+
+> 7: D3: if device is set as RO, wanos cannot switch it, not manually via explorer, not in automations - if an automation rule exist causing it to switch: bypass that switch command - in this "RO" page: show only devices which can be switched in explorer
+
+**2026-12-16 (close):**
+
+> 3: in the RO page, if RO is turned ON it can be turned OFF here, this is the only exception
+> 4: D3 after G27
+
+### Locked 2026-12-16
+
+| Lock | Meaning |
+|---|---|
+| Outbound ban | Read-only: Explorer does not switch it. An automation that would switch it skips **that** command. The rest of the rule still runs |
+| Who is listed | Devices Explorer can command. Epson, vent motors, and the safety hard-deny are omitted |
+| The exception | A row with read-only **on** stays on this page so read-only can be turned **off** here. That is the only reason a non-commandable row is shown |
+| Telemetry | On/off and measurements stay visible. A Shelly button or app change is inbound status, not a WanOS command, so it still updates the row |
+| Order | After **G27** (closed **2026-12-16**). Sequence **#50** |
+| Not this page | **G27** builds the Shelly include page. **D1** product type stays on Timers & types |
+
+### Open
+
+None.
+
+### D3 DoD
+
+Page lists devices Explorer can command, plus rows whose read-only flag is on. Read-only skips Explorer and automation switch commands for that device. Turning it off is done on this page. Telemetry still updates. Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**

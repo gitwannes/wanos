@@ -150,6 +150,8 @@ function wanosApp() {
                 homewizard_integration_enabled: false, // ⚡ Master UI switch for HomeWizard — G10
                 waterlink_connected: false, // ⚡ Water-Link portal bridge reachable — G24
                 waterlink_integration_enabled: false, // ⚡ Master UI switch for Water-Link — G24
+                shelly_connected: false, // Shelly poll/socket health — G27
+                shelly_integration_enabled: false, // Master UI switch for Shelly — G27
                 sonos_connected: false, // ⚡ Tracks physical availability of Sonos network
                 sonos_integration_enabled: false, // ⚡ Master UI switch to block/allow Sonos commands
                 onkyo_connected: false, // ⚡ Tracks physical TCP availability of Onkyo Receivers
@@ -586,6 +588,7 @@ function wanosApp() {
             if (!this.state.system.lg_integration_enabled) disabled.push("LG TV");
             if (!this.state.system.homewizard_integration_enabled) disabled.push("HomeWizard");
             if (!this.state.system.waterlink_integration_enabled) disabled.push("Water-Link");
+            if (!this.state.system.shelly_integration_enabled) disabled.push("Shelly");
             if (!this.state.system.rfxcom_integration_enabled) disabled.push("RFX");
             if (!this.state.system.zwave_integration_enabled) disabled.push("Z-Wave");
             if (!this.state.system.owm_integration_enabled) disabled.push("OpenWeatherMap");
@@ -621,6 +624,7 @@ function wanosApp() {
                 if (meta.origin === 'lg' && !this.state.system.lg_integration_enabled) continue;
                 if (meta.origin === 'homewizard' && !this.state.system.homewizard_integration_enabled) continue;
                 if (meta.origin === 'waterlink' && !this.state.system.waterlink_integration_enabled) continue;
+                if (meta.origin === 'shelly' && !this.state.system.shelly_integration_enabled) continue;
 
                 // Native Physical & Cloud Integrations
                 if (meta.origin === 'gpio_input' && !this.state.hardware.gpio_input_enabled) continue;
@@ -746,7 +750,27 @@ function wanosApp() {
                     // Assign units to raw numbers based on strict metadata type first, then fallback to semantic names
                     const n = meta.name.toLowerCase();
 
-                    if (meta.type === 'energy' || n.includes('kwh') || n.includes('energy')) {
+                    // Shelly units come from the signal, not the friendly name.
+                    if (meta.origin === 'shelly') {
+                        const sig = String(meta.shelly_signal || '');
+                        const num = parseFloat(rawValue);
+                        if (sig === 'energy' || meta.type === 'energy') {
+                            displayText = `${(num / 1000).toFixed(3)} kWh`;
+                        } else if (sig === 'power' || meta.type === 'power') {
+                            displayText = `${rawValue} W`;
+                        } else if (sig === 'voltage') {
+                            displayText = `${num.toFixed(1)} V`;
+                        } else if (sig === 'frequency') {
+                            displayText = `${num.toFixed(2)} Hz`;
+                        } else if (sig === 'current') {
+                            displayText = `${num.toFixed(3)} A`;
+                        } else if (sig === 'temperature') {
+                            displayText = `${num.toFixed(1)} °C`;
+                        } else {
+                            displayText = `${rawValue}`;
+                        }
+                    }
+                    else if (meta.type === 'energy' || n.includes('kwh') || n.includes('energy')) {
                         // GPIO pulse + HomeWizard store absolute Wh; divide for kWh display.
                         if (meta.origin === 'gpio_input' || meta.origin === 'homewizard') {
                             displayText = `${(parseFloat(rawValue) / 1000).toFixed(3)} kWh`;
@@ -913,7 +937,7 @@ function wanosApp() {
                     }
                     // Power: HomeWizard + power W + energy/kWh + voltage (not water fluids)
                     if (this.typeFilter === "POWER") {
-                        if (item.origin === "homewizard") return true;
+                        if (item.origin === "homewizard" || item.origin === "shelly") return true;
                         if (t === "power" || t === "energy") return true;
                         const n = String(item.name || "").toLowerCase();
                         if (n.includes("volt") || n.includes("kwh") || n.includes("watt")
@@ -1229,6 +1253,7 @@ function wanosApp() {
             if (meta.origin === 'lg') return this.state.system.lg_integration_enabled;
             if (meta.origin === 'homewizard') return this.state.system.homewizard_integration_enabled;
             if (meta.origin === 'waterlink') return this.state.system.waterlink_integration_enabled;
+            if (meta.origin === 'shelly') return this.state.system.shelly_integration_enabled;
             if (meta.origin === 'sonos') return this.state.system.sonos_integration_enabled;
             if (meta.origin === 'onkyo') return this.state.system.onkyo_integration_enabled;
             if (meta.origin === 'gpio_input') return this.state.hardware.gpio_input_enabled;
@@ -2190,6 +2215,8 @@ function wanosApp() {
                     return this.integrationStatusText(Boolean(s.homewizard_connected), Boolean(s.homewizard_integration_enabled));
                 case 'waterlink':
                     return this.integrationStatusText(Boolean(s.waterlink_connected), Boolean(s.waterlink_integration_enabled));
+                case 'shelly':
+                    return this.integrationStatusText(Boolean(s.shelly_connected), Boolean(s.shelly_integration_enabled));
                 case 'sonos':
                     return this.integrationStatusText(Boolean(s.sonos_connected), Boolean(s.sonos_integration_enabled));
                 case 'onkyo':
@@ -6694,6 +6721,11 @@ function wanosApp() {
         toggleWaterLink() {
             const nextState = !this.state.system.waterlink_integration_enabled;
             this.publishEvent("WATERLINK_TOGGLED", { enabled: nextState });
+        },
+
+        toggleShelly() {
+            const nextState = !this.state.system.shelly_integration_enabled;
+            this.publishEvent("SHELLY_TOGGLED", { enabled: nextState });
         },
 
         toggleSonos() {
