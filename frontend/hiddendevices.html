@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- --- file: frontend/hiddendevices.html -->
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
@@ -27,8 +28,9 @@
     <section class="card bg-base-100 border border-base-200 shadow-xl">
         <div class="card-body p-4 gap-4">
             <p class="text-xs text-base-content/60">
-                Checked devices are soft-hidden from Device Explorer and Blocky pickers (unless “Show Explorer-hidden” is on).
-                Pi power relay is never listed (hard-deny).
+                <strong>Hide</strong> soft-hides from Device Explorer and Blocky pickers (unless “Show Explorer-hidden” is on).
+                <strong>Read-only</strong> (switch/light only) blocks WanOS outbound switch — Explorer, automations, auto-off, timed Set.
+                Telemetry stays. Clear read-only here. Pi power relay is never listed (hard-deny).
             </p>
 
             <div x-show="errorMessage" class="alert alert-error text-sm" x-cloak>
@@ -50,6 +52,17 @@
                             :class="viewMode === 'visible' ? 'btn-secondary' : 'btn-ghost'"
                             @click="viewMode = 'visible'">Non-hidden only</button>
                 </div>
+                <div class="join">
+                    <button type="button" class="btn btn-xs join-item"
+                            :class="roViewMode === 'all' ? 'btn-accent' : 'btn-ghost'"
+                            @click="roViewMode = 'all'">RO: all</button>
+                    <button type="button" class="btn btn-xs join-item"
+                            :class="roViewMode === 'readonly' ? 'btn-accent' : 'btn-ghost'"
+                            @click="roViewMode = 'readonly'">RO only</button>
+                    <button type="button" class="btn btn-xs join-item"
+                            :class="roViewMode === 'writable' ? 'btn-accent' : 'btn-ghost'"
+                            @click="roViewMode = 'writable'">Non-RO only</button>
+                </div>
                 <input type="text" class="input input-bordered input-sm flex-1 min-w-[12rem] font-mono"
                        placeholder="Search name or type (terms, -exclude)"
                        x-model="searchQuery">
@@ -65,13 +78,14 @@
             </div>
 
             <div class="text-[10px] font-mono text-base-content/50"
-                 x-text="visibleRows.length + ' listed · ' + selectedCount + ' hidden selected · ' + (dirty ? 'unsaved' : 'saved')"></div>
+                 x-text="visibleRows.length + ' listed · ' + selectedCount + ' hidden · ' + readonlyCount + ' read-only · ' + (dirty ? 'unsaved' : 'saved')"></div>
 
             <div class="max-h-[65vh] overflow-y-auto border border-base-300 rounded-box">
                 <table class="table table-sm">
                     <thead class="sticky top-0 bg-base-200 z-10">
                         <tr class="text-base-400 font-mono text-[10px] uppercase tracking-wider">
                             <th class="w-12">Hide</th>
+                            <th class="w-14" title="WanOS outbound switch ban (switch/light only)">RO</th>
                             <th class="w-28 cursor-pointer select-none hover:text-base-content"
                                 @click="toggleSort('type')">
                                 <span x-text="'Type' + sortIndicator('type')"></span>
@@ -86,12 +100,24 @@
                         <template x-for="row in visibleRows" :key="row.eid">
                             <tr class="hover:bg-base-200/40"
                                 :class="row.unsaved ? 'bg-amber-500/25 ring-1 ring-inset ring-amber-400' : ''"
-                                :title="row.unsaved ? 'Unsaved hide change' : ''">
+                                :title="row.unsaved ? 'Unsaved change' : ''">
                                 <td>
                                     <input type="checkbox" class="checkbox checkbox-sm"
                                            :class="row.unsaved ? 'checkbox-warning' : 'checkbox-secondary'"
                                            :checked="row.hidden"
                                            @change="toggle(row, $event.target.checked)">
+                                </td>
+                                <td>
+                                    <template x-if="row.switchable">
+                                        <input type="checkbox" class="checkbox checkbox-sm"
+                                               :class="row.unsaved ? 'checkbox-warning' : 'checkbox-accent'"
+                                               :checked="row.readonly"
+                                               title="Read-only: WanOS cannot switch this device"
+                                               @change="toggleReadonly(row, $event.target.checked)">
+                                    </template>
+                                    <template x-if="!row.switchable">
+                                        <span class="text-base-content/30 font-mono text-[10px]">—</span>
+                                    </template>
                                 </td>
                                 <td class="font-mono text-xs uppercase tracking-wide"
                                     :class="row.unsaved ? 'text-warning font-bold' : 'text-base-content/60'"
@@ -115,7 +141,7 @@
     <div class="modal-box border border-warning/40 bg-base-300 shadow-2xl">
         <h3 class="font-bold text-lg text-warning tracking-wide">Unsaved changes</h3>
         <p class="py-3 text-sm text-base-content/80">
-            Soft-hide edits are not saved. Leave and discard them, or save first?
+            Soft-hide / read-only edits are not saved. Leave and discard them, or save first?
         </p>
         <div class="modal-action flex-wrap gap-2">
             <button type="button" class="btn btn-ghost btn-sm" @click="cancelUnsavedLeave()">Cancel</button>
@@ -129,7 +155,7 @@
     <form method="dialog" class="modal-backdrop"><button type="button" @click="cancelUnsavedLeave()">close</button></form>
 </dialog>
 
-<script src="/wanos-shell.js?v=22"></script>
-<script src="/hiddendevices.js?v=10"></script>
+<script src="/wanos-shell.js?v=24"></script>
+<script src="/hiddendevices.js?v=12"></script>
 </body>
 </html>

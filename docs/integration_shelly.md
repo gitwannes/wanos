@@ -21,7 +21,7 @@ UI-owned file `config_shelly.auto.yaml` (not `config.yaml`). The include page wr
 | Idx | One per signal, band **83000–83999**. Untick stops samples and keeps the idx. A new idx only when that signal has never been included |
 | `poll_secs` | Default **60**. Status reconcile interval |
 
-Included relays are commandable. The read-only page is **D3** (still open). Until that page exists, relays stay commandable.
+Included relays are commandable by default. Mark read-only on **Hidden devices** (`device_switch_readonly`, **D3** Done) to ban WanOS outbound switch; telemetry and inbound button/app status still update. `SHELLY_METRIC` Event Received logs at DEBUG.
 
 ## Include page
 

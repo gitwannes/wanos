@@ -864,6 +864,8 @@ function wanosApp() {
                     is_syncing: isSyncing, // ⚡ Exposed explicitly to lock UI elements during hardware handshakes
                     is_hue: meta.origin === 'hue',
                     is_dead: isDead,
+                    // D3: WanOS outbound switch ban (Hidden devices RO checkbox)
+                    command_readonly: meta.command_readonly === true,
                     auto_off_countdown: autoOffCountdown // ⚡ Injected for role-restricted layout timer badges
                 });
             }
@@ -6769,6 +6771,12 @@ function wanosApp() {
             // 🛡️ GHOST CLICK GUARD:
             if (this.state.devices[idx] === null) {
                 console.warn(`[UI Guard] Blocked browser ghost click for IDX ${idx}. System still syncing.`);
+                return;
+            }
+
+            // D3: soft-block when metadata says command_readonly (backend also drops outbound)
+            const roMeta = this.state.device_metadata && this.state.device_metadata[idx];
+            if (roMeta && roMeta.command_readonly === true) {
                 return;
             }
 

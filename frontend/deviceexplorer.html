@@ -349,7 +349,8 @@
                                                       :class="item.is_dead ? 'text-error font-bold' : (item.raw_value === null ? 'text-gray-500 italic' : (item.is_on ? 'text-warning font-bold animate-pulse' : 'text-base-500'))"
                                                       x-text="item.is_dead ? 'DEAD' : (item.raw_value === null ? 'SYNC...' : (item.is_on ? 'ON' : 'OFF'))"></span>
                                                 <input type="checkbox" class="toggle toggle-sm md:toggle-md toggle-warning shadow shrink-0"
-                                                       :disabled="item.raw_value === null || item.is_dead"
+                                                       :disabled="item.raw_value === null || item.is_dead || item.command_readonly"
+                                                       :title="item.command_readonly ? 'Read Only' : ''"
                                                        :checked="item.is_on"
                                                        @change="injectLabHubStateChange(item.id, $event.target.checked)" />
                                             </div>
@@ -884,7 +885,7 @@
         </div>
 
     </main>
-    <script src="wanos-shell.js?v=22"></script>
-    <script src="app.js?v=3.57"></script>
+    <script src="wanos-shell.js?v=23"></script>
+    <script src="app.js?v=3.58"></script>
 </body>
 </html>

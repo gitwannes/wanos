@@ -56,6 +56,7 @@ deviceexplorer_hide:
   - sensor.shelly.s3pl_30110eu_current_a
   - sensor.shelly.s3pl_30110eu_frequency_hz
   - sensor.shelly.s3pl_30110eu_voltage_v
+  - sensor.shelly.shelly_2_pc_monitors_voltage_v
   - sensor.temp_hum.host_cpu_temperature
   - sensor.temp_hum.sauna_high
   - sensor.temp_hum.sauna_low
@@ -72,6 +73,16 @@ deviceexplorer_hide:
   - zwave.pc
   - zwave.sauna_hue_physical
   - zwave.slpk_wannes_hue_physical
+device_switch_readonly:
+  switch.shelly.ijskast_keuken: true
+  switch.shelly.shelly_2: true
+  switch.ssr.safety_ssr_12v: true
+  zwave.53: true
+  zwave.badk_1e_hue_physical: true
+  zwave.badk_2e_binnen_unused: true
+  zwave.badk_2e_hue_physical: true
+  zwave.sauna_hue_physical: true
+  zwave.slpk_wannes_hue_physical: true
 device_product_types:
   rfx.buro_wannes_schemer: light
   rfx.cinema_schemer: light

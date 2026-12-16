@@ -535,6 +535,10 @@ entities:
     entity_id: sensor.energy.shelly.s3pl_30110eu_energy_kwh_2
     status: active
     name_at_birth: S3PL-30110EU Energy (kWh)
+  83009:
+    entity_id: sensor.shelly.shelly_2_pc_monitors_voltage_v
+    status: active
+    name_at_birth: Shelly 2 PC monitors Voltage (V)
   90001:
     entity_id: sensor.generic.badk_1e_vent_lock
     status: active

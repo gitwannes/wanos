@@ -160,13 +160,9 @@ class WaterLinkBridge:
         """
         Health for HealthMonitor: no live portal call.
         True while consecutive poll failures stay below FAIL_HYSTERESIS.
+        Silent on purpose: HealthMonitor ticks ~2s; faults already log in _note_failure.
         """
-        ok = self._fail_streak < FAIL_HYSTERESIS
-        logger.debug(
-            f"{LOG_TAG} ping ok={ok} fail_streak={self._fail_streak} "
-            f"connected={self.is_connected}"
-        )
-        return ok
+        return self._fail_streak < FAIL_HYSTERESIS
 
     def _finish_enable_poll(self, ok: bool) -> None:
         """G25: the poll woken by re-enable decides LIVE vs disable. One attempt."""

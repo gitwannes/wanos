@@ -54,7 +54,12 @@ from core.event_catalog import (
     SYSTEM_UUID_TO_KEY,
     SYSTEM_UUID_TO_NAME,
 )
-from core.soft_hide_store import read_soft_hide_entity_ids, write_soft_hide_entity_ids
+from core.soft_hide_store import (
+    read_soft_hide_entity_ids,
+    read_switch_readonly_entity_ids,
+    write_soft_hide_and_readonly,
+)
+from core.switch_readonly_policy import is_wanos_switchable_type
 from core.hue_presets_store import (
     add_preset,
     delete_preset,
@@ -1223,19 +1228,24 @@ async def delete_event_api(req_body: EventsIdRequest, req: Request) -> dict[str,
 
 class SoftHidePutRequest(BaseModel):
     entity_ids: list[str]
+    # D3: entity_ids with WanOS outbound switch ban (device_switch_readonly)
+    readonly_entity_ids: list[str] = []
 
 
 @app.get("/api/soft-hide")
 async def get_soft_hide(req: Request) -> dict[str, Any]:
-    """Admin: list soft-hidden entity_ids (deviceexplorer_hide)."""
+    """Admin: soft-hide list + D3 switch read-only entity_ids."""
     if req.state.role != "admin":
         return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
-    return {"entity_ids": read_soft_hide_entity_ids()}
+    return {
+        "entity_ids": read_soft_hide_entity_ids(),
+        "readonly_entity_ids": read_switch_readonly_entity_ids(),
+    }
 
 
 @app.put("/api/soft-hide")
 async def put_soft_hide(body: SoftHidePutRequest, req: Request) -> dict[str, Any]:
-    """Admin: replace soft-hide list; surgical write + hot-reload."""
+    """Admin: replace soft-hide + switch read-only; surgical write + hot-reload."""
     if req.state.role != "admin":
         return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
 
@@ -1262,8 +1272,50 @@ async def put_soft_hide(body: SoftHidePutRequest, req: Request) -> dict[str, Any
             content={"error": f"Unknown entity_ids: {', '.join(unknown)}"},
         )
 
+    # D3: readonly list — known + switchable (switch|light) only
+    ro_unknown: list[str] = []
+    ro_denied: list[str] = []
+    ro_not_switchable: list[str] = []
+    for raw in body.readonly_entity_ids:
+        eid = str(raw).strip()
+        if not eid:
+            continue
+        if is_hard_deny_entity_id(eid):
+            ro_denied.append(eid)
+            continue
+        idx = state_manager.resolve_entity_id(eid)
+        if idx is None:
+            ro_unknown.append(eid)
+            continue
+        meta = state_manager._state.device_metadata.get(idx) or {}
+        if not is_wanos_switchable_type(meta.get("type") if isinstance(meta, dict) else None):
+            ro_not_switchable.append(eid)
+    if ro_denied:
+        return JSONResponse(
+            status_code=400,
+            content={"error": f"Hard-deny entity_ids not allowed in read-only: {', '.join(ro_denied)}"},
+        )
+    if ro_unknown:
+        return JSONResponse(
+            status_code=400,
+            content={"error": f"Unknown read-only entity_ids: {', '.join(ro_unknown)}"},
+        )
+    if ro_not_switchable:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": (
+                    "Read-only only applies to WanOS-switchable devices "
+                    f"(switch/light): {', '.join(ro_not_switchable)}"
+                )
+            },
+        )
+
     try:
-        written = write_soft_hide_entity_ids(body.entity_ids)
+        written, ro_written = write_soft_hide_and_readonly(
+            body.entity_ids,
+            readonly_entity_ids=list(body.readonly_entity_ids),
+        )
     except ValueError as e:
         return JSONResponse(status_code=400, content={"error": str(e)})
     except Exception as e:
@@ -1271,7 +1323,11 @@ async def put_soft_hide(body: SoftHidePutRequest, req: Request) -> dict[str, Any
         return JSONResponse(status_code=500, content={"error": "Failed to write soft-hide list."})
 
     state_manager.dispatch(Event(type=EventType.CONFIG_RELOAD_REQUESTED, payload={"source": "api"}))
-    return {"status": "Success", "entity_ids": written}
+    return {
+        "status": "Success",
+        "entity_ids": written,
+        "readonly_entity_ids": ro_written,
+    }
 
 
 class HuePresetCreateRequest(BaseModel):

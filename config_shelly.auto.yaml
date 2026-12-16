@@ -70,9 +70,9 @@ shelly:
               included: true
               idx: 83008
             voltage:
-              name: ''
-              included: false
-              idx: null
+              name: Shelly 2 PC monitors Voltage (V)
+              included: true
+              idx: 83009
             frequency:
               name: ''
               included: false

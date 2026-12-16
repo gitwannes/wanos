@@ -208,6 +208,7 @@ def run_entity_cutover_checks(
     # Merge auto domains (auto file wins; legacy config.yaml fallback)
     merged_auto = {
         "deviceexplorer_hide": raw_auto.get("deviceexplorer_hide"),
+        "device_switch_readonly": raw_auto.get("device_switch_readonly"),
         "auto_off_devices": raw_auto.get("auto_off_devices", raw_cfg.get("auto_off_devices")),
         "device_product_types": raw_auto.get("device_product_types"),
         "automations": raw_auto.get("automations", raw_cfg.get("automations")),
@@ -288,6 +289,32 @@ def run_entity_cutover_checks(
             eid = str(ref).strip()
             if eid == "switch.safety.safety_wisc_5v":
                 errors.append("deviceexplorer_hide must not contain hard-deny eid switch.safety.safety_wisc_5v")
+
+    # D3: optional map entity_id → true (omit = commandable)
+    switch_ro = merged_auto.get("device_switch_readonly")
+    if switch_ro is None:
+        stats["device_switch_readonly"] = 0
+    elif not isinstance(switch_ro, dict):
+        errors.append("device_switch_readonly must be a mapping")
+    else:
+        from core.switch_readonly_policy import (
+            is_wanos_switchable_type,
+            sanitize_switch_readonly_map,
+        )
+        from core.auto_off_policy import metadata_type_for_eid
+
+        cleaned_ro = sanitize_switch_readonly_map(switch_ro)
+        _require_eids("device_switch_readonly", list(cleaned_ro.keys()))
+        stats["device_switch_readonly"] = len(cleaned_ro)
+        for eid in cleaned_ro.keys():
+            if eid == "switch.safety.safety_wisc_5v":
+                errors.append("device_switch_readonly must not contain hard-deny eid switch.safety.safety_wisc_5v")
+                continue
+            dtype = metadata_type_for_eid(eid)
+            if dtype is not None and not is_wanos_switchable_type(dtype):
+                errors.append(
+                    f"device_switch_readonly['{eid}'] is not WanOS-switchable (type={dtype})"
+                )
 
     hw = (raw_cfg.get("hardware_links") or {}).get("power_meters") or {}
     if not isinstance(hw, dict):
@@ -453,6 +480,7 @@ _STAT_HELP: Dict[str, str] = {
     "automation_leftover_idxs": "numeric idx: still under automations: (must be 0)",
     "automation_entity_ids": "entity_id refs found in automations: rules",
     "deviceexplorer_hide": "entity_ids soft-hidden from Device Explorer",
+    "device_switch_readonly": "optional outbound switch ban map (D3 Hidden devices RO)",
     "device_product_types": "optional light overrides (D1 Timers & types)",
     "power_meter_links": "switch->meter links in hardware_links.power_meters",
     "blinds_travel_times": "per-blind travel overrides in blinds.travel_times",

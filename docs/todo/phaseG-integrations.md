@@ -1350,7 +1350,7 @@ No 01:30 retry. No result badge. **G14** stays as shipped: after an auto-kill, r
 > wannes@wanos:~ $ curl -sS "http://10.32.251.47/rpc/Switch.GetStatus?id=0"
 > {"id":0,"source":"init","tag":null, "output":true, "apower":0.0, "voltage":229.3, "freq":50.1, "current":0.000, "aenergy":{"total":157.927,"by_minute":[0.000,0.000,0.000],"minute_ts":1797403020}, "ret_aenergy":{"total":0.000,"by_minute":[0.000,0.000,0.000],"minute_ts":1797403020},"counts":{"on_time":43260,"on_time_rst_ts":0,"switch_on":1,"switch_on_rst_ts":0,"on_above_thr":0,"on_above_thr_rst_ts":0},"temperature":{"tC":46.5, "tF":115.7}}wannes@wanos:~ $no device password for now - additionaly, I want a page which scans the network and presents me with all plugs so I can choose which to include in wanos (like the zwave page) - also, in a page like "timers & types" - I want to be able to see all switch-type devices and wether they can be switches in device explorer or not (or are just read only) (this needs to be a new page I assume?) - triage into new phase and kickoff -- also, the current power (W) and total consumption (Wh or kWh) needs to be available + graph history - triage now and give me a scope ssummary
 
-The “all switch-type devices / commandable vs read-only” sentence is **D3** ([`phaseD-typing.md`](phaseD-typing.md) § D3), not this ship.
+The “all switch-type devices / commandable vs read-only” sentence is **D3** ([`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) § D3, Done), not this ship.
 
 **Kickoff answers (verbatim, 2026-12-16):**
 

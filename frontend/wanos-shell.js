@@ -32,11 +32,11 @@
     /** B10G: per-page deploy version (admin-only badge in titleBlock). */
     const PAGE_VERSIONS = {
         admin: 22,
-        explorer: 25,
+        explorer: 26,
         commander: 20,
         history: 23,
         blocky: 29,
-        hiddendevices: 12,
+        hiddendevices: 14,
         lightingautooff: 12,
         zwave: 13,
         shelly: 1

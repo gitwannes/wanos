@@ -98,7 +98,7 @@ If an edit would *move* an existing hardcode into config: **propose, ask, do not
 
 **Prefix examples (proposals only — lock at kickoff):** `climate.honeywell.<slug>`, `sensor.energy.homewizard.<slug>`, `climate.samsung.<slug>`, `sensor.energy.sma.<slug>`, `homeconnect.<kind>.<slug>`. Reuse existing prefixes (`sensor.temp_hum`, `sensor.power`, `media_player`) when the device *is* that kind.
 
-**Product type (D1):** Hue is forced `light`. Binary actuators default `switch` unless Timers & types override. Climate / energy / appliance types are **intrinsic** (read-only on Timers & types), same as speakers / shutters / sensors — unless kickoff says otherwise. See [`docs/todo/phaseD-typing.md`](todo/phaseD-typing.md).
+**Product type (D1):** Hue is forced `light`. Binary actuators default `switch` unless Timers & types override. Climate / energy / appliance types are **intrinsic** (read-only on Timers & types), same as speakers / shutters / sensors — unless kickoff says otherwise. See [`docs/todo/_archive/phaseD-typing.md`](todo/_archive/phaseD-typing.md). **D3:** outbound switch ban via `device_switch_readonly` (Hidden devices RO checkbox).
 
 ---
 

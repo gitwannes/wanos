@@ -805,6 +805,8 @@ class AppConfig(BaseModel):
     onkyo: Optional[OnkyoConfig] = None
     zwave: Optional[ZwaveConfig] = None
     deviceexplorer_hide: List[str] = Field(default_factory=list)  # entity_ids soft-hidden from Explorer/History/Blocky pickers
+    # D3: entity_id → true when WanOS must not outbound-switch (Explorer / automations / auto-off / timed Set)
+    device_switch_readonly: Dict[str, bool] = Field(default_factory=dict)
     hardware_links: Optional[HardwareLinksConfig] = None
     history: HistoryConfig = Field(default_factory=HistoryConfig)
     auth: AuthConfig
@@ -937,6 +939,11 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         "auto_off_devices", runtime_data.get("auto_off_devices", {})
     )
     device_product_types = auto_data.get("device_product_types") or {}
+    from core.switch_readonly_policy import sanitize_switch_readonly_map
+
+    device_switch_readonly = sanitize_switch_readonly_map(
+        auto_data.get("device_switch_readonly") or {}
+    )
     automations_data = auto_data.get("automations", runtime_data.get("automations", []))
 
     # X1 expansion (Y1 branched -> flat engine rules)
@@ -957,6 +964,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         "zwave": zwave_data,  # ⚡ Injecting modular Z-Wave configuration profile
         "shelly": shelly_data,  # G27 include map (empty when the auto file is absent)
         "deviceexplorer_hide": deviceexplorer_hide,  # ⚡ From automations.auto.yaml
+        "device_switch_readonly": device_switch_readonly,  # D3 outbound command ban
         "hardware_links": runtime_data.get("hardware_links"),
         "history": runtime_data.get("history") or {},
         "auth": {

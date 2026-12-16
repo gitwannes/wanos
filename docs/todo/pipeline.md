@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-16 (**G27** Done again — Shelly history dynamic meta. **D3** #50. **P5** Done. **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
+**Last updated:** 2026-12-16 (**D3** Done — switch read-only; Phase **D** archived. **G27** Done. **P5** / **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
 
 ---
 
@@ -24,7 +24,7 @@ Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase
 |---|---|---|
 | **B** | Blocky / Blockly / automations | [`phaseB-blocky.md`](phaseB-blocky.md) |
 | **C** | Operator shell | [`phaseC-shell.md`](phaseC-shell.md) |
-| **D** | Device typing | [`phaseD-typing.md`](phaseD-typing.md) |
+| **D** | Device typing | [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (archived) |
 | **E** | Gmail + Messages (H5) | [`phaseE-gmail.md`](phaseE-gmail.md) |
 | **F** | Security bridge | [`phaseF-security.md`](phaseF-security.md) |
 | **G** | Integrations | [`phaseG-integrations.md`](phaseG-integrations.md) |
@@ -114,6 +114,7 @@ When a phase finishes: Sequence → **Done**; trim Sequence only.
 | **P4** | sync: repo word + Pi WanOS mirror; PC checksum/LF align — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P4 · [`../wanos-sync.md`](../wanos-sync.md) · be90 `docs/wlw-sync.md` |
 | **P5** | startwanos.sh bare/status short status (+ motd LF basename) — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P5 · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
 | **G27** | Shelly Gen2+ include + selectable signals; reopen bugfix history units / host charts (dynamic meta) — **close-out 2026-12-16** — [`phaseG-integrations.md`](phaseG-integrations.md) § G27 · [`../integration_shelly.md`](../integration_shelly.md) |
+| **D3** | Switch read-only on Hidden devices (`device_switch_readonly`); outbound ban; `SHELLY_METRIC` → DEBUG — **close-out 2026-12-16** — [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) · [`../reference.md`](../reference.md) |
 
 ---
 
@@ -173,9 +174,8 @@ All open items. **Detail** = phase file section.
 47  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 48  open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
 49  open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
-50  open   mid  D3           Switch read-only: WanOS cannot command; row stays to clear RO  phaseD § D3
 ```
-Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **G27** Done **2026-12-16**. **D3** is #50. **C46** / **G25** are parallel (no Ops7 prereq). **P4** / **P5** Done. **G26** cancelled. **P2** / **P3** / **C44** Done.
+Near-term: **Ops7**. Then **O1** (hold until Ops7) · **B26** → **B24**. **G27** / **D3** Done **2026-12-16** (Phase **D** archived). **C46** / **G25** are parallel (no Ops7 prereq). **P4** / **P5** Done. **G26** cancelled. **P2** / **P3** / **C44** Done.
 
 ---
 

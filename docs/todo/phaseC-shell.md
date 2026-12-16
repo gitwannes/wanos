@@ -4,7 +4,7 @@ Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, 
 
 **Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. Queued: **C3 → C4 → C28 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. Pipeline Blockly next: **B14b** (see [`pipeline.md`](pipeline.md)).
 
-**Related:** Blocky → [`phaseB-blocky.md`](phaseB-blocky.md) (**B10A** / **B10C** / **B10B+D+E** / **B10F** ✅). Soft-hide → **B7**; auto-off → **B8** (both done). Device typing → [`phaseD-typing.md`](phaseD-typing.md). Sequence → [`pipeline.md`](pipeline.md).
+**Related:** Blocky → [`phaseB-blocky.md`](phaseB-blocky.md) (**B10A** / **B10C** / **B10B+D+E** / **B10F** ✅). Soft-hide → **B7**; auto-off → **B8** (both done). Device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (archived). Sequence → [`pipeline.md`](pipeline.md).
 
 **DoD convention:** every open subphase ends with **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.** (see [`pipeline.md`](pipeline.md) § DoD / close-out).
 
@@ -113,7 +113,7 @@ Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, 
 
 ### System-command header nav
 
-* Pages: **`hiddendevices`**, **`lightingautooff`** (Admin label **Timers & types** — **D** ✅ [`phaseD-typing.md`](phaseD-typing.md)), **`zwave`**.
+* Pages: **`hiddendevices`**, **`lightingautooff`** (Admin label **Timers & types** — **D** ✅ [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md)), **`zwave`**.
 * Gear → Admin only; **no** Explorer / WISC / History / Automation joins. Clear page title.
 
 ### Discard + leave-guard

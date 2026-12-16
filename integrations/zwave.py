@@ -654,6 +654,8 @@ class ZWaveJSUIBridge(WanosComponent):
                 # Lazy map runs after boot rebuild — restamp so device_product_types
                 # (Timers & types light overrides) apply to Z-Wave binary actuators.
                 self.state_manager._stamp_resolved_product_types()
+                # D3: atomic metadata seed drops command_readonly — restamp outbound ban
+                self.state_manager.sync_switch_readonly_metadata()
 
             self._is_mapped = True
             await self.logger.info(
@@ -707,6 +709,10 @@ class ZWaveJSUIBridge(WanosComponent):
                     f"Pi safety relay ({format_device_ref(self.state_manager._state, idx)})."
                 )
                 claim_and_finish(self.state_manager, payload, False, "[Z-Wave] Pi safety relay deny")
+                continue
+
+            # D3: soft switch read-only — silent drop (no log); matches state_manager gate
+            if idx is not None and self.state_manager.is_switch_readonly_idx(idx):
                 continue
 
             prop_path = self.idx_to_name.get(idx)

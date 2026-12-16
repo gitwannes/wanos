@@ -1,4 +1,5 @@
-// Explorer soft-hide admin page (deviceexplorer_hide via /api/soft-hide).
+// --- file: frontend/hiddendevices.js ---
+// Explorer soft-hide + D3 switch read-only (deviceexplorer_hide / device_switch_readonly).
 
 function hiddenDevicesApp() {
     const HARD_DENY = "switch.safety.safety_wisc_5v";
@@ -8,12 +9,16 @@ function hiddenDevicesApp() {
         searchQuery: "",
         /** @type {"all"|"hidden"|"visible"} */
         viewMode: "all",
+        /** @type {"all"|"readonly"|"writable"} — D3 RO filter (parallel to Hide filter) */
+        roViewMode: "all",
         /** @type {"name"|"type"} */
         sortKey: "name",
         /** @type {"asc"|"desc"} */
         sortDir: "asc",
         savedHidden: new Set(),
         draftHidden: new Set(),
+        savedReadonly: new Set(),
+        draftReadonly: new Set(),
         busy: false,
         connected: false,
         isAdmin: true,
@@ -51,8 +56,10 @@ function hiddenDevicesApp() {
             const action = this.pendingNav;
             this.pendingNav = null;
             this.draftHidden = new Set(this.savedHidden);
+            this.draftReadonly = new Set(this.savedReadonly);
             for (const row of this.rows) {
                 row.hidden = this.draftHidden.has(row.eid);
+                row.readonly = this.draftReadonly.has(row.eid);
                 row.unsaved = false;
             }
             document.getElementById("unsaved_changes_modal")?.close();
@@ -79,11 +86,19 @@ function hiddenDevicesApp() {
             for (const e of this.draftHidden) {
                 if (!this.savedHidden.has(e)) return true;
             }
+            if (this.savedReadonly.size !== this.draftReadonly.size) return true;
+            for (const e of this.draftReadonly) {
+                if (!this.savedReadonly.has(e)) return true;
+            }
             return false;
         },
 
         get selectedCount() {
             return this.draftHidden.size;
+        },
+
+        get readonlyCount() {
+            return this.draftReadonly.size;
         },
 
         get visibleRows() {
@@ -92,6 +107,12 @@ function hiddenDevicesApp() {
                 list = list.filter((r) => r.hidden);
             } else if (this.viewMode === "visible") {
                 list = list.filter((r) => !r.hidden);
+            }
+            // D3: RO filter (independent of Hide filter)
+            if (this.roViewMode === "readonly") {
+                list = list.filter((r) => r.switchable && r.readonly);
+            } else if (this.roViewMode === "writable") {
+                list = list.filter((r) => !r.readonly);
             }
             const q = (this.searchQuery || "").trim();
             if (q) {
@@ -157,6 +178,18 @@ function hiddenDevicesApp() {
             return map[t] || t;
         },
 
+        /** WanOS-switchable rows get a D3 RO checkbox (Explorer on/off types). */
+        isSwitchableType(type) {
+            const t = String(type || "").toLowerCase();
+            return t === "switch" || t === "light";
+        },
+
+        _rowUnsaved(row) {
+            const hideDirty = !!row.hidden !== this.savedHidden.has(row.eid);
+            const roDirty = !!row.readonly !== this.savedReadonly.has(row.eid);
+            return hideDirty || roDirty;
+        },
+
         init() {
             const token = localStorage.getItem("wanos_jwt") || "";
             if (!token) {
@@ -194,8 +227,11 @@ function hiddenDevicesApp() {
                 const state = await stateRes.json();
                 const hideBody = await hideRes.json();
                 const hidden = new Set((hideBody.entity_ids || []).map((e) => String(e)));
+                const readonly = new Set((hideBody.readonly_entity_ids || []).map((e) => String(e)));
                 this.savedHidden = new Set(hidden);
                 this.draftHidden = new Set(hidden);
+                this.savedReadonly = new Set(readonly);
+                this.draftReadonly = new Set(readonly);
 
                 const rows = [];
                 const meta = state.device_metadata || {};
@@ -209,16 +245,22 @@ function hiddenDevicesApp() {
                     const name = m.name ? String(m.name) : eid;
                     const type = m.type ? String(m.type) : "unknown";
                     const origin = m.origin ? String(m.origin) : "";
+                    const switchable = this.isSwitchableType(type);
                     rows.push({
                         eid,
                         name,
                         type,
                         typeLabel: this.typeLabel(type, origin, idx),
+                        switchable,
                         hidden: this.draftHidden.has(eid),
+                        readonly: switchable && this.draftReadonly.has(eid),
                         unsaved: false,
                     });
                 }
                 this.rows = rows;
+                for (const row of this.rows) {
+                    row.unsaved = this._rowUnsaved(row);
+                }
                 this.connected = true;
             } catch (e) {
                 this.connected = false;
@@ -231,14 +273,23 @@ function hiddenDevicesApp() {
             if (checked) this.draftHidden.add(row.eid);
             else this.draftHidden.delete(row.eid);
             this.draftHidden = new Set(this.draftHidden);
-            row.unsaved = !!row.hidden !== this.savedHidden.has(row.eid);
+            row.unsaved = this._rowUnsaved(row);
+        },
+
+        toggleReadonly(row, checked) {
+            if (!row.switchable) return;
+            row.readonly = !!checked;
+            if (checked) this.draftReadonly.add(row.eid);
+            else this.draftReadonly.delete(row.eid);
+            this.draftReadonly = new Set(this.draftReadonly);
+            row.unsaved = this._rowUnsaved(row);
         },
 
         selectAllVisible() {
             for (const row of this.visibleRows) {
                 row.hidden = true;
                 this.draftHidden.add(row.eid);
-                row.unsaved = true !== this.savedHidden.has(row.eid);
+                row.unsaved = this._rowUnsaved(row);
             }
             this.draftHidden = new Set(this.draftHidden);
         },
@@ -247,7 +298,7 @@ function hiddenDevicesApp() {
             for (const row of this.visibleRows) {
                 row.hidden = false;
                 this.draftHidden.delete(row.eid);
-                row.unsaved = false !== this.savedHidden.has(row.eid);
+                row.unsaved = this._rowUnsaved(row);
             }
             this.draftHidden = new Set(this.draftHidden);
         },
@@ -318,17 +369,21 @@ function hiddenDevicesApp() {
             } catch (e) { /* ignore */ }
             try {
                 const entity_ids = Array.from(this.draftHidden).sort();
+                const readonly_entity_ids = Array.from(this.draftReadonly).sort();
                 const res = await fetch("/api/soft-hide", {
                     method: "PUT",
                     headers: this.getAuthHeaders(),
-                    body: JSON.stringify({ entity_ids }),
+                    body: JSON.stringify({ entity_ids, readonly_entity_ids }),
                 });
                 const body = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(body.error || `Save failed (${res.status})`);
                 this.savedHidden = new Set(body.entity_ids || entity_ids);
                 this.draftHidden = new Set(this.savedHidden);
+                this.savedReadonly = new Set(body.readonly_entity_ids || readonly_entity_ids);
+                this.draftReadonly = new Set(this.savedReadonly);
                 for (const row of this.rows) {
                     row.hidden = this.draftHidden.has(row.eid);
+                    row.readonly = row.switchable && this.draftReadonly.has(row.eid);
                     row.unsaved = false;
                 }
                 this.infoMessage = "Saved. Config reloading…";

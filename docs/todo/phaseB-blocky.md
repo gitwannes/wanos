@@ -1,6 +1,6 @@
 # ⚡ WanOS Phase B — Blocky
 
-This document is the source of truth for (1) the **entity_id prerequisite** (done in code) and (2) the **Blocky** visual automation editor (Phases **B0–B8** + **B10A** + **B10C** **done**; **B10B+D+E** ✅ **complete 2026-08-10**; **B10F** ✅ **Done 2026-08-11**; **B9A** ✅ **Done 2026-08-12**; **B10G** / **B10H** ✅ **Done 2026-08-12**; **B9C** (Ship **B2**) ✅ **Done 2026-08-16**; **B19+B13** (Ship **B3**) ✅ **Done 2026-08-17**; **H4** (Ship **B4**) ✅ **Done 2026-08-17**; **H12 + bathroom** (Ship **B5**) ✅ **Done 2026-08-17**; **B9B** ✅ **Done 2026-08-20** (H5 deferred to **E**); **Ship B7 / B14 part 1 ✅** (**Pi smoke 2026-09-09**); **B14b / B25 ✅** (**close-out 2026-10-05**); Blockly next = **B26** / **B12** — see § **Domoticz goal** + [`pipeline.md`](pipeline.md) § Blockly ship groups). Operator shell → [`phaseC-shell.md`](phaseC-shell.md) (**C1/C2/C5** ✅; **C6–C9** ✅ **Done 2026-08-10**; **C10** ✅ **Done 2026-08-11**); device typing → [`phaseD-typing.md`](phaseD-typing.md) (**D** ✅ **Done 2026-08-11**); sequence → [`pipeline.md`](pipeline.md). Schedule admin model: [`env-schedule-and-system-events.md`](../env-schedule-and-system-events.md). Gmail transport + H5 Messages → [`phaseE-gmail.md`](phaseE-gmail.md). API / events catalog → [`../reference.md`](../reference.md).
+This document is the source of truth for (1) the **entity_id prerequisite** (done in code) and (2) the **Blocky** visual automation editor (Phases **B0–B8** + **B10A** + **B10C** **done**; **B10B+D+E** ✅ **complete 2026-08-10**; **B10F** ✅ **Done 2026-08-11**; **B9A** ✅ **Done 2026-08-12**; **B10G** / **B10H** ✅ **Done 2026-08-12**; **B9C** (Ship **B2**) ✅ **Done 2026-08-16**; **B19+B13** (Ship **B3**) ✅ **Done 2026-08-17**; **H4** (Ship **B4**) ✅ **Done 2026-08-17**; **H12 + bathroom** (Ship **B5**) ✅ **Done 2026-08-17**; **B9B** ✅ **Done 2026-08-20** (H5 deferred to **E**); **Ship B7 / B14 part 1 ✅** (**Pi smoke 2026-09-09**); **B14b / B25 ✅** (**close-out 2026-10-05**); Blockly next = **B26** / **B12** — see § **Domoticz goal** + [`pipeline.md`](pipeline.md) § Blockly ship groups). Operator shell → [`phaseC-shell.md`](phaseC-shell.md) (**C1/C2/C5** ✅; **C6–C9** ✅ **Done 2026-08-10**; **C10** ✅ **Done 2026-08-11**); device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (**D** ✅ **Done 2026-08-11**); sequence → [`pipeline.md`](pipeline.md). Schedule admin model: [`env-schedule-and-system-events.md`](../env-schedule-and-system-events.md). Gmail transport + H5 Messages → [`phaseE-gmail.md`](phaseE-gmail.md). API / events catalog → [`../reference.md`](../reference.md).
 
 **Historical:** `docs/todo/install_blocky.md` was an early Blocky install / phase pointer. It still described pre-**B10B** surface (E1 families, `SCHEDULE_WINDOW_EDGES`, `TWILIGHT_*`, old schedule labels, next = Phase 9A/9B). Retired to a stub at **B10B+D+E** close-out (**2026-08-10**); **deleted 2026-08-12** — this file is the only SoT. Bus pickers = `events:` UUIDs; schedule display = Morning/Evening **lights** on/off; sun refresh = `SUNRISE_SUNSET_UPDATE`; actuator ids `zwave.*` / `rfx.*` / `zwave.vent.*`; product light|switch via Timers & types.
 
@@ -46,7 +46,7 @@ Blocky and automations must not store raw hardware idxs in rules. Humans see fri
 * Orphans: **keep** row with **`status: removed`**.
 * Documented in `docs/reference.md` and `docs/architecture.md`.
 
-### `entity_id` patterns (locked at B0; **D2** updates Z-Wave/RFX — see [`phaseD-typing.md`](phaseD-typing.md))
+### `entity_id` patterns (locked at B0; **D2** updates Z-Wave/RFX — see [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md))
 
 | Kind | `entity_id` pattern | Example |
 |---|---|---|
@@ -69,7 +69,7 @@ Blocky and automations must not store raw hardware idxs in rules. Humans see fri
 | Scene | `scene.<slug>` | **Retired after B10B** — dashboard uses `events:` / `dashboard_events` (UUID), not `scene.*` entity births |
 | Unknown / tombstone | `unknown.<slug>` | |
 
-**Historical (pre–Phase D):** plain Z-Wave/RFX actuators used `switch.<slug>`. **Product type** `light`|`switch` is **not** in the id — **`device_product_types`** via Timers & types ([`phaseD-typing.md`](phaseD-typing.md) ✅).
+**Historical (pre–Phase D):** plain Z-Wave/RFX actuators used `switch.<slug>`. **Product type** `light`|`switch` is **not** in the id — **`device_product_types`** via Timers & types ([`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) ✅).
 
 **Confirm:** Vent **motors** → `zwave.vent.*`; wall switch → `switch.vent.*`. SSR / safety keep `switch.ssr|safety.*`. RFX → `rfx.*`.
 
@@ -273,7 +273,7 @@ Confirmed from deployed Pi report (`ENTITY REGISTRY / CUTOVER CHECK`): **RESULT:
 
 **Operator smoke:** ✅ OK on Pi (**2026-08-08**).
 
-**Shipped:** SoT = **`auto_off_devices:`** in `automations.auto.yaml` (`managed_auto_off` + general + per-type + per-device delays); Admin → **Timers & types** (`lightingautooff.html` + `/api/auto-off-timer`; renamed from Auto-off timers in **D1**); engine honors membership + precedence device→type→general; legacy `lighting:` / `managed_lights` removed. Product-type overrides (**D1**) live beside auto-off in the same API — see [`phaseD-typing.md`](phaseD-typing.md).
+**Shipped:** SoT = **`auto_off_devices:`** in `automations.auto.yaml` (`managed_auto_off` + general + per-type + per-device delays); Admin → **Timers & types** (`lightingautooff.html` + `/api/auto-off-timer`; renamed from Auto-off timers in **D1**); engine honors membership + precedence device→type→general; legacy `lighting:` / `managed_lights` removed. Product-type overrides (**D1**) live beside auto-off in the same API — see [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md).
 
 **Historical (pre-cutover):** auto-off lived under `lighting:` + `managed_lights`. One-shot `helpers/migrate_auto_off_devices.py` ran on Pi then was **removed** (same habit as Phase B7 / B6A).
 

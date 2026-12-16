@@ -104,6 +104,8 @@ class StateManager:
         # FIRST-SYNC TRACKING SET (Boot Storm Protector)
         # An immutable ledger tracking which IDXs have reported their physical state at least once since the Python process started.
         self._initialized_idxs: set[int] = set()
+        # D3: idxs with device_switch_readonly (WanOS outbound switch ban)
+        self._switch_readonly_idxs: Set[int] = set()
         self._shutting_down: bool = False
 
         # Load centralized configuration profiles
@@ -505,6 +507,8 @@ class StateManager:
 
         # Apply hidden flags from deviceexplorer_hide
         self.sync_hidden_metadata()
+        # D3: stamp command_readonly from device_switch_readonly
+        self.sync_switch_readonly_metadata()
 
         # Birth / freeze entity_ids for every live metadata row; persist entity_registry.auto.yaml
         self.entity_registry.reconcile(self._state.device_metadata)
@@ -625,6 +629,40 @@ class StateManager:
             except (TypeError, ValueError):
                 continue
             meta["hidden"] = i in hidden
+
+    def sync_switch_readonly_metadata(self) -> None:
+        """
+        D3: resolve device_switch_readonly entity_ids → idxs; stamp meta.command_readonly.
+        Outbound HUB_STATE_CHANGED for those idxs is dropped (no log).
+        """
+        from core.switch_readonly_policy import sanitize_switch_readonly_map
+
+        raw = getattr(self._config, "device_switch_readonly", None) or {}
+        ro_map = sanitize_switch_readonly_map(raw)
+        idxs: Set[int] = set()
+        for eid in ro_map.keys():
+            idx = self.entity_registry.resolve(eid)
+            if idx is None:
+                logger.warning(f"device_switch_readonly: unresolved entity_id '{eid}'")
+                continue
+            idxs.add(int(idx))
+        self._switch_readonly_idxs = idxs
+        for idx, meta in list(self._state.device_metadata.items()):
+            if not isinstance(meta, dict):
+                continue
+            try:
+                i = int(idx)
+            except (TypeError, ValueError):
+                continue
+            meta["command_readonly"] = i in idxs
+
+    def is_switch_readonly_idx(self, idx: Any) -> bool:
+        """True when this device idx is under the D3 outbound switch ban."""
+        try:
+            i = int(idx)
+        except (TypeError, ValueError):
+            return False
+        return i in self._switch_readonly_idxs
 
     def _extract_scenes_from_config(self) -> None:
         """
@@ -997,6 +1035,16 @@ class StateManager:
                 # Only flag as transitioned if it's explicitly not an initialization phase
                 payload["transitioned"] = True
 
+        # D3: drop WanOS outbound switch/light commands for read-only devices (silent).
+        # Covers Explorer, automations, auto-off, and timed Set. Inbound telemetry still flows.
+        if (
+            event_name == "HUB_STATE_CHANGED"
+            and is_outbound_hub_command(payload)
+            and meta_idx is not None
+            and self.is_switch_readonly_idx(meta_idx)
+        ):
+            return False, set()
+
         # DYNAMIC METADATA REGISTRY HOOK
         meta_type = payload.get("device_type")
         meta_name = payload.get("name")
@@ -1016,6 +1064,7 @@ class StateManager:
                     "type": meta_type,
                     "origin": resolved_origin,
                     "hidden": int(meta_idx) in set(int(x) for x in (self._state.system.hidden_explorer_idxs or [])),
+                    "command_readonly": self.is_switch_readonly_idx(meta_idx),
                 }
                 if existing.get("hue_kind"):
                     new_meta["hue_kind"] = existing["hue_kind"]
@@ -1068,6 +1117,7 @@ class StateManager:
                     "POWER_UPDATED",
                     "HOMEWIZARD_METRIC",
                     "WATERLINK_METRIC",
+                    "SHELLY_METRIC",
                     "OWM_CLIMATE_SNAPSHOT",
                     "TEMP_UPDATED",
                     "HUMIDITY_UPDATED",
