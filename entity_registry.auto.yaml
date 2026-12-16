@@ -499,6 +499,42 @@ entities:
     entity_id: sensor.fluid.waterlink.digital_meter
     status: active
     name_at_birth: Water-Link m³
+  83000:
+    entity_id: switch.shelly.ijskast_keuken
+    status: active
+    name_at_birth: Ijskast keuken
+  83001:
+    entity_id: sensor.power.shelly.s3pl_30110eu_power_w
+    status: active
+    name_at_birth: S3PL-30110EU Power (W)
+  83002:
+    entity_id: sensor.energy.shelly.s3pl_30110eu_energy_kwh
+    status: active
+    name_at_birth: S3PL-30110EU Energy (kWh)
+  83003:
+    entity_id: sensor.shelly.s3pl_30110eu_voltage_v
+    status: active
+    name_at_birth: S3PL-30110EU Voltage (V)
+  83004:
+    entity_id: sensor.shelly.s3pl_30110eu_frequency_hz
+    status: active
+    name_at_birth: S3PL-30110EU Frequency (Hz)
+  83005:
+    entity_id: sensor.shelly.s3pl_30110eu_current_a
+    status: active
+    name_at_birth: S3PL-30110EU Current (A)
+  83006:
+    entity_id: switch.shelly.shelly_2
+    status: active
+    name_at_birth: Shelly 2
+  83007:
+    entity_id: sensor.power.shelly.s3pl_30110eu_power_w_2
+    status: active
+    name_at_birth: S3PL-30110EU Power (W)
+  83008:
+    entity_id: sensor.energy.shelly.s3pl_30110eu_energy_kwh_2
+    status: active
+    name_at_birth: S3PL-30110EU Energy (kWh)
   90001:
     entity_id: sensor.generic.badk_1e_vent_lock
     status: active

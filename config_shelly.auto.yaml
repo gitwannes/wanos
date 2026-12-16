@@ -1,0 +1,87 @@
+# --- file: config_shelly.auto.yaml ---
+# UI-owned Shelly include map (G27).
+# Idx stays on a signal after untick. A new idx is only for a signal
+# that has never been included. Band 83000-83999.
+shelly:
+  poll_secs: 60.0
+  devices:
+    shellyplugmg3-083af2cc8de4:
+      host: 10.32.251.47
+      mac: 083AF2CC8DE4
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 2.2.0
+      name: null
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly Ijskast keuken
+              included: true
+              idx: 83000
+            power:
+              name: Shelly Ijskast keuken Power (W)
+              included: true
+              idx: 83001
+            energy:
+              name: Shelly Ijskast keuken Energy (kWh)
+              included: true
+              idx: 83002
+            voltage:
+              name: Shelly Ijskast keuken Voltage (V)
+              included: true
+              idx: 83003
+            frequency:
+              name: Shelly Ijskast keuken Frequency (Hz)
+              included: true
+              idx: 83004
+            current:
+              name: Shelly Ijskast keuken Current (A)
+              included: true
+              idx: 83005
+            temperature:
+              name: ''
+              included: false
+              idx: null
+    shellyplugmg3-4c11ae2bd790:
+      host: 10.32.251.44
+      mac: 4C11AE2BD790
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 2.2.0
+      name: null
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly 2 PC monitors
+              included: true
+              idx: 83006
+            power:
+              name: Shelly 2 PC monitors Power (W)
+              included: true
+              idx: 83007
+            energy:
+              name: Shelly 2 PC monitors Energy (kWh)
+              included: true
+              idx: 83008
+            voltage:
+              name: ''
+              included: false
+              idx: null
+            frequency:
+              name: ''
+              included: false
+              idx: null
+            current:
+              name: ''
+              included: false
+              idx: null
+            temperature:
+              name: ''
+              included: false
+              idx: null

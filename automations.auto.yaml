@@ -13,6 +13,8 @@ deviceexplorer_hide:
   - sensor.energy.homewizard.pv_export_kwh
   - sensor.energy.homewizard.pv_import_kwh
   - sensor.energy.kwh_meter
+  - sensor.energy.shelly.s3pl_30110eu_energy_kwh
+  - sensor.energy.shelly.s3pl_30110eu_energy_kwh_2
   - sensor.fluid.homewizard.p1_gas_m3
   - sensor.fluid.koud_water
   - sensor.fluid.warm_water
@@ -49,10 +51,17 @@ deviceexplorer_hide:
   - sensor.power.homewizard.pv_power
   - sensor.power.pc_monitors_power
   - sensor.power.pc_power
+  - sensor.power.shelly.s3pl_30110eu_power_w
+  - sensor.power.shelly.s3pl_30110eu_power_w_2
+  - sensor.shelly.s3pl_30110eu_current_a
+  - sensor.shelly.s3pl_30110eu_frequency_hz
+  - sensor.shelly.s3pl_30110eu_voltage_v
   - sensor.temp_hum.host_cpu_temperature
   - sensor.temp_hum.sauna_high
   - sensor.temp_hum.sauna_low
   - switch.epson
+  - switch.shelly.ijskast_keuken
+  - switch.shelly.shelly_2
   - switch.ssr.safety_ssr_12v
   - switch.vent.toilet_ventilatie
   - zwave.53

@@ -65,6 +65,7 @@ Z-Wave power IDXs (`74001`, `74003`) include **integrated kWh** in summary tiles
 | `11001` | Sauna kWh meter | Energy pulse (1 pulse = 1 Wh) | Instant W (from Δt at sample points) + Wh consumption buckets |
 | `81001`+ | HomeWizard P1 / PV | Absolute kWh / W / gas m³ + gauges (G10) | Power: 60 s W samples; energy/gas: absolute counter deltas; V/A/Hz/PF/VA/VAR: **host** gauges @ 60 s |
 | `82001` | Water-Link portal | Absolute cumulative m³ (G24) | Absolute counter deltas (`note_absolute_fluid`); History charts = month daily + year monthly consumption bars (no day chart); same path as P1 gas `81013` |
+| `83000`–`83999` | Shelly Gen2+ (G27) | Map-driven power / energy / host gauges | Not in `SENSOR_META`. Kind/unit from include map via `_dynamic_meta` / `_series_meta`. Power matches P1 tiles+charts; energy = kWh consumption; V/A/Hz/°C = host gauges |
 | `74001` | PC power | Z-Wave Power (W) | Instant W + daily min/avg/max W |
 | `74003` | PC monitors power | Z-Wave Power (W) | Instant W + daily min/avg/max W |
 | `11002` | Cold water | Fluid pulse (396 pulses = 1 L) | Liter consumption buckets only |
@@ -403,12 +404,13 @@ Same retention as actuators. Motion `75xxx` stays **soft-hidden** by default (Z-
 | 71046 | Mains voltage | V |
 | `81014`–`81020` | HomeWizard P1 V/A gauges | V / A |
 | `81033`–`81038` | HomeWizard PV gauges | V / A / Hz / (unitless PF) / VA / VAR |
+| `83000`–`83999` (selected) | Shelly voltage / frequency / current / temperature | V / Hz / A / °C |
 
 `22009` = sum of `sensor_history.db` + `device_history.db` + `sauna_sessions.db` including `-wal`/`-shm` sidecars.
 
 **Not recorded (live only):** `22007` / `22008` Host Load Average (5m / 15m) — omitted from `HOST_HISTORY_IDXS` (**C22** ✅).
 
-Ingested from `HUB_STATE_CHANGED` (health_monitor ~60s; Z-Wave voltage) for `HOST_HISTORY_IDXS`, and from `HOMEWIZARD_METRIC` (`type: sensor`) for HomeWizard gauges. Charts: day line + month/year min/max (same shape as power). Visibility follows `deviceexplorer_hide` / Hidden toggle (same as Device Explorer; hide list lives in `automations.auto.yaml`). HomeWizard gauges must also appear in `history.tracked_entities` so they show in the History list.
+Ingested from `HUB_STATE_CHANGED` (health_monitor ~60s; Z-Wave voltage) for `HOST_HISTORY_IDXS`, from `HOMEWIZARD_METRIC` (`type: sensor`) for HomeWizard gauges, and from `SHELLY_METRIC` for Shelly host signals. Charts: day line + month/year min/max (same shape as power). Visibility follows `deviceexplorer_hide` / Hidden toggle (same as Device Explorer; hide list lives in `automations.auto.yaml`). HomeWizard gauges must also appear in `history.tracked_entities` so they show in the History list. Map-driven Shelly idxs resolve kind/unit through `_series_meta` for list, summary, and series APIs (not `SENSOR_META` alone).
 
 ### Y-axis labels (History charts)
 

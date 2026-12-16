@@ -302,16 +302,16 @@ class SensorHistoryManager:
         conn.commit()
         conn.close()
 
-    @staticmethod
-    def _is_host_gauge(idx: int) -> bool:
-        """Host gauges (%, °C, V, MB) must never be treated as climate series."""
+    def _is_host_gauge(self, idx: int) -> bool:
+        """Host gauges (%, °C, V, MB, Shelly V/A/Hz) must never be treated as climate series."""
         try:
             i = int(idx)
         except (TypeError, ValueError):
             return False
         if i in HOST_HISTORY_IDXS:
             return True
-        meta = SENSOR_META.get(i)
+        # Include Shelly map-driven host rows (dynamic meta), not only SENSOR_META.
+        meta = self._series_meta(i)
         return bool(meta and meta.get("kind") == "host")
 
     def _load_climate_idxs_from_db(self) -> None:
@@ -1268,10 +1268,11 @@ class SensorHistoryManager:
         }
 
     def get_series(self, idx: int, range_name: str) -> Dict[str, Any]:
-        meta = SENSOR_META.get(idx)
-        if meta is None and (idx in self._climate_idxs or idx in self._discover_climate_idxs()):
+        # _series_meta covers SENSOR_META + Shelly (and later) dynamic map rows.
+        meta = self._series_meta(idx)
+        if not meta and (idx in self._climate_idxs or idx in self._discover_climate_idxs()):
             meta = {"label": self._climate_label(idx), "kind": "climate", "unit": "°C"}
-        elif meta is None:
+        elif not meta:
             meta = {"label": f"IDX {idx}", "kind": "unknown", "unit": ""}
         kind = meta.get("kind", "unknown")
         range_name = (range_name or "day").lower()
@@ -1752,10 +1753,11 @@ class SensorHistoryManager:
         }
 
     def get_summary(self, idx: int) -> Dict[str, Any]:
-        meta = SENSOR_META.get(idx)
-        if meta is None and idx in self._discover_climate_idxs():
+        # _series_meta covers SENSOR_META + Shelly (and later) dynamic map rows.
+        meta = self._series_meta(idx)
+        if not meta and idx in self._discover_climate_idxs():
             meta = {"label": self._climate_label(idx), "kind": "climate", "unit": "°C"}
-        elif meta is None:
+        elif not meta:
             meta = {"label": f"IDX {idx}", "kind": "unknown", "unit": ""}
         kind = meta.get("kind")
         if kind == "climate":

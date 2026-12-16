@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-16 (**G27** Done — Shelly Gen2+. **D3** still open. **P5** Done. **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
+**Last updated:** 2026-12-16 (**G27** Done again — Shelly history dynamic meta. **D3** #50. **P5** Done. **P4** Done. **C46** / **G25** code landed — not closed. **G26** cancelled.)
 
 ---
 
@@ -113,7 +113,7 @@ When a phase finishes: Sequence → **Done**; trim Sequence only.
 | **G26** | Cancelled **2026-11-30** — no nightly re-enable — [`phaseG-integrations.md`](phaseG-integrations.md) § G26 |
 | **P4** | sync: repo word + Pi WanOS mirror; PC checksum/LF align — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P4 · [`../wanos-sync.md`](../wanos-sync.md) · be90 `docs/wlw-sync.md` |
 | **P5** | startwanos.sh bare/status short status (+ motd LF basename) — **close-out 2026-11-30** — [`phaseP-portability.md`](phaseP-portability.md) § P5 · [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) |
-| **G27** | Shelly Gen2+ include + selectable signals (idx **83000–83999**) — **close-out 2026-12-16** — [`phaseG-integrations.md`](phaseG-integrations.md) § G27 · [`../integration_shelly.md`](../integration_shelly.md) |
+| **G27** | Shelly Gen2+ include + selectable signals; reopen bugfix history units / host charts (dynamic meta) — **close-out 2026-12-16** — [`phaseG-integrations.md`](phaseG-integrations.md) § G27 · [`../integration_shelly.md`](../integration_shelly.md) |
 
 ---
 

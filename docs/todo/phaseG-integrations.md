@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+; product [`integration_shelly.md`](../integration_shelly.md).
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** = LG TV *browser skins* (shell), not power bridge — keep separate. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9–G13** new vendor bridges; **G16** ✅).
 
@@ -38,7 +38,7 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G24 — Water-Link WanOS bridge** | ✅ **Done 2026-11-05** — poll → `82001` fluid; product [`integration_waterlink.md`](../integration_waterlink.md) |
 | **G25 — Stuck re-enable** | bugfix: HomeWizard + Water-Link Admin switch stays disabled after auto-kill |
 | **G26 — Nightly re-enable** | ❌ **Cancelled 2026-11-30** — no 01:30 retry, no badge |
-| **G27 — Shelly Gen2+** | ✅ **Done 2026-12-16** — include page + selectable signals; product [`integration_shelly.md`](../integration_shelly.md) |
+| **G27 — Shelly Gen2+** | ✅ **Done 2026-12-16** — include page + reopen History dynamic meta; product [`integration_shelly.md`](../integration_shelly.md) |
 | **G16 — LG webOS TV** | ✅ **Done 2026-08-27** — power + Blockly apps; product [`integration_lg.md`](../integration_lg.md) |
 | **G15 — Evening twilight cross-day** | ✅ **Done 2026-08-22** — twilight guards + OWM rollover + sweeper/timer hardening; **C27** + Admin timeline in same ship |
 
@@ -1332,11 +1332,12 @@ No 01:30 retry. No result badge. **G14** stays as shipped: after an auto-kill, r
 
 ## ✅ G27 — Shelly Plug M Gen3 — **Done 2026-12-16**
 
-**Letter:** **G27**. **Pipeline:** Done. Size **high**. **Operator close 2026-12-16.** Own ship — not bundled with **G9–G13**, **G17**, or **D3**. **D3** stays open and does not block this ship.
+**Letter:** **G27**. **Pipeline:** Done. Size **high** (original) + **mid** reopen. **Operator close 2026-12-16** (second close after reopen). Own ship — not bundled with **G9–G13**, **G17**, or **D3**.
 **Product (canonical):** [`docs/integration_shelly.md`](../integration_shelly.md).
 **Playbook:** [`docs/integration-playbook.md`](../integration-playbook.md) (idx **83000–83999**).
+**History series:** [`docs/sensor_history.md`](../sensor_history.md) (dynamic meta / `83000–83999`).
 
-### Operator request (verbatim)
+### Operator request (verbatim) — kept for archive
 
 **2026-12-16 (intake):**
 
@@ -1382,6 +1383,22 @@ The “all switch-type devices / commandable vs read-only” sentence is **D3** 
 > 3: in the RO page, if RO is turned ON it can be turned OFF here, this is the only exception
 > 4: D3 after G27
 
+**2026-12-16 (reopen — operator, post-ship screenshots):**
+
+> after building G27: check screenshots - units are not correct in graphs
+> for kWh, "today" is ok
+> for W, "today" does not mean anything - give insight
+> plus graphs for Amps, Voltage and Hertz are empty
+> check all
+
+> for power: use the same graphs as the other power graphs which already exist
+> any other open items?
+
+> 1: is this a question?
+> 2: keep that P1 pattern for Shelly when displaying Watts
+> 3: ???
+> 4: reopen G27 and kickoff
+
 ### Shipped summary
 
 | Piece | Where |
@@ -1390,8 +1407,13 @@ The “all switch-type devices / commandable vs read-only” sentence is **D3** 
 | Include | `/shellyconfig.html` writes `config_shelly.auto.yaml` (live tree, **MirrorExclude**) |
 | Idx | **83000–83999**, one per selected signal |
 | Portal | be90 `wlw.nginx.gw.inc` exact locations `/shellyconfig.html` and `/shelly.js` |
+| History meta | `logic/sensor_history_manager.py` — `_series_meta` for list / ingest / **summary** / **series** / host-gauge check (reopen **2026-12-16**) |
 
-Contract, save-banner text, health, and history: [`integration_shelly.md`](../integration_shelly.md).
+Contract, health, History patterns: [`integration_shelly.md`](../integration_shelly.md). Dynamic idxs: [`sensor_history.md`](../sensor_history.md).
+
+**Reopen (2026-12-16):** Summary/series ignored Shelly `_dynamic_meta` → units showed as `l`, V/A/Hz charts empty. Fixed by routing those APIs through `_series_meta`. Power History stays on the **P1 pattern** (integrated kWh tiles + W charts).
+
+**Not this ship (deferred — triage if wanted):** Shelly-app-style History (W line + live W insight tiles; energy **Wh/kWh bars** + period total). Empty energy day W-line until `kwh_step_wh` accrues is expected under the current energy template.
 
 **Out of scope:** Gen1, Matter, Cloud, MQTT, LED UI, BLE, scripts, device password, `ret_aenergy`, **C42**, full **P1**, a **G6** row, the **D3** page.
 
@@ -1401,6 +1423,7 @@ Contract, save-banner text, health, and history: [`integration_shelly.md`](../in
 - [x] Energy kWh in the UI; Wh stored; voltage / frequency / current / temperature are gauge charts when selected
 - [x] Inbound WebSocket; no automatic force; Admin enable; C18 on the relay; `[Shelly]` logs
 - [x] Operator close **2026-12-16** (include page used on the live Pi; config file written)
-- [x] Last DoD: product [`integration_shelly.md`](../integration_shelly.md) + README + reference + sync exclude — **2026-12-16**
+- [x] Reopen: `get_summary` / `get_series` / `_is_host_gauge` use `_series_meta` — units + host charts
+- [x] Last DoD (second close): product [`integration_shelly.md`](../integration_shelly.md) + [`sensor_history.md`](../sensor_history.md) + this phase + pipeline — **2026-12-16**
 
 ---

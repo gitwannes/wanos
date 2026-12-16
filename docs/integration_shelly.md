@@ -4,11 +4,13 @@
 
 Local RPC for Shelly Gen2 and Gen3 switches. The first devices in view are Plug M Gen3 (`switch:0` plus a meter). Gen1 is not scanned and not included. There is no Shelly Cloud, Matter, MQTT, or device password.
 
-**G27** closed **2026-12-16**. mDNS still needs `avahi-utils` and a running `avahi-daemon` on the Pi (`avahi-browse` is not part of `avahi-daemon`). Phase 1 installs both. The subnet scan does not need Avahi.
+**G27** closed **2026-12-16** (include + reopen History dynamic-meta fix). mDNS still needs `avahi-utils` and a running `avahi-daemon` on the Pi (`avahi-browse` is not part of `avahi-daemon`). Phase 1 installs both. The subnet scan does not need Avahi.
+
+Shelly-app-style History (energy **Wh bars**, power live-W insight tiles) is **not** shipped — WanOS keeps the P1 power pattern and the shared energy Watt-line template until a later triage.
 
 ## Config
 
-UI-owned file `config_shelly.auto.yaml` (not `config.yaml`). The include page writes it on the live tree. It is **MirrorExclude** in `helpers/wanos-sync.config.txt`, so clone-to-live does not delete it. It is not pulled back into git.
+UI-owned file `config_shelly.auto.yaml` (not `config.yaml`). The include page writes it on the live tree. It is **MirrorExclude** + **StatsRepoPull** in `helpers/wanos-sync.config.txt` (Pi wins into git; clone-to-live must not delete it).
 
 | Piece | Rule |
 |---|---|
@@ -56,11 +58,11 @@ Poll staleness, not a 2 s socket probe. The integration is connected when **any*
 | Signal | `devices[]` | Entity id | History |
 |---|---|---|---|
 | Relay | `ON` / `OFF` | `switch.shelly.<slug>` | Actuator path (`HUB_STATE_CHANGED`). Not a sensor-history series |
-| Power | watts | `sensor.power.shelly.<slug>` | Watt chart. Summary tiles also integrate Wh, same as HomeWizard power. Live RAM updates on each notify; the watt sample is the 60 s poll |
-| Energy | Wh | `sensor.energy.shelly.<slug>` | kWh in the UI (`Wh / 1000`). History consumption is counter deltas. The value passed into `note_absolute_energy_kwh` is `Wh / 1000` because that function multiplies by 1000 |
-| Voltage, frequency, current, temperature | native unit | `sensor.shelly.<slug>` | Gauge chart (`kind: host`) |
+| Power | watts | `sensor.power.shelly.<slug>` | Same History pattern as P1 / Z-Wave power: live W in the header; Today / Month / Year = integrated kWh; day/month/year charts = W (min/max on longer ranges). Live RAM updates on each notify; the watt sample is the 60 s poll |
+| Energy | Wh | `sensor.energy.shelly.<slug>` | kWh in the UI (`Wh / 1000`). History consumption is counter deltas. The value passed into `note_absolute_energy_kwh` is `Wh / 1000` because that function multiplies by 1000. Day W line appears only after enough Wh accrues for a derived sample (`kwh_step_wh`) |
+| Voltage, frequency, current, temperature | native unit | `sensor.shelly.<slug>` | Gauge chart (`kind: host`), same series path as P1 V/A/Hz |
 
-Kind and unit come from the Shelly map, not new `SENSOR_META` rows. Untick drops the idx from tracking. SQLite rows stay. Tick again reuses the idx and seeds the counter so the gap is not written as one hour of consumption.
+Kind and unit come from the Shelly map via sensor-history **dynamic meta**, not new `SENSOR_META` rows. `list_sensors`, ingest, **`get_summary`**, and **`get_series`** all resolve through `_series_meta` (static table + map). Untick drops the idx from tracking. SQLite rows stay. Tick again reuses the idx and seeds the counter so the gap is not written as one hour of consumption.
 
 C18 applies to the selected relay only. Success is HTTP 200 and an RPC body with no error. Fail is non-2xx, RPC error, timeout, 401, unmapped, or disabled.
 
