@@ -627,18 +627,50 @@ class LgConfig(BaseModel):
 
 
 class HomeWizardMetricNode(BaseModel):
-    """One curated HomeWizard measurement field -> WanOS idx (G10)."""
+    """One curated HomeWizard measurement field -> WanOS idx (legacy G10 flat map)."""
     host: str  # Device LAN IP
     field: str  # API key (power_w) or external.<type> (external.gas_meter)
     name: str
     type: str = "sensor"  # power | energy | fluid | sensor
 
 
+class HomeWizardFieldNode(BaseModel):
+    """One optional measurement field on a HomeWizard host (G17). Idx sticks after untick."""
+    model_config = ConfigDict(extra="ignore")
+    name: str = ""
+    type: str = "sensor"  # power | energy | fluid | sensor
+    included: bool = False
+    idx: Optional[int] = None
+
+
+class HomeWizardDeviceNode(BaseModel):
+    """One HomeWizard host, keyed by host IP (or serial when known) in the include file."""
+    model_config = ConfigDict(extra="ignore")
+    host: str = ""
+    product_type: str = ""
+    product_name: str = ""
+    serial: str = ""
+    # v1 = Energy Socket Local API (no token); v2 = bearer HTTPS (P1 / kWh).
+    api: str = ""
+    fields: Dict[str, HomeWizardFieldNode] = Field(default_factory=dict)
+
+    @field_validator("fields", mode="before")
+    @classmethod
+    def _field_keys(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {str(k): v for k, v in value.items()}
+        return value
+
+
 class HomeWizardConfig(BaseModel):
-    """HomeWizard Energy Local API v2 (G10) — aiohttp; tokens outside repo."""
+    """HomeWizard Energy Local API v2 — include map in config_homewizard.auto.yaml (G17)."""
+    model_config = ConfigDict(extra="ignore")
     poll_secs: float = 60.0
     # Optional override; default ~/.config/wanos/homewizard_tokens.json
     token_file: Optional[str] = None
+    # G17 host-centric include map (preferred).
+    devices: Dict[str, HomeWizardDeviceNode] = Field(default_factory=dict)
+    # Legacy flat map — only used to migrate into devices; ignored when devices is non-empty.
     device_map: Dict[int, HomeWizardMetricNode] = Field(default_factory=dict)
 
 
@@ -835,6 +867,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     hue_yaml_path = BASE_DIR / "config_hue.yaml"  # PC-owned maps / bridge
     zwave_yaml_path = BASE_DIR / "config_zwave.auto.yaml"  # ⚡ UI/system-owned Z-Wave profile
     shelly_yaml_path = BASE_DIR / "config_shelly.auto.yaml"  # UI-owned Shelly include map (G27)
+    homewizard_yaml_path = BASE_DIR / "config_homewizard.auto.yaml"  # UI-owned HomeWizard include map (G17)
     automations_yaml_path = BASE_DIR / "automations.auto.yaml"  # ⚡ UI/system-owned hide / auto-off / rules
 
     # STRICT CHECK 1: Ensure .env file physically exists
@@ -903,6 +936,42 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
                 if isinstance(loaded, dict):
                     shelly_data = loaded
 
+    # 3b3. UI-owned HomeWizard include map (G17). Migrate legacy config.yaml device_map once.
+    hw_runtime = runtime_data.get("homewizard") if isinstance(runtime_data.get("homewizard"), dict) else {}
+    homewizard_data: Dict[str, Any] = {
+        "poll_secs": float(hw_runtime.get("poll_secs") or 60.0),
+        "token_file": hw_runtime.get("token_file"),
+        "devices": {},
+        "device_map": {},
+    }
+    if homewizard_yaml_path.exists():
+        with open(homewizard_yaml_path, "r", encoding="utf-8") as file:
+            hw_file_raw = yaml.safe_load(file)
+            if isinstance(hw_file_raw, dict):
+                loaded_hw = hw_file_raw.get("homewizard", hw_file_raw)
+                if isinstance(loaded_hw, dict):
+                    homewizard_data["devices"] = loaded_hw.get("devices") or {}
+                    if loaded_hw.get("poll_secs") is not None:
+                        homewizard_data["poll_secs"] = float(loaded_hw.get("poll_secs") or 60.0)
+                    if loaded_hw.get("token_file"):
+                        homewizard_data["token_file"] = loaded_hw.get("token_file")
+    try:
+        from integrations.homewizard_map import maybe_migrate_legacy_device_map
+
+        homewizard_data = maybe_migrate_legacy_device_map(
+            runtime_yaml_path,
+            homewizard_yaml_path,
+            hw_runtime,
+            homewizard_data,
+        )
+    except Exception:
+        import logging
+
+        logging.getLogger("wanos.config").warning(
+            "G17: HomeWizard device_map migrate failed; continuing with auto file",
+            exc_info=True,
+        )
+
     # 3c. Read automatic automations / auto-off / soft-hide / events profile
     auto_data: Dict[str, Any] = {}
     if automations_yaml_path.exists():
@@ -957,7 +1026,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         "hue": hue_data,  # ⚡ Injecting modular Hue configuration profile mapping to eliminate KeyErrors
         "epson": runtime_data.get("epson"),
         "lg": runtime_data.get("lg"),
-        "homewizard": runtime_data.get("homewizard"),
+        "homewizard": homewizard_data,  # G17 include map (+ poll_secs / token_file)
         "waterlink": runtime_data.get("waterlink"),
         "sonos": runtime_data.get("sonos"),
         "onkyo": runtime_data.get("onkyo"),

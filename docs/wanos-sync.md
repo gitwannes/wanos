@@ -51,7 +51,7 @@ Edit lights/groups locally → `run` pushes `config_hue.yaml`. Edit presets on P
 
 Pi cutover for Hue presets is complete; `config_hue_presets.auto.yaml` is now the operational source of truth.
 
-Also Pi-owned (UI on live tree): `config_shelly.auto.yaml` (Shelly include) and `config_zwave.auto.yaml` (Z-Wave map). Both are **MirrorExclude** + **StatsRepoPull** (same pattern as `automations.auto.yaml`). A clone-to-live mirror must not delete them.
+Also Pi-owned (UI on live tree): `config_shelly.auto.yaml` (Shelly include), `config_homewizard.auto.yaml` (HomeWizard include, G17), and `config_zwave.auto.yaml` (Z-Wave map). All are **MirrorExclude** + **StatsRepoPull** (same pattern as `automations.auto.yaml`). A clone-to-live mirror must not delete them.
 
 Also: LF-normalize on `test` / `run` / `push` / `codeimport` from `[LfNormalize*]` in config (all repo words; see **WLW pair**). `test` previews only (no write when dry-run).
 

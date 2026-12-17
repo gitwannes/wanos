@@ -1,0 +1,165 @@
+# --- file: config_homewizard.auto.yaml ---
+# UI-owned HomeWizard include map (G17).
+# Idx stays on a field after untick. A new idx is only for a field
+# that has never been included. Band 81000-81999.
+# P1 + kWh meters only in G17; Energy Sockets wait for G17b.
+homewizard:
+  poll_secs: 60.0
+  devices:
+    10.32.251.56:
+      host: 10.32.251.56
+      product_type: HWE-P1
+      product_name: P1 Meter
+      serial: ''
+      fields:
+        power_w:
+          name: P1 power
+          type: power
+          included: true
+          idx: 81001
+        power_l1_w:
+          name: P1 power L1
+          type: power
+          included: true
+          idx: 81002
+        power_l2_w:
+          name: P1 power L2
+          type: power
+          included: true
+          idx: 81003
+        power_l3_w:
+          name: P1 power L3
+          type: power
+          included: true
+          idx: 81004
+        energy_import_kwh:
+          name: P1 import kWh
+          type: energy
+          included: true
+          idx: 81005
+        energy_export_kwh:
+          name: P1 export kWh
+          type: energy
+          included: true
+          idx: 81006
+        energy_import_t1_kwh:
+          name: P1 import T1 kWh
+          type: energy
+          included: true
+          idx: 81007
+        energy_import_t2_kwh:
+          name: P1 import T2 kWh
+          type: energy
+          included: true
+          idx: 81008
+        energy_export_t1_kwh:
+          name: P1 export T1 kWh
+          type: energy
+          included: true
+          idx: 81009
+        energy_export_t2_kwh:
+          name: P1 export T2 kWh
+          type: energy
+          included: true
+          idx: 81010
+        average_power_15m_w:
+          name: P1 avg 15m W
+          type: power
+          included: true
+          idx: 81011
+        monthly_power_peak_w:
+          name: P1 monthly peak W
+          type: power
+          included: true
+          idx: 81012
+        external.gas_meter:
+          name: P1 gas m3
+          type: fluid
+          included: true
+          idx: 81013
+        voltage_l1_v:
+          name: P1 voltage L1
+          type: sensor
+          included: true
+          idx: 81014
+        voltage_l2_v:
+          name: P1 voltage L2
+          type: sensor
+          included: true
+          idx: 81015
+        voltage_l3_v:
+          name: P1 voltage L3
+          type: sensor
+          included: true
+          idx: 81016
+        current_a:
+          name: P1 current
+          type: sensor
+          included: true
+          idx: 81017
+        current_l1_a:
+          name: P1 current L1
+          type: sensor
+          included: true
+          idx: 81018
+        current_l2_a:
+          name: P1 current L2
+          type: sensor
+          included: true
+          idx: 81019
+        current_l3_a:
+          name: P1 current L3
+          type: sensor
+          included: true
+          idx: 81020
+    10.32.251.57:
+      host: 10.32.251.57
+      product_type: SDM230-wifi
+      product_name: kWh Meter
+      serial: ''
+      fields:
+        power_w:
+          name: PV power
+          type: power
+          included: true
+          idx: 81030
+        energy_export_kwh:
+          name: PV export kWh
+          type: energy
+          included: true
+          idx: 81031
+        energy_import_kwh:
+          name: PV import kWh
+          type: energy
+          included: true
+          idx: 81032
+        voltage_v:
+          name: PV voltage
+          type: sensor
+          included: true
+          idx: 81033
+        current_a:
+          name: PV current
+          type: sensor
+          included: true
+          idx: 81034
+        frequency_hz:
+          name: PV frequency
+          type: sensor
+          included: true
+          idx: 81035
+        power_factor:
+          name: PV power factor
+          type: sensor
+          included: true
+          idx: 81036
+        apparent_power_va:
+          name: PV apparent VA
+          type: sensor
+          included: true
+          idx: 81037
+        reactive_power_var:
+          name: PV reactive VAR
+          type: sensor
+          included: true
+          idx: 81038

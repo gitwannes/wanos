@@ -63,7 +63,7 @@ Z-Wave power IDXs (`74001`, `74003`) include **integrated kWh** in summary tiles
 | IDX | Name | Kind | History series |
 |-----|------|------|----------------|
 | `11001` | Sauna kWh meter | Energy pulse (1 pulse = 1 Wh) | Instant W (from Δt at sample points) + Wh consumption buckets |
-| `81001`+ | HomeWizard P1 / PV | Absolute kWh / W / gas m³ + gauges (G10) | Power: 60 s W samples; energy/gas: absolute counter deltas; V/A/Hz/PF/VA/VAR: **host** gauges @ 60 s |
+| `81000`–`81999` | HomeWizard P1 / kWh (G17 map) | Absolute kWh / W / gas m³ + gauges | Kind/unit from include map via `_dynamic_meta`. Power: 60 s W; energy/gas: absolute deltas; V/A/Hz/…: **host** gauges @ 60 s |
 | `82001` | Water-Link portal | Absolute cumulative m³ (G24) | Absolute counter deltas (`note_absolute_fluid`); History charts = month daily + year monthly consumption bars (no day chart); same path as P1 gas `81013` |
 | `83000`–`83999` | Shelly Gen2+ (G27) | Map-driven power / energy / host gauges | Not in `SENSOR_META`. Kind/unit from include map via `_dynamic_meta` / `_series_meta`. Power matches P1 tiles+charts; energy = kWh consumption; V/A/Hz/°C = host gauges |
 | `74001` | PC power | Z-Wave Power (W) | Instant W + daily min/avg/max W |

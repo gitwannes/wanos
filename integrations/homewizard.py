@@ -1,10 +1,13 @@
 # --- file: integrations/homewizard.py ---
 """
-HomeWizard Energy Local API bridge (G10).
+HomeWizard Energy Local API bridge (G10 + G17 include map + G17b sockets).
 
-Telemetry-only: poll HTTPS /api/measurement every poll_secs (default 60).
+Telemetry-only. Poll every poll_secs (default 60):
+  v2 hosts: HTTPS /api/measurement + bearer token
+  v1 hosts: HTTP /api/v1/data (Energy Socket Local API, no token)
 Uses aiohttp (Pi Python 3.9 — HomeWizardEnergyV2 needs 3.12+).
-Tokens from ~/.config/wanos/homewizard_tokens.json (same as discovery scout).
+Tokens (v2): ~/.config/wanos/homewizard_tokens.json
+Include map: config_homewizard.auto.yaml
 
 Health (A+B+D, 2026-09-22):
   A — connected = last successful poll within 3 * poll_secs (no 2s HTTPS probe).
@@ -22,14 +25,27 @@ import asyncio
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from aiohttp import ClientSession, ClientTimeout, TCPConnector
 from loguru import logger
 
 from core.models import Event, EventType
+from integrations.homewizard_map import (
+    DEFAULT_TOKEN_FILE,
+    _device_mapping,
+    fetch_device_info,
+    hosts_from_ip_addr,
+    iter_included,
+    load_tokens,
+    measure_fields,
+    is_socket_product,
+    measure_fields_v1,
+    normalize_api,
+    pair_host,
+    product_allowed,
+)
 
-DEFAULT_TOKEN_FILE = Path.home() / ".config" / "wanos" / "homewizard_tokens.json"
 LOG_TAG = "[HomeWizard]"
 
 # Staleness multiplier for health (connected iff last OK within this many poll_secs).
@@ -38,24 +54,41 @@ STALE_POLL_MULT = 3.0
 FAIL_HYSTERESIS = 3
 # Measurement GET budget (P1 TLS often 0.8-1.6s; spikes to ~5s observed).
 POLL_TIMEOUT_SECS = 15.0
+# Include-page discovery (Shelly-style avahi + scout-aligned sweep).
+AVAHI_TIMEOUT_SECS = 12.0
+SWEEP_PROBE_TIMEOUT_SECS = 3.0
+SWEEP_CONCURRENCY = 64
+# mDNS service types: v2 (_homewizard) and legacy v1 energy (_hwenergy).
+AVAHI_SERVICES = ("_homewizard._tcp", "_hwenergy._tcp")
+
+
+def parse_avahi_browse(text: str) -> List[str]:
+    """
+    IPv4 addresses from `avahi-browse -t -r -p` output.
+
+    Resolved rows start with '='. Column 7 is the address.
+    """
+    found: List[str] = []
+    seen: Set[str] = set()
+    for line in text.splitlines():
+        if not line.startswith("="):
+            continue
+        parts = line.split(";")
+        if len(parts) < 8:
+            continue
+        if parts[2] not in ("IPv4", "4"):
+            continue
+        addr = parts[7].strip().strip("[]")
+        if not addr or ":" in addr or addr in seen:
+            continue
+        seen.add(addr)
+        found.append(addr)
+    return found
 
 
 def _load_tokens(path: Path) -> Dict[str, str]:
     """Read host -> bearer token map."""
-    if not path.is_file():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        logger.warning(f"{LOG_TAG} Could not read token file {path}: {exc}")
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    out: Dict[str, str] = {}
-    for host, token in data.items():
-        if isinstance(host, str) and isinstance(token, str) and token.strip():
-            out[host.strip()] = token.strip()
-    return out
+    return load_tokens(path)
 
 
 def extract_measurement_field(measurement: Dict[str, Any], field: str) -> Optional[float]:
@@ -123,7 +156,7 @@ class HomeWizardBridge:
         self._apply_config(config)
 
     def _apply_config(self, config: Any) -> None:
-        """Refresh poll interval + device_map from AppConfig.homewizard."""
+        """Refresh poll interval + include map from AppConfig.homewizard (G17 devices)."""
         self.config = config
         hw = getattr(config, "homewizard", None) if config is not None else None
         self.poll_secs: float = float(getattr(hw, "poll_secs", 60.0) or 60.0)
@@ -133,21 +166,42 @@ class HomeWizardBridge:
             if token_path
             else DEFAULT_TOKEN_FILE
         )
-        self.device_map: Dict[int, Any] = dict(getattr(hw, "device_map", None) or {})
-        # host -> list of (idx, field, name, type)
+        # host -> list of (idx, field, name, type) from included auto.yaml fields
         self._by_host: Dict[str, List[Tuple[int, str, str, str]]] = {}
-        for idx_key, node in self.device_map.items():
-            try:
-                idx = int(idx_key)
-            except (TypeError, ValueError):
+        # host -> "v1" | "v2" (G17b Energy Socket = v1, no token)
+        self._host_api: Dict[str, str] = {}
+        self.device_map: Dict[int, Any] = {}
+        for device_id, dev in _device_mapping(hw).items():
+            if not isinstance(dev, dict):
                 continue
-            host = str(getattr(node, "host", "") or "").strip()
-            field = str(getattr(node, "field", "") or "").strip()
-            name = str(getattr(node, "name", "") or field or f"hw-{idx}")
-            dtype = str(getattr(node, "type", "sensor") or "sensor").strip().lower()
+            host = str(dev.get("host") or device_id or "").strip()
+            if not host:
+                continue
+            api = normalize_api(dev.get("api"), str(dev.get("product_type") or ""))
+            if api:
+                self._host_api[host] = api
+        for row in iter_included(hw):
+            idx = int(row["idx"])
+            host = str(row.get("host") or "").strip()
+            field = str(row.get("field") or "").strip()
+            name = str(row.get("name") or field or f"hw-{idx}")
+            dtype = str(row.get("type") or "sensor").strip().lower()
             if not host or not field:
                 continue
+            api = normalize_api(row.get("api"), str(row.get("product_type") or ""))
+            if api:
+                self._host_api[host] = api
+            self.device_map[idx] = row
             self._by_host.setdefault(host, []).append((idx, field, name, dtype))
+
+    def _api_for_host(self, host: str, tokens: Dict[str, str]) -> str:
+        """Resolve poll API for a host (persisted map, else token => v2)."""
+        api = self._host_api.get(host) or ""
+        if api in ("v1", "v2"):
+            return api
+        if tokens.get(host):
+            return "v2"
+        return ""
 
     def _stale_after_secs(self) -> float:
         """Max age of last OK poll before health reports disconnected."""
@@ -220,8 +274,10 @@ class HomeWizardBridge:
 
     def _health_ok(self) -> bool:
         """
-        True if at least one token-backed host has a successful poll
-        within 3 * poll_secs (boot seed counts until first real poll).
+        True if at least one pollable host has a successful poll within
+        3 * poll_secs (boot seed counts until first real poll).
+
+        v1 hosts (Energy Socket) need no token; v2 hosts need a bearer token.
         """
         if not self._by_host:
             return True
@@ -230,8 +286,12 @@ class HomeWizardBridge:
         stale_after = self._stale_after_secs()
         any_fresh = False
         for host in self._by_host:
-            if not tokens.get(host):
+            api = self._api_for_host(host, tokens)
+            if api == "v2" and not tokens.get(host):
                 self._log_host_status(host, "no_token")
+                continue
+            if api not in ("v1", "v2"):
+                self._log_host_status(host, "no_api")
                 continue
             last = self._last_ok_mono.get(host)
             if last is not None and (now - last) <= stale_after:
@@ -361,7 +421,10 @@ class HomeWizardBridge:
 
     async def _poll_once(self, ingest: bool = True) -> bool:
         """
-        GET /api/measurement per host. True if any host answered HTTP 200.
+        Poll each included host. True if any host answered HTTP 200.
+
+        v2: HTTPS /api/measurement + bearer token.
+        v1: HTTP /api/v1/data (Energy Socket Local API, no token).
 
         ingest True stores mapped fields. ingest False is the disabled
         readiness check: same GET, last-OK / fail streak updated, no metrics.
@@ -372,34 +435,57 @@ class HomeWizardBridge:
         session = await self._ensure_session()
         any_ok = False
         for host, metrics in self._by_host.items():
-            token = tokens.get(host)
-            if not token:
-                self._log_host_status(host, "no_token")
-                logger.warning(
-                    f"{LOG_TAG} No token for {host} - run helpers/homewizard_discovery.py pair"
-                )
-                continue
+            api = self._api_for_host(host, tokens)
+            measurement: Any = None
             async with self._host_lock(host):
                 try:
-                    async with session.get(
-                        f"https://{host}/api/measurement",
-                        headers={
-                            "Authorization": f"Bearer {token}",
-                            "X-Api-Version": "2",
-                            "Accept": "application/json",
-                        },
-                        ssl=False,
-                        timeout=ClientTimeout(total=POLL_TIMEOUT_SECS),
-                    ) as res:
-                        body = await res.text()
-                        if res.status != 200:
-                            self._note_failure(
-                                host,
-                                f"http_{res.status}",
-                                f"measurement HTTP {res.status}",
+                    if api == "v1":
+                        async with session.get(
+                            f"http://{host}/api/v1/data",
+                            timeout=ClientTimeout(total=POLL_TIMEOUT_SECS),
+                        ) as res:
+                            body = await res.text()
+                            if res.status != 200:
+                                self._note_failure(
+                                    host,
+                                    f"http_{res.status}",
+                                    f"v1 data HTTP {res.status}",
+                                )
+                                continue
+                            measurement = json.loads(body)
+                    elif api == "v2":
+                        token = tokens.get(host)
+                        if not token:
+                            self._log_host_status(host, "no_token")
+                            logger.warning(
+                                f"{LOG_TAG} No token for {host} - pair the device"
                             )
                             continue
-                        measurement = json.loads(body)
+                        async with session.get(
+                            f"https://{host}/api/measurement",
+                            headers={
+                                "Authorization": f"Bearer {token}",
+                                "X-Api-Version": "2",
+                                "Accept": "application/json",
+                            },
+                            ssl=False,
+                            timeout=ClientTimeout(total=POLL_TIMEOUT_SECS),
+                        ) as res:
+                            body = await res.text()
+                            if res.status != 200:
+                                self._note_failure(
+                                    host,
+                                    f"http_{res.status}",
+                                    f"measurement HTTP {res.status}",
+                                )
+                                continue
+                            measurement = json.loads(body)
+                    else:
+                        self._log_host_status(host, "no_api")
+                        logger.warning(
+                            f"{LOG_TAG} {host}: no api version (pair again / set api: v1|v2)"
+                        )
+                        continue
                 except Exception as exc:
                     exc_name = type(exc).__name__
                     detail = str(exc).strip() or exc_name
@@ -466,3 +552,259 @@ class HomeWizardBridge:
                 },
             )
         )
+
+    async def pair(self, host: str) -> Dict[str, Any]:
+        """In-page pair: v1 Local API probe, else v2 button-press token."""
+        return await pair_host(host, token_file=self.token_file)
+
+    async def scan(self, mode: str) -> Dict[str, Any]:
+        """
+        Discover HomeWizard hosts (mdns or sweep). Does not write the include file.
+
+        mDNS uses system avahi-browse (Shelly pattern) — not Python zeroconf.
+        Sweep probes API v2 then v1 (scout-aligned). Energy Sockets (v1) are includable.
+        """
+        mode_l = (mode or "mdns").strip().lower()
+        errors: List[str] = []
+        raw_rows: List[Dict[str, str]] = []
+        if mode_l == "sweep":
+            raw_rows, sweep_errs = await self._scan_sweep()
+            errors.extend(sweep_errs)
+        elif mode_l == "mdns":
+            ips, err = await self._avahi_ips()
+            if err:
+                errors.append(err)
+            if ips:
+                raw_rows = await self._probe_hosts(ips)
+        else:
+            return {"devices": [], "errors": ["mode must be mdns or sweep"]}
+
+        tokens = _load_tokens(self.token_file)
+        devices: List[Dict[str, Any]] = []
+        # Dedicated session for enrich (do not use poll connector limit=1).
+        timeout = ClientTimeout(total=POLL_TIMEOUT_SECS)
+        async with ClientSession(timeout=timeout) as session:
+            for row in raw_rows:
+                host = str(row.get("ip") or row.get("host") or "").strip()
+                if not host:
+                    continue
+                product_type = str(row.get("product_type") or "")
+                product_name = str(row.get("product_name") or "")
+                serial = str(row.get("serial") or "")
+                row_api = normalize_api(row.get("api"), product_type)
+                token = tokens.get(host)
+                paired = bool(token)
+                api = row_api or ("v2" if token else "")
+                fields: List[Dict[str, Any]] = []
+                if token:
+                    api = "v2"
+                    try:
+                        info = await fetch_device_info(session, host, token)
+                        if info.get("product_type"):
+                            product_type = info["product_type"]
+                        if info.get("product_name"):
+                            product_name = info["product_name"]
+                        if info.get("serial"):
+                            serial = info["serial"]
+                        for fr in await measure_fields(host, token):
+                            fields.append({
+                                "field": fr["field"],
+                                "type": fr["type"],
+                                "label": fr.get("label") or fr["field"],
+                                "name": "",
+                                "included": False,
+                                "idx": None,
+                            })
+                    except Exception as exc:
+                        errors.append(f"{host}: {exc}")
+                elif row_api == "v1" or is_socket_product(product_type):
+                    # v1 Energy Socket: offer /api/v1/data fields when Local API answers.
+                    try:
+                        v1_fields = await measure_fields_v1(host)
+                        if v1_fields:
+                            api = "v1"
+                            paired = True
+                            if not product_type:
+                                product_type = "HWE-SKT"
+                            if not product_name:
+                                product_name = "Energy Socket"
+                            for fr in v1_fields:
+                                fields.append({
+                                    "field": fr["field"],
+                                    "type": fr["type"],
+                                    "label": fr.get("label") or fr["field"],
+                                    "name": "",
+                                    "included": False,
+                                    "idx": None,
+                                })
+                    except Exception as exc:
+                        errors.append(f"{host}: {exc}")
+                devices.append({
+                    "device_id": host,
+                    "host": host,
+                    "product_type": product_type,
+                    "product_name": product_name,
+                    "serial": serial,
+                    "api": api,
+                    "allowed": product_allowed(product_type),
+                    "paired": paired,
+                    "fields": fields,
+                })
+        devices.sort(key=lambda d: str(d.get("host") or ""))
+        return {"devices": devices, "errors": errors}
+
+    async def _avahi_ips(self) -> Tuple[List[str], Optional[str]]:
+        """
+        One-shot avahi-browse for HomeWizard service types (Shelly pattern).
+
+        Needs avahi-utils + running avahi-daemon on the Pi.
+        """
+        found: List[str] = []
+        seen: Set[str] = set()
+        last_err: Optional[str] = None
+        for service in AVAHI_SERVICES:
+            try:
+                proc = await asyncio.create_subprocess_exec(
+                    "avahi-browse",
+                    "-t",
+                    "-r",
+                    "-p",
+                    service,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+            except FileNotFoundError:
+                return [], (
+                    "avahi-browse not found. Install avahi-utils and start avahi-daemon."
+                )
+            try:
+                stdout, stderr = await asyncio.wait_for(
+                    proc.communicate(),
+                    timeout=AVAHI_TIMEOUT_SECS,
+                )
+            except asyncio.TimeoutError:
+                proc.kill()
+                last_err = f"avahi-browse timed out ({service})"
+                continue
+            text = (stdout or b"").decode("utf-8", errors="replace")
+            ips = parse_avahi_browse(text)
+            if proc.returncode not in (0, None) and not ips:
+                err = (stderr or b"").decode("utf-8", errors="replace").strip()
+                last_err = err or f"avahi-browse exited {proc.returncode} ({service})"
+                continue
+            for ip in ips:
+                if ip not in seen:
+                    seen.add(ip)
+                    found.append(ip)
+        if not found:
+            return [], last_err or (
+                "mDNS found no _homewizard._tcp / _hwenergy._tcp devices"
+            )
+        return found, None
+
+    async def _probe_one_host(
+        self,
+        session: ClientSession,
+        host: str,
+    ) -> Optional[Dict[str, str]]:
+        """
+        Scout-aligned probe: HTTPS v2 (/api -> 401), else HTTP v1 product JSON.
+        """
+        try:
+            async with session.get(
+                f"https://{host}/api",
+                ssl=False,
+                timeout=ClientTimeout(total=SWEEP_PROBE_TIMEOUT_SECS),
+            ) as res:
+                if res.status == 401:
+                    return {
+                        "ip": host,
+                        "api": "v2",
+                        "product_type": "",
+                        "product_name": "",
+                        "serial": "",
+                    }
+        except Exception:
+            pass
+        try:
+            async with session.get(
+                f"http://{host}/api",
+                timeout=ClientTimeout(total=SWEEP_PROBE_TIMEOUT_SECS),
+            ) as res:
+                if res.status != 200:
+                    return None
+                data = await res.json(content_type=None)
+                if not isinstance(data, dict):
+                    return None
+                if not (
+                    data.get("product_type")
+                    or data.get("product_name")
+                    or data.get("serial")
+                ):
+                    return None
+                return {
+                    "ip": host,
+                    "api": "v1",
+                    "product_type": str(data.get("product_type") or ""),
+                    "product_name": str(data.get("product_name") or ""),
+                    "serial": str(data.get("serial") or ""),
+                }
+        except Exception:
+            return None
+
+    async def _probe_hosts(self, hosts: List[str]) -> List[Dict[str, str]]:
+        """Probe a host list for HomeWizard API v1/v2 (own session, not poll limit=1)."""
+        sem = asyncio.Semaphore(SWEEP_CONCURRENCY)
+        found: Dict[str, Dict[str, str]] = {}
+        timeout = ClientTimeout(total=SWEEP_PROBE_TIMEOUT_SECS)
+
+        async with ClientSession(timeout=timeout) as session:
+
+            async def probe(host: str) -> None:
+                async with sem:
+                    row = await self._probe_one_host(session, host)
+                    if row is not None:
+                        found[host] = row
+
+            await asyncio.gather(*(probe(h) for h in hosts))
+        return [found[k] for k in sorted(found.keys())]
+
+    async def _scan_sweep(self) -> Tuple[List[Dict[str, str]], List[str]]:
+        """Sweep Pi subnets for HomeWizard API v1 and v2 (scout-aligned timeouts)."""
+        errors: List[str] = []
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "ip",
+                "-4",
+                "-o",
+                "addr",
+                "show",
+                "scope",
+                "global",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+        except FileNotFoundError:
+            return [], ["ip command not found"]
+        try:
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5.0)
+        except asyncio.TimeoutError:
+            proc.kill()
+            return [], ["ip addr timed out"]
+        text = (stdout or b"").decode("utf-8", errors="replace")
+        if proc.returncode not in (0, None) and not text:
+            errors.append(
+                "ip -4 -o addr failed: "
+                + (stderr or b"").decode("utf-8", errors="replace")[:200]
+            )
+            return [], errors
+
+        hosts = hosts_from_ip_addr(text)
+        if not hosts:
+            errors.append("No IPv4 subnet hosts to sweep.")
+            return [], errors
+
+        rows = await self._probe_hosts(hosts)
+        if not rows:
+            errors.append("Subnet sweep found no HomeWizard devices.")
+        return rows, errors

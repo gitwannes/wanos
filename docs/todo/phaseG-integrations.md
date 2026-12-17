@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** HomeWizard map UI; **G17b** Energy Socket telemetry (no switching); **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** ✅ **Done 2026-12-17** HomeWizard map UI; **G17b** ✅ **Done 2026-12-17** Energy Socket v1 telemetry; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** LG TV skins cancelled **2026-12-16**. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9 / G11 / G13** vendor bridges; **G12** cancelled; **G16** ✅).
 
@@ -26,8 +26,8 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G11 — Samsung SmartThings** | Airco climate — **own ship** (1st of 5) — kickoff locked **2026-08-20**; **IDX band TBD** at implement (not `810xx`) |
 | **G9 — Honeywell** | Thermostats / Evohome — **own ship** (2nd) |
 | **G10 — HomeWizard** | Energy local API — **✅ Done 2026-09-10** (Pi smoke OK; P1 + PV; sockets deferred) — [`integration_homewizard.md`](../integration_homewizard.md) |
-| **G17 — HomeWizard map UI** | Z-Wave-style field picker + add hosts/devices (no hand-YAML) — G10 follow-up; sockets → **G17b** |
-| **G17b — HomeWizard socket telemetry** | Energy Socket power/energy/gauges via map UI — no switching |
+| **G17 — HomeWizard map UI** | ✅ **Done 2026-12-17** — Shelly-style include; `config_homewizard.auto.yaml`; product [`integration_homewizard.md`](../integration_homewizard.md) |
+| **G17b — HomeWizard socket telemetry** | ✅ **Done 2026-12-17** — Energy Socket v1 telemetry; product [`integration_homewizard.md`](../integration_homewizard.md) |
 | **G18 — Z-Wave vent OFF** | bugfix: `zwave.vent.badk_1e` OFF not sent (unmapped/disabled/empty) |
 | **G19 — IWHW ledger empty** | assess: empty `wanos_iwhw.log` (Grok claim: `self.iwhw_logger` missing) — hold |
 | **G20 — LG OFF bounce** | ✅ **Done 2026-09-22** — commanded-OFF latch; product [`integration_lg.md`](../integration_lg.md) |
@@ -347,7 +347,18 @@ Admin → **Reload Config** → `CONFIG_RELOAD_REQUESTED` `{ source: "ui_button"
 * Explorer Hue preset duplicate-settings → **B10M** ✅ (**2026-09-05**).
 * Replacing `wanos-sync` — sync remains file transport; reload applies RAM.
 
-**G6 DoD:** Admin shows **Full reload** (today’s behaviour, labelled) + **Scoped reload** modal with **12** checkboxes (summaries + when per row; no bundles). **Automations deferred activation → B23** ✅. Hue preset CRUD: scope 5 only (handler + alerts — ✅ **B10G Part D**). Soft-hide / timers saves: scopes 3 / 4 only. Full reload still remaps all integrations + remaining YAML. API callers migrated to minimal scopes **with matching scope-specific reload alerts** (see § Reload alerts — G6 follow-up). Pi smoke + docs. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+**G6 DoD:** Admin shows **Full reload** (today’s behaviour, labelled) + **Scoped reload** modal with **12** checkboxes (summaries + when per row; no bundles — **count expands** when Shelly/HomeWizard scopes land; re-lock labels at G6 kickoff). **Automations deferred activation → B23** ✅. Hue preset CRUD: scope 5 only (handler + alerts — ✅ **B10G Part D**). Soft-hide / timers saves: scopes 3 / 4 only. Full reload still remaps all integrations + remaining YAML. API callers migrated to minimal scopes **with matching scope-specific reload alerts** (see § Reload alerts — G6 follow-up). Pi smoke + docs. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+### Fold-in from G17 kickoff (verbatim intent, 2026-12-17)
+
+> 7 full reload for now, fold the partly load into G6 (also for  shelly)
+
+| Until G6 | After G6 |
+|---|---|
+| Shelly include Save → **full** reload (G27 shipped) | Add scoped remap for Shelly map (`shelly_map` or final id at G6 kickoff) |
+| HomeWizard include Save → **full** reload (**G17**) | Add scoped remap for HomeWizard map (`homewizard_map` or final id at G6 kickoff) |
+
+Do **not** invent partial reload in G17/G17b. Expand the G6 scope catalog (+ alert rows + writer dispatch) when G6 ships.
 
 ---
 
@@ -497,10 +508,12 @@ See kickoff table in git history / product doc — key locks: telemetry-only; `8
 
 ---
 
-## 📋 G17 — HomeWizard map UI (Z-Wave-style picker + add devices) 🔜 TODO
+## ✅ G17 — HomeWizard map UI (Shelly-style include) — **Done 2026-12-17**
 
-**Status:** open · size **high** · Sequence → [`pipeline.md`](pipeline.md) (**#1**, before **G17b**)  
-**Affinity:** Integrations (**G**). Follow-up to **G10** (bridge already shipped). Not phase **P1** (history series contract) — related but separate. HomeWizard-style **power graphs** → **C42** (∥ **G17** / **C33** / phase **P1**). Energy Socket **telemetry** → **G17b**. Socket **switching** not triaged.
+**Letter:** **G17**. **Pipeline:** Done. Size **high**. **Close:** operator **2026-12-17**.  
+**Product reference (canonical):** [`docs/integration_homewizard.md`](../integration_homewizard.md).
+
+**Shipped summary:** Shelly-style include page (`/homewizardconfig.html`) writes `config_homewizard.auto.yaml` (MirrorExclude + StatsRepoPull). One-shot migrate from legacy `config.yaml` `homewizard.device_map`. Bridge starts whenever `homewizard:` exists; poll remaps from include `devices`. P1 + kWh/PV includable (`HWE-P1*`, `HWE-KWH*`, `SDM230*`, `SDM630*`). Scan: avahi-browse + subnet v1/v2 probe. Dynamic History meta. Full reload on save. Energy Sockets → **G17b**.
 
 ### Operator request (verbatim, 2026-09-10)
 
@@ -516,43 +529,66 @@ See kickoff table in git history / product doc — key locks: telemetry-only; `8
 >
 > yes: change triage for G17 and G17b
 
-### Today (verified — not already the case for UI)
+### Kickoff answers (verbatim, 2026-12-17)
 
-| What | State |
-|---|---|
-| Device / field list | **`config.yaml` → `homewizard.device_map`** (YAML curated by hand) — **not** Python literals |
-| Add a new host / field | Scout (`scan` / `pair` / `dump`) + **edit YAML** + reload — **no** Admin/Z-Wave-style page |
-| Persist like Z-Wave | Z-Wave uses **`config_zwave.auto.yaml`** + map page; HomeWizard has **no** `.auto.yaml` writer / UI yet |
-| History | Separate: `history.tracked_entities` (+ hardcoded `SENSOR_META` until phase **P1**) |
-| Energy Sockets | G10 deferred; telemetry → **G17b**; switching **not triaged** |
+> 1 shelly
+> 2 move all automations out of config.yaml, so a new config_homewizard.auto.yaml (also adjust sync-tools)
+> 3 on first load: migrate if present in config.yaml + draw up a new temp_code_to_remove.md with this migrator-code as a first item (there will be lots others, triage the searching for unused/temporary code and updatint this md as seperate phase, after G19
+> 4 wait for g17b
+> 5 in-page inclusion/pair + indication of status/pass/fail
+> 6 shelly-style
+> 7 full reload for now, fold the partly load into G6 (also for  shelly)
+> 8 stay, keep - no reserved
+> 9 yes
 
-So: not hardcoded in bridge code, but **still hand-config** — operator must edit YAML to include sensors or add devices.
+### Kickoff locks (2026-12-17)
 
-### Intent (delivery — lock at kickoff)
+| # | Topic | Lock |
+|---|---|---|
+| 1 | **Page** | Shelly-style include: `/homewizardconfig.html` + `/homewizard.js` (mirror `/shellyconfig.html` / `/shelly.js`). Scan + per-field include/exclude + friendly names + idxs. |
+| 2 | **Persist** | New **`config_homewizard.auto.yaml`** owns the device/field map (UI-owned). Move HomeWizard **device_map** out of `config.yaml` (operator “automations” read as auto-mapped HW entries — **not** `automations.auto.yaml` rules). Sync: **MirrorExclude** + **StatsRepoPull** like `config_shelly.auto.yaml` (`helpers/wanos-sync.config.txt` + docs). |
+| 3 | **Migrate** | On first load / first open of include path: if `config.yaml` still has `homewizard.device_map`, migrate into `config_homewizard.auto.yaml` and clear the YAML map from `config.yaml` (one-shot). Create **`docs/todo/temp_code_to_remove.md`** with this migrator as **item #1**. Ongoing hunt for unused/temp code → **P6** (after **G19**). |
+| 4 | **Device filter** | **P1 + PV (kWh) only** this ship. Energy Sockets: wait for **G17b** (do not include / do not enable socket telemetry here). |
+| 5 | **Pair / status** | In-page include **and** pair (button-press token flow). Clear **status / pass / fail** indication per host and per pair attempt. Tokens stay in `~/.config/wanos/homewizard_tokens.json` (not in repo). |
+| 6 | **History** | Shelly-style **dynamic meta** from the include map (`_dynamic_meta` / `_series_meta` path) so History works without hand-editing `SENSOR_META` / waiting for phase **P1**. |
+| 7 | **Reload** | Save → **full** `CONFIG_RELOAD` for now (Shelly same). Scoped / partial reload for HomeWizard **and** Shelly → fold into **G6** (see G6 fold-in note). |
+| 8 | **IDX** | Band **`810xx`** stays. Next free idx; **untick keeps idx** (Shelly rule). **No** reserved holes for G17b. |
+| 9 | **Admin entry** | System Commands → HomeWizard opens `/homewizardconfig.html` (Shelly pattern). |
+| — | **WLW nginx** | Add `location =` for `/homewizardconfig.html` and `/homewizard.js` in be90 `wlw.nginx.gw.inc` (same as Shelly) — coordinate / document; product page must not 404 via portal. |
+| — | **Bridge** | Keep G10 poll / health; remap from auto.yaml after reload. No bridge rewrite. |
 
-1. **Z-Wave-style page** to choose which measurement fields are mapped (include/exclude, idx/name/type) for known HomeWizard hosts (P1 / PV class already supported by G10).
-2. **Add HomeWizard devices** from the UI (discover / pair / assign next free `810xx`) **without** hand-editing `config.yaml` — persist to an auto/owned map (shape vs Z-Wave `.auto.yaml` locked at kickoff).
-3. Bridge remaps after save (full reload and/or G6 `homewizard` scope if/when G6 lands — assess at kickoff).
+### Out of scope (G17)
 
-### Out of scope (this triage)
-
-* Re-implement G10 poll bridge
 * Energy Socket **telemetry** → **G17b**
-* Energy Socket **switching** (on/off) — **not this phase; do not triage now** (operator **2026-12-16**)
-* Phase **P1** history kind/unit config (may stay manual / follow-up until that ship)
-* HomeWizard-style power graphs (**C42** — parallel ship, not this phase)
-* SMA / Samsung / HomeConnect map UIs
+* Energy Socket **switching** — not triaged
+* Scoped reload for HomeWizard/Shelly → **G6** (full reload until then)
+* Phase **P1** series-config redesign
+* HomeWizard-style power graphs (**C42**)
+* Re-implement G10 poll bridge
+* Broader unused-code hunt beyond listing the G17 migrator → **P6**
 
-### G17 DoD (stub)
+### G17 DoD
 
-Kickoff locks page + persist path + add-device flow; Pi smoke: pick fields + add host without hand-YAML; docs match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+- [x] `/homewizardconfig.html` + JS: scan, pair (pass/fail), include fields, save
+- [x] `config_homewizard.auto.yaml` + sync MirrorExclude / StatsRepoPull
+- [x] One-shot migrate from `config.yaml` `homewizard.device_map`; strip YAML map after success
+- [x] `docs/todo/temp_code_to_remove.md` created with migrator as item #1
+- [x] Dynamic History meta (Shelly-style); idxs `810xx`; untick keeps idx
+- [x] P1/PV only — no Energy Socket include
+- [x] Full reload on save; Admin → HomeWizard entry; WLW nginx noted in product doc
+- [x] Pi smoke — operator **2026-12-17** (include page live; bridge gate + SDM230 allow-list + avahi/sweep)
+- [x] **Last DoD:** audit & update ALL `docs/**/*.md` (and root README) against shipped behavior — **2026-12-17**
+
+**Page versions (close):** `homewizardconfig` **v3** · Admin **v26** · `wanos-shell.js` **v26**.
 
 ---
 
-## 📋 G17b — HomeWizard Energy Socket telemetry 🔜 TODO
+## ✅ G17b — HomeWizard Energy Socket telemetry — **Done 2026-12-17**
 
-**Status:** open · size **mid** · Sequence → [`pipeline.md`](pipeline.md) (**#2**, after **G17**)  
-**Affinity:** Integrations (**G**). Follow-up to **G17** map UI + G10 deferred sockets. Not socket switching. Not phase **P1**.
+**Letter:** **G17b**. **Pipeline:** Done. Size **mid**. **Close:** operator **2026-12-17**.  
+**Product reference (canonical):** [`docs/integration_homewizard.md`](../integration_homewizard.md).
+
+**Shipped summary:** Energy Sockets (`HWE-SKT*`) includable on the same HomeWizard page. Pair = HTTP Local API probe (`/api` and/or `/api/v1/data`) — no button, no token. Device slot stores `api: v1`. Bridge polls `http://<host>/api/v1/data`; v1 hosts count in health. All numeric v1 fields offered; idxs stay in `810xx`. Switching still out of scope.
 
 ### Operator request (verbatim, 2026-12-16)
 
@@ -561,22 +597,59 @@ Kickoff locks page + persist path + add-device flow; Pi smoke: pick fields + add
 >
 > yes: change triage for G17 and G17b
 
-### Intent (delivery — lock at kickoff)
+### Operator request (verbatim, 2026-12-17)
 
-* Include HomeWizard **Energy Socket** hosts for **read-only** metrics (power W, energy kWh, voltage/current/… as selected) via the **G17** map/include path (or extension locked at kickoff).
-* Assign `810xx` (or confirmed free band) + history tracking for selected fields — same curated include pattern as Shelly signals / G10 `device_map`.
-* Bridge must poll sockets on the supported Local API path locked at kickoff (v2 beta vs v1 — **ask**, do not assume).
+> Local API is already enabled - when "pair" for a v1 device: run that /api url to "pair" - close G17 and kickoff G17b now
 
-### Out of scope (this triage)
+### Kickoff answers (verbatim, 2026-12-17)
 
-* Energy Socket **switching** (on/off, Shelly-style) — **not triaged**
-* Replacing **G17** map UI (depends on / extends it)
+> 1: both, whatever works
+> 2: all available can be included
+> 3: keep
+> 4: yes
+> 5: yes
+> 6: yes
+
+### Verified facts (kickoff)
+
+* Site Energy Sockets (`.20` / `.49` / `.50`) scan as **API v1** (`HWE-SKT`); Local API already enabled in the HomeWizard app.
+* V1 has **no bearer token**; button-press `POST /api/user` is v2-only and does not apply.
+* G17 include page + `config_homewizard.auto.yaml` + `810xx` band already ship; sockets were intentionally blocked in `product_allowed`.
+
+### Kickoff locks (2026-12-17)
+
+| # | Topic | Lock |
+|---|---|---|
+| 1 | **API** | **v1** for Energy Sockets this ship (site devices are v1-only today). |
+| 2 | **Pair (v1)** | **No button / no token.** Pair = successful Local API probe over HTTP: try **`/api`** and/or **`/api/v1/data`** — whichever works (pass if either succeeds). Pass → mark paired/ready; fail → clear fail status. |
+| 3 | **Fields** | Offer **all** keys available from the v1 data payload for include (operator picks which to tick). |
+| 4 | **UI** | Same `/homewizardconfig.html` — allow `HWE-SKT*` include; do not invent a second page. |
+| 5 | **IDX** | Continue band **`810xx`** (next free; untick keeps idx). |
+| 6 | **Persist** | Store **`api: v1`** (or equivalent) on the device slot in `config_homewizard.auto.yaml` so poll knows v1 vs v2. |
+| 7 | **Poll / health** | Same `poll_secs` loop with a **v1 HTTP** branch (no token). V1 hosts **count** toward `homewizard_connected` like v2. |
+| 8 | **History** | Same **dynamic-meta** path as G17 (power/energy types from include rows). |
+| 9 | **Switching** | **Out** — not triaged. |
+| — | **Reload** | Full `CONFIG_RELOAD` on save until **G6** scoped HomeWizard row. |
+
+### Out of scope (G17b)
+
+* Energy Socket **switching** (on/off) — not triaged
+* Replacing the G17 include page
 * Phase **P1** series-config redesign
 * HomeWizard-style power graphs (**C42**)
+* Forcing v2 firmware / v2 button pair on sockets
 
-### G17b DoD (stub)
+### G17b DoD
 
-Kickoff locks API version + fields + persist; Pi smoke: include a socket, see power (etc.) in Explorer/History without hand-YAML; docs match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+- [x] `HWE-SKT*` includable on the existing include page
+- [x] v1 Pair = Local API `/api` and/or `/api/v1/data` probe (pass/fail); no token file required for sockets
+- [x] All numeric v1 data keys offered; curated by tick; `api: v1` persisted on device slot
+- [x] Bridge polls included socket fields over v1 HTTP; v1 hosts in health; Explorer/History via dynamic meta
+- [x] Idx `810xx`; full reload on save (scoped → **G6**)
+- [x] Pi smoke — operator **2026-12-17** (close)
+- [x] **Last DoD:** audit & update ALL `docs/**/*.md` (and root README) against shipped behavior — **2026-12-17**
+
+**Page versions (close):** `homewizardconfig` **v4** · Admin / shell **v27**.
 
 ---
 
@@ -1224,7 +1297,7 @@ Power ON deliberately nullled `volume` → Explorer **SYNC...**, then forced `MV
 
 | Piece | Where |
 |---|---|
-| Scout | `waterlink_scout.py` — OIDC auth-code+PKCE S256 + SAP `#logOnForm` headless login → `GET /api/meters/{id}` |
+| Scout | `helpers/waterlink_scout.py` — OIDC auth-code+PKCE S256 + SAP `#logOnForm` headless login → `GET /api/meters/{id}` |
 | Config | `config.yaml` `waterlink:` (`meter_id`, `poll_interval_hours`, `idx`) |
 | Secrets | `.env` `WATERLINK_USER` / `WATERLINK_PASSWORD` (`.env.example`) |
 | Parse | Was thousands-comma (wrong). Corrected **2026-11-06**: Belgian decimal `"3,616"` → **3.616** m³ |

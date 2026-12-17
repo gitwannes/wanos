@@ -30,37 +30,8 @@ SENSOR_META: Dict[int, Dict[str, str]] = {
     22006: {"label": "Host Load Average (1m)", "kind": "host", "unit": "%"},
     22009: {"label": "WanOS DB size", "kind": "host", "unit": "MB"},
     71046: {"label": "Mains voltage", "kind": "host", "unit": "V"},
-    # HomeWizard P1 (81001–81020) + PV kWh (81030–81038) — G10
-    81001: {"label": "P1 power", "kind": "power", "unit": "W"},
-    81002: {"label": "P1 power L1", "kind": "power", "unit": "W"},
-    81003: {"label": "P1 power L2", "kind": "power", "unit": "W"},
-    81004: {"label": "P1 power L3", "kind": "power", "unit": "W"},
-    81005: {"label": "P1 import kWh", "kind": "energy", "unit": "Wh"},
-    81006: {"label": "P1 export kWh", "kind": "energy", "unit": "Wh"},
-    81007: {"label": "P1 import T1 kWh", "kind": "energy", "unit": "Wh"},
-    81008: {"label": "P1 import T2 kWh", "kind": "energy", "unit": "Wh"},
-    81009: {"label": "P1 export T1 kWh", "kind": "energy", "unit": "Wh"},
-    81010: {"label": "P1 export T2 kWh", "kind": "energy", "unit": "Wh"},
-    81011: {"label": "P1 avg 15m W", "kind": "power", "unit": "W"},
-    81012: {"label": "P1 monthly peak W", "kind": "power", "unit": "W"},
-    81013: {"label": "P1 gas m3", "kind": "fluid", "unit": "m3"},
     82001: {"label": "Water-Link m3", "kind": "fluid", "unit": "m3"},  # label ASCII-safe for consoles
-    81014: {"label": "P1 voltage L1", "kind": "host", "unit": "V"},
-    81015: {"label": "P1 voltage L2", "kind": "host", "unit": "V"},
-    81016: {"label": "P1 voltage L3", "kind": "host", "unit": "V"},
-    81017: {"label": "P1 current", "kind": "host", "unit": "A"},
-    81018: {"label": "P1 current L1", "kind": "host", "unit": "A"},
-    81019: {"label": "P1 current L2", "kind": "host", "unit": "A"},
-    81020: {"label": "P1 current L3", "kind": "host", "unit": "A"},
-    81030: {"label": "PV power", "kind": "power", "unit": "W"},
-    81031: {"label": "PV export kWh", "kind": "energy", "unit": "Wh"},
-    81032: {"label": "PV import kWh", "kind": "energy", "unit": "Wh"},
-    81033: {"label": "PV voltage", "kind": "host", "unit": "V"},
-    81034: {"label": "PV current", "kind": "host", "unit": "A"},
-    81035: {"label": "PV frequency", "kind": "host", "unit": "Hz"},
-    81036: {"label": "PV power factor", "kind": "host", "unit": ""},
-    81037: {"label": "PV apparent VA", "kind": "host", "unit": "VA"},
-    81038: {"label": "PV reactive VAR", "kind": "host", "unit": "VAR"},
+    # HomeWizard 810xx: G17 map-driven dynamic meta (not hardcoded here)
 }
 
 # Paired fluid meters — History UI merges into one "Water" detail (shared liters axis).
@@ -1113,30 +1084,45 @@ class SensorHistoryManager:
 
     def sync_dynamic_from_metadata(self) -> None:
         """
-        Register included Shelly signals that have a history kind.
+        Register included Shelly / HomeWizard map rows that have a history kind.
 
         Relays are switches, so they are not sensor-history series.
         Untick removes the idx from tracking. Stored samples are kept.
         Re-include clears the absolute cursor so the gap is not dumped into one hour.
         """
+        from integrations.homewizard_map import field_unit, history_kind
         from integrations.shelly import SIGNAL_SPEC
 
         live: Dict[int, Dict[str, str]] = {}
         for idx, meta in (self.sm._state.device_metadata or {}).items():
-            if not isinstance(meta, dict) or meta.get("origin") != "shelly":
+            if not isinstance(meta, dict):
                 continue
-            spec = SIGNAL_SPEC.get(str(meta.get("shelly_signal") or ""))
-            if not spec or not spec.get("history_kind"):
-                continue
+            origin = str(meta.get("origin") or "")
             try:
                 key = int(idx)
             except (TypeError, ValueError):
                 continue
-            live[key] = {
-                "label": str(meta.get("name") or f"IDX {key}"),
-                "kind": str(spec["history_kind"]),
-                "unit": str(spec.get("unit") or ""),
-            }
+            if origin == "shelly":
+                spec = SIGNAL_SPEC.get(str(meta.get("shelly_signal") or ""))
+                if not spec or not spec.get("history_kind"):
+                    continue
+                live[key] = {
+                    "label": str(meta.get("name") or f"IDX {key}"),
+                    "kind": str(spec["history_kind"]),
+                    "unit": str(spec.get("unit") or ""),
+                }
+                continue
+            if origin == "homewizard":
+                dtype = str(meta.get("type") or "sensor").strip().lower()
+                kind = history_kind(dtype)
+                if not kind:
+                    continue
+                field = str(meta.get("homewizard_field") or "")
+                live[key] = {
+                    "label": str(meta.get("name") or f"IDX {key}"),
+                    "kind": kind,
+                    "unit": field_unit(field, dtype),
+                }
 
         for old in list(self._dynamic_meta.keys()):
             if old in live or old in SENSOR_META:

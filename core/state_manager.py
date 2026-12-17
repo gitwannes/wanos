@@ -270,19 +270,21 @@ class StateManager:
                 if idx_i not in self._state.devices:
                     self._state.devices[idx_i] = "OFF"
 
-        if getattr(self._config, "homewizard", None) and getattr(
-            self._config.homewizard, "device_map", None
-        ):
-            for idx, node in self._config.homewizard.device_map.items():
-                idx_i = int(idx)
-                name = getattr(node, "name", None) or f"HomeWizard {idx_i}"
-                dtype = str(getattr(node, "type", "sensor") or "sensor").strip().lower()
+        if getattr(self._config, "homewizard", None) is not None:
+            from integrations.homewizard_map import iter_included
+
+            for row in iter_included(self._config.homewizard):
+                idx_i = int(row["idx"])
+                dtype = str(row.get("type") or "sensor").strip().lower()
                 if dtype not in ("power", "energy", "fluid", "sensor"):
                     dtype = "sensor"
                 self._state.device_metadata[idx_i] = {
-                    "name": name,
+                    "name": row.get("name") or f"HomeWizard {idx_i}",
                     "type": dtype,
                     "origin": "homewizard",
+                    "homewizard_field": row.get("field") or "",
+                    "homewizard_host": row.get("host") or "",
+                    "homewizard_device_id": row.get("device_id") or "",
                 }
                 yaml_idxs.add(idx_i)
                 if idx_i not in self._state.devices:

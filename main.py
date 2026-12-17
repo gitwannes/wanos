@@ -11,6 +11,7 @@ import signal
 import jwt
 import yaml
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Union, Any, AsyncGenerator, Optional
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse, RedirectResponse, JSONResponse, Response
@@ -213,24 +214,23 @@ if getattr(config, "lg", None) and getattr(config.lg, "host", None):
     except Exception as e:
         logger.exception(f"CRITICAL: Crash loading LgWebOsBridge: {e}")
 
-# 8c. Bind HomeWizard Energy bridge (G10)
+# 8c. Bind HomeWizard Energy bridge (G10 / G17).
+# Always construct when homewizard: exists so the include page can scan/pair
+# before any field is included (Shelly pattern). Empty include map stays
+# OFFLINE until a token-backed host answers.
 homewizard_bridge = None
 _hw_cfg = getattr(config, "homewizard", None)
-_hw_map = getattr(_hw_cfg, "device_map", None) if _hw_cfg is not None else None
-if _hw_cfg is not None and _hw_map:
+if _hw_cfg is not None:
     try:
         from integrations.homewizard import HomeWizardBridge
+        from integrations.homewizard_map import iter_included
+
         homewizard_bridge = HomeWizardBridge(state_manager=state_manager, config=config)
         state_manager.homewizard_bridge = homewizard_bridge
-        logger.info(
-            f"HomeWizard Bridge initialized ({len(_hw_map)} metric(s))"
-        )
+        _hw_n = len(list(iter_included(_hw_cfg)))
+        logger.info(f"[HomeWizard] Bridge initialized ({_hw_n} included metric(s))")
     except Exception as e:
         logger.exception(f"CRITICAL: Crash loading HomeWizardBridge: {e}")
-elif _hw_cfg is not None:
-    logger.warning(
-        "[HomeWizard] config present but device_map empty - bridge not started"
-    )
 else:
     logger.info("[HomeWizard] no homewizard: block in config - bridge not started")
 
@@ -662,6 +662,18 @@ class ShellySaveRequest(BaseModel):
     devices: list[dict[str, Any]]
 
 
+class HomeWizardScanRequest(BaseModel):
+    mode: str
+
+
+class HomeWizardSaveRequest(BaseModel):
+    devices: list[dict[str, Any]]
+
+
+class HomeWizardPairRequest(BaseModel):
+    host: str
+
+
 @app.post("/api/config/zwave")
 async def update_zwave_config(request: ZwaveConfigRequest, req: Request):
     """Directly injects the YAML payload from the UI into the local server file."""
@@ -754,6 +766,106 @@ async def save_shelly_config(request: ShellySaveRequest, req: Request):
     return {
         "status": "Success",
         "message": "Shelly configuration written to disk.",
+        "devices": public_devices(tree),
+    }
+
+
+def _homewizard_admin(req: Request) -> Optional[JSONResponse]:
+    """403 when the caller is not an admin. None when the call may proceed."""
+    if getattr(req.state, "role", None) != "admin":
+        return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
+    return None
+
+
+@app.get("/api/homewizard/config")
+async def get_homewizard_config(req: Request):
+    """Saved HomeWizard include map for the include page (G17)."""
+    denied = _homewizard_admin(req)
+    if denied is not None:
+        return denied
+    from integrations.homewizard_map import load_tokens, public_devices
+
+    hw = getattr(config, "homewizard", None)
+    live = getattr(state_manager, "_config", None)
+    if live is not None and getattr(live, "homewizard", None) is not None:
+        hw = live.homewizard
+    poll = float(getattr(hw, "poll_secs", 60.0) or 60.0)
+    token_path = getattr(hw, "token_file", None) if hw else None
+    from integrations.homewizard_map import DEFAULT_TOKEN_FILE
+
+    path = Path(str(token_path)).expanduser() if token_path else DEFAULT_TOKEN_FILE
+    tokens = load_tokens(path)
+    devices = public_devices(hw)
+    for dev in devices:
+        host = str(dev.get("host") or "")
+        api = str(dev.get("api") or "").strip().lower()
+        # v2 = bearer token; v1 Energy Socket = Local API (no token).
+        dev["paired"] = bool(tokens.get(host)) or api == "v1"
+    return {
+        "poll_secs": poll,
+        "devices": devices,
+    }
+
+
+@app.post("/api/homewizard/scan")
+async def scan_homewizard(request: HomeWizardScanRequest, req: Request):
+    """mDNS or subnet sweep. Does not write the include file."""
+    denied = _homewizard_admin(req)
+    if denied is not None:
+        return denied
+    bridge = getattr(state_manager, "homewizard_bridge", None)
+    if bridge is None:
+        return JSONResponse(status_code=503, content={"error": "HomeWizard bridge is not loaded."})
+    try:
+        return await bridge.scan(request.mode)
+    except Exception as exc:
+        logger.error(f"[HomeWizard] scan failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "HomeWizard scan failed."})
+
+
+@app.post("/api/homewizard/pair")
+async def pair_homewizard(request: HomeWizardPairRequest, req: Request):
+    """Button-press pair; saves token and returns pass/fail + product fields."""
+    denied = _homewizard_admin(req)
+    if denied is not None:
+        return denied
+    bridge = getattr(state_manager, "homewizard_bridge", None)
+    if bridge is None:
+        return JSONResponse(status_code=503, content={"error": "HomeWizard bridge is not loaded."})
+    try:
+        result = await bridge.pair(request.host)
+        status = 200 if result.get("ok") else 400
+        return JSONResponse(status_code=status, content=result)
+    except Exception as exc:
+        logger.error(f"[HomeWizard] pair failed: {exc}")
+        return JSONResponse(status_code=500, content={"ok": False, "error": "HomeWizard pair failed."})
+
+
+@app.post("/api/homewizard/config")
+async def save_homewizard_config(request: HomeWizardSaveRequest, req: Request):
+    """
+    Merge the include page onto config_homewizard.auto.yaml.
+
+    The browser then sends CONFIG_RELOAD_REQUESTED (full reload until G6).
+    """
+    denied = _homewizard_admin(req)
+    if denied is not None:
+        return denied
+    from integrations.homewizard_map import build_saved_tree, public_devices, write_homewizard_file
+
+    live = getattr(state_manager, "_config", None)
+    existing = getattr(live, "homewizard", None) if live is not None else getattr(config, "homewizard", None)
+    try:
+        tree = build_saved_tree(existing, request.devices)
+        write_homewizard_file(tree)
+    except ValueError as exc:
+        return JSONResponse(status_code=400, content={"error": str(exc)})
+    except Exception as exc:
+        logger.error(f"[HomeWizard] save failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Failed to save HomeWizard configuration."})
+    return {
+        "status": "Success",
+        "message": "HomeWizard configuration written to disk.",
         "devices": public_devices(tree),
     }
 

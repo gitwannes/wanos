@@ -31,7 +31,7 @@
 
     /** B10G: per-page deploy version (admin-only badge in titleBlock). */
     const PAGE_VERSIONS = {
-        admin: 22,
+        admin: 23,
         explorer: 26,
         commander: 20,
         history: 23,
@@ -39,7 +39,8 @@
         hiddendevices: 14,
         lightingautooff: 12,
         zwave: 13,
-        shelly: 1
+        shelly: 1,
+        homewizard: 4
     };
 
     /** B10G: exact AlertManager-stored strings for reload suppress (T4 C). */
@@ -262,6 +263,14 @@
                 "</div>"
             );
         }
+        if (page === "homewizard") {
+            return (
+                '<div class="flex items-center gap-1 min-w-0">' +
+                '<span class="text-xs sm:text-sm md:text-xl font-black tracking-wider text-secondary truncate">⚡ WanOS // Admin - HomeWizard</span>' +
+                pageVersionBadge("homewizard") +
+                "</div>"
+            );
+        }
         return "";
     }
 
@@ -319,7 +328,7 @@
             : "navbar bg-base-100 shadow-md px-3 md:px-6 mb-6 flex-nowrap gap-2 items-center min-h-[3rem] relative z-[60]";
 
         // C2: system-command pages are gear → Admin only (no Explorer/WISC/History/Automation join)
-        const systemCmd = page === "hiddendevices" || page === "lightingautooff" || page === "zwave" || page === "shelly";
+        const systemCmd = page === "hiddendevices" || page === "lightingautooff" || page === "zwave" || page === "shelly" || page === "homewizard";
 
         const join = systemCmd
             ? ""

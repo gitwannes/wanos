@@ -2,7 +2,7 @@
 
 Make WanOS **usable for another house**: engine stays generic; **home-specific** facts live only in clearly marked config (and docs). Today much of Borsbeek is YAML **and** duplicated in Python/HTML.
 
-**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** / **P5** Done **2026-11-30**. Not the portability epic.
+**Status:** Spec **stub**. **Very low prio** — last in pipeline (after **F** / **B15–B18**). **Assess at kickoff** before any extraction ship. **P4** / **P5** Done **2026-11-30**. **P6** open (after **G19**) — temp/unused code inventory. Not the portability epic.
 
 **Related:** Cursor rule [`.cursor/rules/general-purpose-code.mdc`](../../.cursor/rules/general-purpose-code.mdc). Sauna/IR handlers vs automations → **B17** (subset; do not double-implement). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -242,4 +242,31 @@ Kickoff locks config shape + migration of current Borsbeek rows; code reads conf
 **Product reference:** [`../bootstrap-main-pi.md`](../bootstrap-main-pi.md) § Day-to-day service control · `_lcd-agent/helpers/bootstrap/wanos-install-lcd-agent.md` · sync LF set in [`../wanos-sync.md`](../wanos-sync.md).
 
 **DoD:** [x] Code + LCD parity · [x] Docs · [x] motd LF basename · [x] Last DoD (**2026-11-30**).
+
+---
+
+## 📋 P6 — Unused / temporary code inventory (`temp_code_to_remove.md`) 🔜 TODO
+
+**Status:** open · size **mid** · Sequence → [`pipeline.md`](pipeline.md) (after **G19**)  
+**Affinity:** Portability / maintainability (dead code + one-shot leftovers). Not a vendor bridge.
+
+### Operator request (verbatim, 2026-12-17 — via G17 kickoff)
+
+> 3 on first load: migrate if present in config.yaml + draw up a new temp_code_to_remove.md with this migrator-code as a first item (there will be lots others, triage the searching for unused/temporary code and updatint this md as seperate phase, after G19
+
+### Intent (delivery — lock at kickoff)
+
+* Living inventory: **`docs/todo/temp_code_to_remove.md`** (created by **G17** with HomeWizard device_map migrator as item #1).
+* This ship: **search** the repo for unused / temporary / one-shot helpers and **update** that markdown (add/remove/mark done). Deletion of listed items stays gated (operator confirm per close-out / migrator rules) — do not mass-delete in this triage.
+* After **G19** in Sequence (not before).
+
+### Out of scope (this triage)
+
+* Implementing G17 migrator (that is **G17**)
+* Blind deletion of everything listed without operator confirm
+* Product feature work
+
+### P6 DoD (stub)
+
+Kickoff locks search scope + how items are marked; inventory updated; docs match. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
 

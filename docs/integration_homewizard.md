@@ -1,56 +1,86 @@
 # --- file: docs/integration_homewizard.md ---
-# HomeWizard Energy (G10)
+# HomeWizard Energy (G10 + G17 + G17b)
 
-Local API v2 poll bridge for **P1 Meter** and **PV kWh Meter** (`810xx`). Telemetry-only (no socket switching in this ship). Energy Sockets (API v1 today) are deferred. **Pi smoke OK 2026-09-10** — close-out Done.
+Local API poll bridge for **P1 Meter**, **PV / kWh meters**, and **Energy Sockets** (`810xx`). Telemetry-only (no socket switching).
 
-## Config (`config.yaml` → `homewizard:`)
-
-| Key | Role |
+| Ship | Status |
 |---|---|
-| `poll_secs` | REST poll interval (default **60**) |
-| `token_file` | Optional override; default **`~/.config/wanos/homewizard_tokens.json`** |
-| `device_map` | idx → `{ host, field, name, type }` — curated fields only (hand-YAML today; UI → **G17**) |
+| **G10** bridge | **Done 2026-09-10** — P1 + PV poll / health |
+| **G17** include UI | **Done 2026-12-17** — Shelly-style map page + `config_homewizard.auto.yaml` |
+| **G17b** sockets | **Done 2026-12-17** — Energy Socket v1 Local API telemetry (no switching) |
+
+## Config
+
+| Piece | Role |
+|---|---|
+| `config.yaml` → `homewizard.poll_secs` / `token_file` | Poll interval; optional token path override |
+| `config_homewizard.auto.yaml` | UI-owned include map (G17) — hosts + fields + idxs |
+| Tokens (v2) | `~/.config/wanos/homewizard_tokens.json` (not in repo; survives `wanos-sync --delete`) |
+
+Sync: **MirrorExclude** + **StatsRepoPull** for `config_homewizard.auto.yaml` (same as Shelly).
 
 **Types:** `power` \| `energy` \| `fluid` \| `sensor`.  
 **Field:** plain measurement key (`power_w`) or `external.<type>` (e.g. `external.gas_meter`).
 
-Tokens are **not** in the repo (survive `wanos-sync --delete`). Scout / pair / dump:
+### Include page (G17 ✅ + G17b ✅)
+
+`/homewizardconfig.html` + `/homewizard.js`. System Commands → **HomeWizard** → OPEN.
+
+| Action | Behaviour |
+|---|---|
+| Scan mDNS | `avahi-browse` for `_homewizard._tcp` + `_hwenergy._tcp` (Shelly pattern; needs `avahi-utils` + daemon). Does not use Python `zeroconf`. |
+| Scan subnet | Probes Pi /24 for API **v2** then **v1** (3 s timeout; scout-aligned). |
+| Pair (v2) | Button-press on device; `POST /api/user`; pass/fail; token saved |
+| Pair (v1) | Energy Socket: HTTP probe `/api` and/or `/api/v1/data` (Local API already on in app). No token. Persist `api: v1` on the device slot. |
+| Tick fields | Friendly name required; idxs in **81000–81999**; untick keeps idx. Sockets: all numeric keys from `/api/v1/data`. |
+| Save | Writes auto.yaml, then **full** `CONFIG_RELOAD` (scoped reload → **G6**) |
+
+Scan does not save. Includable: P1 (`HWE-P1*`), kWh / PV (`HWE-KWH*`, `SDM230*`, `SDM630*`), Energy Sockets (`HWE-SKT*`, G17b). v2 hosts need a token for measurement fields; v1 hosts use Local API (no token).
+
+CLI scout (still valid; optional `zeroconf` for its own mDNS path — UI does not need it):
 
 ```text
+cd ~/wanos
+source wanos_venv/bin/activate
 python helpers/homewizard_discovery.py scan
 python helpers/homewizard_discovery.py pair --host <ip>
 python helpers/homewizard_discovery.py dump --host <ip>
 ```
 
+Or without activate: `~/wanos/wanos_venv/bin/python helpers/homewizard_discovery.py scan`
+
+### Legacy migrate
+
+If `config.yaml` still has `homewizard.device_map` and the auto file has no devices, boot migrates into `config_homewizard.auto.yaml` and strips the YAML map. Listed in [`todo/temp_code_to_remove.md`](todo/temp_code_to_remove.md) #1.
+
 ## Runtime
 
-- **Transport:** HTTPS Local API v2 via **aiohttp** (live Pi may still be Python **3.9** until **Ops7**). **Ops7 target:** Trixie system **3.13** — then `python-homewizard-energy` / `HomeWizardEnergyV2` may be reconsidered. One shared `ClientSession` with `TCPConnector(limit=1)` and a **per-host lock** (no parallel HTTPS to the same meter). Measurement timeout **15 s**.
-- **Admin:** HomeWizard row — enable/disable; **enabled at boot** when the bridge starts (and on `WANOS_AUTOSTART`) if a token-backed meter is already within the health window. Enable is rejected when that check is false (bell: `HomeWizard is offline`). The switch is disabled while the badge is **OFFLINE**. A good check moves it to **READY, DISABLED** and the switch can be turned on; that turn-on starts a real poll immediately.
-- **Health** (`homewizard_connected`): **no** live HTTPS every health tick. Connected iff at least one token-backed host has a successful `/api/measurement` within **`3 × poll_secs`** (boot seeds last-OK so auto-kill does not fire before the first poll window). While the integration is **off**, the poll loop still does that GET every `poll_secs` and does **not** ingest. One HTTP 200 refreshes last-OK, so the next health tick can show **READY, DISABLED**. Host status → INFO `offline` / non-online only after **3 consecutive** poll failures (clears that host’s last-OK); single misses → DEBUG. Strikes / auto-kill still use the staleness boolean from `ping()`.
+- **Bridge start:** whenever `homewizard:` is present in config (empty include map OK — include page can scan/pair).
+- **Transport (v2 hosts):** HTTPS `/api/measurement` + bearer token. Shared `ClientSession` (`TCPConnector(limit=1)`), per-host lock, timeout **15 s**.
+- **Transport (v1 hosts):** HTTP `/api/v1/data` (no token). Same poll loop / health rules.
+- **Admin:** HomeWizard row — enable/disable; enable rejected while OFFLINE. Include page link under System Commands.
+- **Health** (`homewizard_connected`): poll-staleness within **`3 × poll_secs`** for any pollable host (v1 or token-backed v2). While off, GET still runs without ingest (**READY, DISABLED**). Host INFO offline after **3** consecutive failures (**G21**).
 - **Ingest:** power → `POWER_UPDATED`; energy / fluid / sensor → `HOMEWIZARD_METRIC` (Event Received = DEBUG). Energy stores **Wh** in `devices[]` (API kWh × 1000).
-- **History:** `history.tracked_entities` lists power + energy + gas **and** gauge (`type: sensor`) entity_ids; hi-res **`hires_days` = 7**. Absolute kWh/gas meters accrue deltas; power and gauges use the existing **60 s** sample throttle (`zwave_min_interval_secs`). Gauges (V/A/Hz/PF/VA/VAR) ingest as **`kind: host`** via `note_gauge` on `HOMEWIZARD_METRIC`. Series kind/unit still partly hardcoded in `SENSOR_META` until **P1**.
-- **Explorer:** read-only analog rows (`origin: homewizard`). **Power** filter includes HomeWizard (not water fluids). `11001` label = **Sauna kWh meter**.
-- **Blockly:** no new blocks.
-- **Logs:** `[HomeWizard]` — per-host online/offline status changes at INFO (after fail hysteresis); steady `poll done` summary at DEBUG
-- **Reload:** full config reload remaps `device_map` (no G6 scoped row in this ship). `load_config()` must pass `homewizard:` into compiled runtime config.
+- **History:** kind/unit from include map via **dynamic meta** (Shelly-style). Hi-res **`hires_days` = 7**. Absolute kWh/gas accrue deltas; power and gauges use **60 s** throttle.
+- **Explorer:** read-only analog rows (`origin: homewizard`). **Power** filter includes HomeWizard.
+- **Reload:** full config reload remaps the include file (no G6 scoped row yet).
 
-### Why health is poll-staleness (not 2 s `/api`)
+### WLW nginx
 
-P1 Local API TLS is often **~1–1.6 s**, with spikes to **~5 s** (idle curl sample 2026-09-22). A 5 s HTTPS probe every health tick (~2 s) caused `TimeoutError` online/offline INFO flaps. Fix package **A+B+D** (**G21**): staleness health, shared session, 3-failure hysteresis.
+Public WLW host needs `location =` for `/homewizardconfig.html` and `/homewizard.js` in be90 `helpers/bootstrap/wlw.nginx.gw.inc` (same pattern as Shelly). Direct `app.wanos.be` does not.
 
-## IDX map (this site)
+## IDX band
 
-| Band | Device | Notes |
-|---|---|---|
-| `81001`–`81020` | P1 `10.32.251.56` | Import/export kWh + tariffs, phase power, gas, V/A |
-| `81030`–`81038` | PV kWh `10.32.251.57` | Power, export/import kWh, V/A/Hz/PF/VA/VAR |
+| Band | Notes |
+|---|---|
+| `81000`–`81999` | HomeWizard include map (P1 / kWh / Energy Sockets). |
 
 Entity prefixes: `sensor.power.homewizard.<slug>`, `sensor.energy.homewizard.<slug>`, `sensor.fluid.homewizard.<slug>`, `sensor.homewizard.<slug>`.
 
 ## Related
 
-- Sauna-circuit pulse meter `11001` stays **Sauna kWh meter** (Admin Total kWh) — not whole-house. Whole-house → P1.
-- Map UI / add-device without hand-YAML → **G17**. History series config → **P1**.
-- Delivery archive: [`docs/todo/phaseG-integrations.md`](todo/phaseG-integrations.md) § G10.
+- Sauna-circuit pulse meter `11001` stays **Sauna kWh meter** — not whole-house. Whole-house → P1.
+- Energy Socket **switching** not triaged. History series config → phase **P1**. Scoped reload → **G6**.
+- Delivery: [`docs/todo/phaseG-integrations.md`](todo/phaseG-integrations.md) § G17 / G17b (Done).
 - Playbook: [`docs/integration-playbook.md`](integration-playbook.md).
 - Sensor history: [`docs/sensor_history.md`](sensor_history.md) §3 / §17.

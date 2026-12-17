@@ -67,6 +67,7 @@ automations.auto.yaml
 config_hue_presets.auto.yaml
 # UI-owned maps on the live tree (StatsRepoPull into git; never Local-->Pi)
 config_shelly.auto.yaml
+config_homewizard.auto.yaml
 config_zwave.auto.yaml
 wanos-nvram.json
 wanos-nvram.json.tmp
@@ -133,6 +134,7 @@ motd
 entity_registry.auto.yaml
 automations.auto.yaml
 config_shelly.auto.yaml
+config_homewizard.auto.yaml
 config_zwave.auto.yaml
 # Telemetry --> StatsDest (OneDrive)
 *.db
@@ -146,6 +148,7 @@ entity_registry.auto.yaml
 automations.auto.yaml
 config_hue_presets.auto.yaml
 config_shelly.auto.yaml
+config_homewizard.auto.yaml
 config_zwave.auto.yaml
 
 [PiSsh]

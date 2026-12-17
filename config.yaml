@@ -83,41 +83,9 @@ lg:
       id: "youtube.leanback.v4"
 
 # HomeWizard Energy — tokens in ~/.config/wanos/homewizard_tokens.json
-# Scout: helpers/homewizard_discovery.py  |  sockets deferred (v1-only today)
+# Include map: config_homewizard.auto.yaml (G17 UI). Scout: helpers/homewizard_discovery.py
 homewizard:
   poll_secs: 60
-  device_map:
-    # --- P1 Meter 10.32.251.56 ---
-    81001: { host: "10.32.251.56", field: "power_w", name: "P1 power", type: "power" }
-    81002: { host: "10.32.251.56", field: "power_l1_w", name: "P1 power L1", type: "power" }
-    81003: { host: "10.32.251.56", field: "power_l2_w", name: "P1 power L2", type: "power" }
-    81004: { host: "10.32.251.56", field: "power_l3_w", name: "P1 power L3", type: "power" }
-    81005: { host: "10.32.251.56", field: "energy_import_kwh", name: "P1 import kWh", type: "energy" }
-    81006: { host: "10.32.251.56", field: "energy_export_kwh", name: "P1 export kWh", type: "energy" }
-    81007: { host: "10.32.251.56", field: "energy_import_t1_kwh", name: "P1 import T1 kWh", type: "energy" }
-    81008: { host: "10.32.251.56", field: "energy_import_t2_kwh", name: "P1 import T2 kWh", type: "energy" }
-    81009: { host: "10.32.251.56", field: "energy_export_t1_kwh", name: "P1 export T1 kWh", type: "energy" }
-    81010: { host: "10.32.251.56", field: "energy_export_t2_kwh", name: "P1 export T2 kWh", type: "energy" }
-    81011: { host: "10.32.251.56", field: "average_power_15m_w", name: "P1 avg 15m W", type: "power" }
-    81012: { host: "10.32.251.56", field: "monthly_power_peak_w", name: "P1 monthly peak W", type: "power" }
-    81013: { host: "10.32.251.56", field: "external.gas_meter", name: "P1 gas m3", type: "fluid" }
-    81014: { host: "10.32.251.56", field: "voltage_l1_v", name: "P1 voltage L1", type: "sensor" }
-    81015: { host: "10.32.251.56", field: "voltage_l2_v", name: "P1 voltage L2", type: "sensor" }
-    81016: { host: "10.32.251.56", field: "voltage_l3_v", name: "P1 voltage L3", type: "sensor" }
-    81017: { host: "10.32.251.56", field: "current_a", name: "P1 current", type: "sensor" }
-    81018: { host: "10.32.251.56", field: "current_l1_a", name: "P1 current L1", type: "sensor" }
-    81019: { host: "10.32.251.56", field: "current_l2_a", name: "P1 current L2", type: "sensor" }
-    81020: { host: "10.32.251.56", field: "current_l3_a", name: "P1 current L3", type: "sensor" }
-    # --- PV kWh Meter 10.32.251.57 ---
-    81030: { host: "10.32.251.57", field: "power_w", name: "PV power", type: "power" }
-    81031: { host: "10.32.251.57", field: "energy_export_kwh", name: "PV export kWh", type: "energy" }
-    81032: { host: "10.32.251.57", field: "energy_import_kwh", name: "PV import kWh", type: "energy" }
-    81033: { host: "10.32.251.57", field: "voltage_v", name: "PV voltage", type: "sensor" }
-    81034: { host: "10.32.251.57", field: "current_a", name: "PV current", type: "sensor" }
-    81035: { host: "10.32.251.57", field: "frequency_hz", name: "PV frequency", type: "sensor" }
-    81036: { host: "10.32.251.57", field: "power_factor", name: "PV power factor", type: "sensor" }
-    81037: { host: "10.32.251.57", field: "apparent_power_va", name: "PV apparent VA", type: "sensor" }
-    81038: { host: "10.32.251.57", field: "reactive_power_var", name: "PV reactive VAR", type: "sensor" }
 
 sonos:
   max_volume: 70
@@ -189,7 +157,7 @@ native_rfx:
     on_id: "545511"
     off_id: "545514"
 
-# Water-Link digital meter (G24 bridge + waterlink_scout.py). Secrets: WATERLINK_USER / WATERLINK_PASSWORD in .env
+# Water-Link digital meter (G24 bridge + helpers/waterlink_scout.py). Secrets: WATERLINK_USER / WATERLINK_PASSWORD in .env
 waterlink:
   meter_id: "260202059"
   poll_interval_hours: 6

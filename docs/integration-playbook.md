@@ -324,11 +324,13 @@ New: `[Honeywell]`, `[HomeWizard]`, `[Samsung]`, `[SMA]`, `[HomeConnect]` (or wh
 | Ship | Intent (already in phase G) | Still kickoff |
 |---|---|---|
 | **G9 Honeywell** | Setpoints, ambient, HVAC fire over HTTPS | `somecomfort` vs `evohomeclient` vs `aiolyric`; which thermostats; commandable vs read-only |
-| **G10 HomeWizard** | Local P1 / kWh / sockets | **Done** — Pi smoke **2026-09-10** (P1 + PV; sockets deferred); health **G21** ✅ **2026-09-22** (poll-staleness + shared session + 3-fail hysteresis) — [`integration_homewizard.md`](integration_homewizard.md); scout `helpers/homewizard_discovery.py`; map UI → **G17** |
+| **G10 HomeWizard** | Local P1 / kWh / sockets | **Done** — Pi smoke **2026-09-10** (P1 + PV; sockets deferred); health **G21** ✅ **2026-09-22** (poll-staleness + shared session + 3-fail hysteresis) — [`integration_homewizard.md`](integration_homewizard.md); scout `helpers/homewizard_discovery.py` |
+| **G17 HomeWizard map UI** | Shelly-style include page | **Done 2026-12-17** — `config_homewizard.auto.yaml` + `/homewizardconfig.html` (scan/pair/include, P1/kWh); sockets → **G17b**; scoped reload → **G6** — [`integration_homewizard.md`](integration_homewizard.md) |
+| **G17b HomeWizard sockets** | Energy Socket telemetry (v1) | **Done 2026-12-17** — v1 Local API pair = `/api` + `/api/v1/data` probe; poll HTTP; no switching — [`integration_homewizard.md`](integration_homewizard.md) |
 | **G11 Samsung** | Climate power/setpoint | IDX band **TBD at implement / re-kickoff** (not `810xx`); SmartThings cloud vs local `samsungrac` already locked cloud-only |
 | **G12 SMA** | Live production | `pysma` vs SunSpec Modbus |
 | **G13 HomeConnect** | Cycle state (oven/dishwasher/laundry) | Which appliances; commands vs telemetry |
-| **G23 Water-Link scout** | Portal cumulative m³ (standalone) | **Done 2026-11-04** — [`integration_waterlink.md`](integration_waterlink.md); `waterlink_scout.py` |
+| **G23 Water-Link scout** | Portal cumulative m³ (standalone) | **Done 2026-11-04** — [`integration_waterlink.md`](integration_waterlink.md); `helpers/waterlink_scout.py` |
 | **G24 Water-Link bridge** | Poll every `poll_interval_hours` → idx **82001** fluid | **Done 2026-11-05** — telemetry-only (no C18); Admin; health = **2 consecutive poll fails**; full reload only — [`integration_waterlink.md`](integration_waterlink.md) |
 
 Default sequence remains: after **G4**, before **F**; **one ship each**. Stubs: [`phaseG-integrations.md`](todo/phaseG-integrations.md) § G9–G13 · § G24.

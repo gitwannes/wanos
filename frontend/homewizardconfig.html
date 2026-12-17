@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!-- --- file: frontend/homewizardconfig.html -->
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <title>WanOS // Admin - HomeWizard</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/wanos.css?v=1" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>[x-cloak]{display:none !important;}</style>
+</head>
+<body class="bg-base-300 min-h-screen text-base-content" x-data="homewizardApp()" x-init="init()">
+
+    <div data-wanos-offline data-tone="error"></div>
+    <div data-wanos-nav="homewizard"></div>
+
+    <main class="flex flex-col gap-6 max-w-7xl mx-auto px-3 md:px-6 pb-10">
+
+        <div x-show="errorMessage" x-cloak class="alert alert-error font-bold font-mono text-sm shadow-md">
+            <span x-text="errorMessage"></span>
+        </div>
+        <div x-show="infoMessage" x-cloak class="alert alert-success text-sm">
+            <span x-text="infoMessage"></span>
+        </div>
+
+        <section class="card bg-base-100 shadow-xl border border-base-200">
+            <div class="card-body p-4 gap-3">
+                <p class="text-sm text-base-content/70">
+                    P1 / kWh: pair with the device button (token). Energy Sockets: Pair checks Local API (no token).
+                    Tick fields to include. Untick stops samples and keeps the idx. Save does a full config reload.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline btn-sm" @click="scan('mdns')" :disabled="busy">Scan mDNS</button>
+                    <button type="button" class="btn btn-outline btn-sm" @click="scan('sweep')" :disabled="busy">Scan subnet</button>
+                    <button type="button" class="btn btn-primary btn-sm ml-auto" @click="saveAndReload()" :disabled="busy || !dirty">
+                        <span x-show="!configReloading">Save &amp; reload config</span>
+                        <span x-show="configReloading" x-cloak class="loading loading-spinner loading-xs"></span>
+                    </button>
+                </div>
+                <ul class="text-xs font-mono text-warning" x-show="scanNotes.length" x-cloak>
+                    <template x-for="(note, i) in scanNotes" :key="i">
+                        <li x-text="note"></li>
+                    </template>
+                </ul>
+            </div>
+        </section>
+
+        <p x-show="devices.length === 0" class="text-center text-sm text-base-content/60 italic">
+            No HomeWizard devices saved yet. Scan mDNS, or sweep the Pi subnet, then pair.
+        </p>
+
+        <template x-for="dev in devices" :key="dev.device_id">
+            <section class="card bg-base-100 shadow-xl border border-base-200">
+                <div class="card-body p-4 gap-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 class="font-bold text-lg" x-text="deviceTitle(dev)"></h2>
+                        <span class="font-mono text-xs text-base-content/60" x-text="dev.host"></span>
+                    </div>
+                    <p class="font-mono text-xs text-base-content/50">
+                        <span x-text="dev.product_type || 'unknown type'"></span>
+                        <span x-show="dev.api"> · <span x-text="dev.api"></span></span>
+                        <span x-show="dev.serial"> · <span x-text="dev.serial"></span></span>
+                        <span x-show="scanned && !dev.seen"> · not in the last scan</span>
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                        <span class="badge badge-sm"
+                              :class="dev.paired ? 'badge-success' : 'badge-warning'"
+                              x-text="dev.paired ? 'PAIRED' : 'NOT PAIRED'"></span>
+                        <span class="badge badge-sm"
+                              :class="dev.allowed ? 'badge-info' : 'badge-ghost'"
+                              x-text="dev.allowed ? 'INCLUDABLE' : 'NOT INCLUDABLE'"></span>
+                        <button type="button" class="btn btn-outline btn-xs"
+                                @click="pairDevice(dev)"
+                                :disabled="busy || pairingHost === dev.host">
+                            <span x-show="pairingHost !== dev.host">Pair</span>
+                            <span x-show="pairingHost === dev.host" x-cloak class="loading loading-spinner loading-xs"></span>
+                        </button>
+                        <span class="text-base-content/60" x-show="dev.pairMessage" x-text="dev.pairMessage"></span>
+                    </div>
+                    <p x-show="!dev.allowed" x-cloak class="text-xs text-warning"
+                       x-text="notIncludableReason(dev)"></p>
+                    <div class="border border-base-300 rounded-box overflow-hidden" x-show="dev.fields && dev.fields.length">
+                        <div class="overflow-x-auto">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr class="text-[10px] uppercase text-base-content/50">
+                                        <th>Include</th>
+                                        <th>Field</th>
+                                        <th>Friendly name</th>
+                                        <th>IDX</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="fld in dev.fields" :key="fld.field">
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" class="checkbox checkbox-sm checkbox-primary"
+                                                       x-model="fld.included"
+                                                       :disabled="!dev.allowed || !dev.paired"
+                                                       @change="onToggle(dev, fld)" />
+                                            </td>
+                                            <td class="font-mono text-xs" x-text="fld.field"></td>
+                                            <td>
+                                                <input type="text" class="input input-bordered input-xs w-full max-w-xs font-mono"
+                                                       x-model="fld.name"
+                                                       :disabled="!fld.included" />
+                                            </td>
+                                            <td class="font-mono text-xs" x-text="fld.idx == null ? '-' : fld.idx"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p x-show="dev.paired && (!dev.fields || !dev.fields.length)" class="text-xs text-base-content/50 italic">
+                        Paired, but no measurement fields yet. Scan again after pair, or re-pair.
+                    </p>
+                </div>
+            </section>
+        </template>
+    </main>
+
+    <dialog id="unsaved_changes_modal" class="modal modal-bottom sm:modal-middle backdrop-blur-sm z-[9999]">
+        <div class="modal-box border border-warning/40 bg-base-300 shadow-2xl">
+            <h3 class="font-bold text-lg text-warning tracking-wide">Unsaved changes</h3>
+            <p class="py-3 text-sm text-base-content/80">
+                HomeWizard include edits are not saved. Leave and discard them, or save first?
+            </p>
+            <div class="modal-action flex-wrap gap-2">
+                <button type="button" class="btn btn-ghost btn-sm" @click="cancelUnsavedLeave()">Cancel</button>
+                <button type="button" class="btn btn-outline btn-error btn-sm" @click="discardUnsavedLeave()">Discard</button>
+                <button type="button" class="btn btn-warning btn-sm" @click="saveUnsavedLeave()" :disabled="configReloading">
+                    <span x-show="!configReloading">Save</span>
+                    <span x-show="configReloading" x-cloak class="loading loading-spinner loading-xs"></span>
+                </button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button type="button" @click="cancelUnsavedLeave()">close</button></form>
+    </dialog>
+
+    <script src="/wanos-shell.js?v=27"></script>
+    <script src="/homewizard.js?v=4"></script>
+</body>
+</html>

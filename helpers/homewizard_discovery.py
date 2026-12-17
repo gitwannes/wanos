@@ -11,12 +11,24 @@ Requires:
   aiohttp (already in WanOS venv / requirements.txt)
   pip install zeroconf   (optional; mDNS scan - without it, scan uses --sweep)
 
+Use the WanOS venv (system python3.12 is wrong and lacks aiohttp):
+
+  cd ~/wanos
+  source wanos_venv/bin/activate
+  python helpers/homewizard_discovery.py scan
+
+Or without activate:
+
+  ~/wanos/wanos_venv/bin/python helpers/homewizard_discovery.py scan
+
 Note: PyPI packages that export HomeWizardEnergyV2 need Python >=3.12.
 This scout talks to Local API v2 over HTTPS with aiohttp so it works on Pi
 Python 3.9. Do not require python-homewizard-energy for this helper.
 
 Tokens are stored OUTSIDE the repo tree (default:
 ~/.config/wanos/homewizard_tokens.json). Do not commit tokens.
+
+Include UI (G17): /homewizardconfig.html (Admin System Commands -> HomeWizard).
 
 Examples (ASCII console):
   python helpers/homewizard_discovery.py scan
@@ -54,7 +66,11 @@ def _require_aiohttp() -> None:
         import aiohttp  # noqa: F401
     except ImportError as exc:
         raise SystemExit(
-            "aiohttp is not installed. Activate wanos_venv or: pip install aiohttp"
+            "aiohttp is not installed. Use the WanOS venv:\n"
+            "  cd ~/wanos && source wanos_venv/bin/activate\n"
+            "  python helpers/homewizard_discovery.py ...\n"
+            "Or: ~/wanos/wanos_venv/bin/python helpers/homewizard_discovery.py ...\n"
+            "Do not use bare python3.12 outside the venv."
         ) from exc
 
 

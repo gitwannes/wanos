@@ -224,7 +224,7 @@ async def handle_homewizard_toggled(event: Event, manager: Any) -> Tuple[bool, S
     if is_enabled and bridge is None:
         await manager.logger.warning(
             "🟡 [HomeWizard] Command rejected: bridge not loaded "
-            "(check config.yaml homewizard.device_map + sync)."
+            "(homewizard: missing from config, or bridge failed to start)."
         )
         ch, dom = AlertManager.process_alert(
             manager._state,

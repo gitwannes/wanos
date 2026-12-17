@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# --- file: waterlink_scout.py ---
+# --- file: helpers/waterlink_scout.py ---
 """
 WanOS Water-Link Standalone Scout
 =================================
@@ -8,10 +8,11 @@ Polls Mijn Water-Link digital-meter portal for one cumulative reading.
 Auth/client: integrations/waterlink_client.py (shared with G24 bridge).
 Config: config.yaml waterlink:  |  Secrets: .env WATERLINK_USER / WATERLINK_PASSWORD
 
-Usage:
-    python waterlink_scout.py
-    python waterlink_scout.py --debug
-    python waterlink_scout.py --meter-id 260202059
+Usage (from repo root, WanOS venv):
+
+    python helpers/waterlink_scout.py
+    python helpers/waterlink_scout.py --debug
+    python helpers/waterlink_scout.py --meter-id 260202059
 """
 
 from __future__ import annotations
@@ -24,6 +25,11 @@ import os
 import sys
 from pathlib import Path
 from typing import Any, Dict
+
+# Script lives under helpers/; integrations/ is at repo root.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import aiohttp
 import yaml
@@ -79,9 +85,11 @@ async def main() -> None:
         logger.setLevel(logging.DEBUG)
         logging.getLogger("waterlink.client").setLevel(logging.DEBUG)
 
-    base_dir = Path(__file__).resolve().parent
-    config_file = base_dir / args.config
-    env_file = base_dir / args.env
+    # Relative --config / --env resolve against repo root (not helpers/).
+    config_arg = Path(args.config)
+    env_arg = Path(args.env)
+    config_file = config_arg if config_arg.is_absolute() else _REPO_ROOT / config_arg
+    env_file = env_arg if env_arg.is_absolute() else _REPO_ROOT / env_arg
 
     try:
         cfg = load_wanos_config(config_file, env_file)

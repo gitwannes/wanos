@@ -5,7 +5,7 @@ Mijn Water-Link portal (`portaaldigitalemeters.water-link.be`) cumulative water 
 
 | Ship | Status |
 |---|---|
-| **G23** scout | **Done 2026-11-04** — standalone `waterlink_scout.py` |
+| **G23** scout | **Done 2026-11-04** — standalone `helpers/waterlink_scout.py` |
 | **G24** WanOS bridge | **Done 2026-11-05** — poll / ingest / Admin (Pi smoke OK) |
 
 ## Bridge (G24)
@@ -32,14 +32,14 @@ Telemetry-only portal poll into WanOS. **No C18** (no outbound commands).
 
 **Out of scope:** replacing pulse meters `11002`/`11003`; billing/invoices; portal chart APIs; G6 scoped-reload checkbox.
 
-## Scout (`waterlink_scout.py`)
+## Scout (`helpers/waterlink_scout.py`)
 
 One-shot read of cumulative m³ for the configured meter. Does **not** ingest into WanOS.
 
 ```bash
-python waterlink_scout.py
-python waterlink_scout.py --debug
-python waterlink_scout.py --meter-id <serial>
+python helpers/waterlink_scout.py
+python helpers/waterlink_scout.py --debug
+python helpers/waterlink_scout.py --meter-id <serial>
 ```
 
 **Auth:** OIDC **authorization_code + PKCE S256** against SAP CIAM. Loads public `clientId` / `authority` from `GET /api/config`, opens authorize, POSTs SAP `#logOnForm` (`j_username` / `j_password`), exchanges `code` + `code_verifier` for Bearer. Resource Owner Password is **not** allowed for this SPA client.

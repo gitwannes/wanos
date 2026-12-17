@@ -243,16 +243,21 @@ def enrich_from_configs(root: Path) -> Tuple[Dict[int, Dict[str, Any]], Set[str]
         for idx, node in lg.items():
             name = node.get("name") if isinstance(node, dict) else None
             put(idx, name=name or "LG TV", dtype="switch", origin="lg")
-    hw = (cfg.get("homewizard") or {}).get("device_map") or {}
-    if isinstance(hw, dict):
-        for idx, node in hw.items():
-            if not isinstance(node, dict):
-                continue
-            name = node.get("name")
-            dtype = str(node.get("type") or "sensor").strip().lower()
-            if dtype not in ("power", "energy", "fluid", "sensor"):
-                dtype = "sensor"
-            put(idx, name=name, dtype=dtype, origin="homewizard")
+    # HomeWizard include file is UI-owned (G17), same pattern as Shelly.
+    hw_doc = load_yaml(root / "config_homewizard.auto.yaml") or {}
+    hw_root = hw_doc.get("homewizard") if isinstance(hw_doc, dict) else None
+    if not isinstance(hw_root, dict):
+        hw_root = {}
+    if isinstance(hw_root.get("devices"), dict):
+        from integrations.homewizard_map import iter_included
+
+        for row in iter_included(hw_root):
+            put(
+                row.get("idx"),
+                name=row.get("name"),
+                dtype=str(row.get("type") or "sensor"),
+                origin="homewizard",
+            )
     wl = cfg.get("waterlink") or {}
     if isinstance(wl, dict) and wl.get("idx") is not None:
         put(
