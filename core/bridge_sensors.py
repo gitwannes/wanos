@@ -1,8 +1,13 @@
 # --- file: core/bridge_sensors.py ---
-"""Allowlisted WanOS sensors exposed to the Power dashboard bridge (W2)."""
+"""Allowlisted WanOS sensors exposed to the Power dashboard bridge (W2 + G28 power meters)."""
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
+import sqlite3
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+# Sauna pulse energy idx — not an instantaneous W catalog row (G28 / Homepower W4).
+_EXCLUDE_POWER_IDXS = frozenset({11001})
 
 from core.well_known_entities import (
     ENTITY_COLD_WATER,

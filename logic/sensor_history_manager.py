@@ -646,6 +646,26 @@ class SensorHistoryManager:
         self.sm._state.metrics.water_cold_today_l = float(cold.get("today") or 0.0)
         self.sm._state.metrics.water_hot_today_l = float(hot.get("today") or 0.0)
 
+    def samples_in_range(self, idx: int, from_unix: int, to_unix: int) -> List[Tuple[int, float]]:
+        """Hi-res (ts, value) rows for idx with from_unix <= ts < to_unix (G28 bridge)."""
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cur = conn.execute(
+                """SELECT ts, value FROM sensor_samples
+                   WHERE idx = ? AND ts >= ? AND ts < ?
+                   ORDER BY ts ASC""",
+                (int(idx), int(from_unix), int(to_unix)),
+            )
+            out: List[Tuple[int, float]] = []
+            for ts, value in cur.fetchall():
+                try:
+                    out.append((int(ts), float(value)))
+                except (TypeError, ValueError):
+                    continue
+            return out
+        finally:
+            conn.close()
+
     def last_seen_unix(self, idx: int) -> Optional[int]:
         """Last ingest time for a tracked idx (RAM runtime; None until first sample this boot)."""
         try:

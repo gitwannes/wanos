@@ -1947,6 +1947,61 @@ async def bridge_sensors(req: Request) -> Any:
     return {"ok": True, "sensors": sensors}
 
 
+@app.get("/api/bridge/power-meters")
+async def bridge_power_meters(req: Request) -> Any:
+    """G28: typed instantaneous-W catalog for Homepower W4. Role: bridge or admin."""
+    if not _bridge_role_ok(getattr(req.state, "role", None)):
+        return JSONResponse(status_code=403, content={"error": "Forbidden: bridge privileges required."})
+    from core.bridge_power import list_bridge_power_meters
+
+    try:
+        snap = state_manager.get_state_snapshot()
+        last_seen_fn = None
+        hist = getattr(state_manager, "sensor_history", None)
+        if hist is not None and hasattr(hist, "last_seen_unix"):
+            last_seen_fn = hist.last_seen_unix
+        meters = list_bridge_power_meters(
+            device_metadata=snap.device_metadata or {},
+            devices=snap.devices or {},
+            # idx -> entity_id: StateManager.ensure_entity_id (there is no entity_id_for_idx).
+            entity_id_for_idx=state_manager.ensure_entity_id,
+            last_seen_unix=last_seen_fn,
+        )
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(exc)})
+    return {"ok": True, "meters": meters}
+
+
+@app.get("/api/bridge/power-meters/samples")
+async def bridge_power_meter_samples(
+    req: Request,
+    entity_id: str = "",
+    from_unix: int = 0,
+    to_unix: int = 0,
+) -> Any:
+    """G28: hi-res W samples for one catalog meter in [from_unix, to_unix)."""
+    if not _bridge_role_ok(getattr(req.state, "role", None)):
+        return JSONResponse(status_code=403, content={"error": "Forbidden: bridge privileges required."})
+    from core.bridge_power import parse_sample_window, samples_payload
+
+    start, end, err = parse_sample_window(from_unix, to_unix)
+    if err or start is None or end is None:
+        return JSONResponse(status_code=400, content={"ok": False, "error": err or "Bad window."})
+    hist = getattr(state_manager, "sensor_history", None)
+    if hist is None or not hasattr(hist, "samples_in_range"):
+        return JSONResponse(status_code=503, content={"ok": False, "error": "Sensor history unavailable."})
+    payload = samples_payload(
+        entity_id=entity_id,
+        resolve_idx=state_manager.resolve_entity_id,
+        samples_in_range=hist.samples_in_range,
+        from_unix=start,
+        to_unix=end,
+    )
+    if not payload.get("ok"):
+        return JSONResponse(status_code=400, content=payload)
+    return payload
+
+
 @app.get("/api/bridge/api-key/status")
 async def bridge_api_key_status(req: Request) -> Any:
     """Admin: whether a Power bridge API key hash is stored."""

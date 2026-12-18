@@ -199,7 +199,7 @@ All routes require admin authentication.
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/api/history/sensors` | List trackable IDXs, labels, series kinds |
-| `GET` | `/api/history/{idx}?range=day\|month\|year` | Chart series for selected range. **`range=day` (C16 ✅):** full **`hires_days`** buffer (FE applies 24 h viewport). Day responses may include `retention_days` / `default_window_hours` / `climate_max_interval_secs` / **`climate_sample_interval_secs`** (FE gap-break = **3 × sample interval** — break only when more than 2 samples are missing; OWM = poll interval, else history max-interval). |
+| `GET` | `/api/history/{idx}?range=day\|month\|year` | Chart series for selected range. **`range=day` (C16 ✅):** full **`hires_days`** buffer (FE applies 24 h viewport). Day responses may include `retention_days` / `default_window_hours` / `climate_max_interval_secs` / **`climate_sample_interval_secs`** (FE gap-break = **3 × sample interval** — break only when more than 2 samples are missing; OWM = poll interval, else history max-interval). Homepower **W4** / **G28** does **not** use this admin route; it reads `GET /api/bridge/power-meters/samples` ([`integration_power_bridge.md`](integration_power_bridge.md)). |
 | `GET` | `/api/history/{idx}/summary` | today / month / year / total |
 | `GET` | `/api/history/sessions?type=sauna\|ir&limit=&offset=` | Paginated session history |
 | `DELETE` | `/api/history/sessions/{sauna\|ir}/{session_id}` | Admin: delete one session row |

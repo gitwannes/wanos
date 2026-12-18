@@ -1,7 +1,7 @@
 # --- file: docs/integration_power_bridge.md ---
-# Power dashboard bridge (W2)
+# Power dashboard bridge (W2 + G28)
 
-**Status:** shipped **2026-11-06** (homepower_dashboard **W2** Done).
+**Status:** **W2** shipped **2026-11-06**. **G28** catalog + window samples shipped **2026-12-18** (Homepower **W4**).
 
 Machine-to-machine link so **homepower_dashboard** can read selected WanOS sensors (display only). API key design is shared with future **W1** (Power → WanOS).
 
@@ -32,6 +32,8 @@ Do not use Admin PIN for Power.
 |---|---|---|---|
 | GET | `/api/bridge/probe` | bridge, admin | Connectivity |
 | GET | `/api/bridge/sensors` | bridge, admin | Allowlist + live values + `updated_unix` |
+| GET | `/api/bridge/power-meters` | bridge, admin | **G28** typed instantaneous-W catalog |
+| GET | `/api/bridge/power-meters/samples` | bridge, admin | **G28** hi-res W samples (`entity_id`, `from_unix`, `to_unix`) |
 | GET | `/api/bridge/api-key/status` | admin | Hash configured? |
 | POST | `/api/bridge/api-key/generate` | admin | New key (plaintext once) |
 
@@ -49,6 +51,32 @@ Each allowlisted sensor that is present:
 | `available` | true when value is non-null |
 | `updated_unix` | Last update epoch: waters = `sensor_history` last ingest; ambient = `owm_last_poll_unix` (may be null until first sample) |
 
+### G28 power-meter catalog
+
+`GET /api/bridge/power-meters` returns `{ok, meters:[...]}`. Each row:
+
+| Field | Meaning |
+|---|---|
+| `entity_id` | Stable FK (`sensor.power.shelly.*`, `sensor.power.homewizard.*`, `sensor.power.<slug>`) |
+| `kind` | `power_shelly` / `power_homewizard` / `power_zwave` |
+| `unit` | `W` |
+| `name` | WanOS display name |
+| `value` | Live W (or null) |
+| `available` | true when value is non-null |
+| `updated_unix` | Last history ingest for that idx |
+
+Excluded: water, host gauges, energy counters, sauna pulse `11001`.
+
+### G28 window samples
+
+`GET /api/bridge/power-meters/samples?entity_id=&from_unix=&to_unix=`
+
+- Window is Unix seconds, **inclusive start, exclusive end**.
+- Max span **8 days** (covers the 7-day hi-res buffer).
+- Reads `sensor_samples` only (not hourly/daily rollups).
+- Response: `{ok, entity_id, idx, from_unix, to_unix, samples:[{ts, w}], truncated}`.
+- Homepower computes the night median; WanOS does not own standby math.
+
 ## Allowlist (entity_id)
 
 | entity_id | kind | unit |
@@ -62,6 +90,7 @@ Each allowlisted sensor that is present:
 
 - `core/bridge_api_key.py`
 - `core/bridge_sensors.py`
-- `logic/sensor_history_manager.py` (`last_seen_unix`)
+- `core/bridge_power.py` (G28 catalog + samples)
+- `logic/sensor_history_manager.py` (`last_seen_unix`, `samples_in_range`)
 - `main.py` (middleware + routes)
 - Admin UI: `frontend/admin.html` / `app.js`

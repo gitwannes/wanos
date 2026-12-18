@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** ✅ **Done 2026-12-17** HomeWizard map UI; **G17b** ✅ **Done 2026-12-17** Energy Socket v1 telemetry; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md).
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** ✅ **Done 2026-12-17** HomeWizard map UI; **G17b** ✅ **Done 2026-12-17** Energy Socket v1 telemetry; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md); **G28 ✅ Done 2026-12-18** — Power bridge catalog + window samples for Homepower **W4**; product [`integration_power_bridge.md`](../integration_power_bridge.md).
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** LG TV skins cancelled **2026-12-16**. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9 / G11 / G13** vendor bridges; **G12** cancelled; **G16** ✅).
 
@@ -40,6 +40,7 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G25 — Stuck re-enable** | bugfix: HomeWizard + Water-Link Admin switch stays disabled after auto-kill |
 | **G26 — Nightly re-enable** | ❌ **Cancelled 2026-11-30** — no 01:30 retry, no badge |
 | **G27 — Shelly Gen2+** | ✅ **Done 2026-12-16** — include page + reopen History dynamic meta; product [`integration_shelly.md`](../integration_shelly.md) |
+| **G28 — Power bridge catalog** | ✅ **Done 2026-12-18** — typed W catalog + window samples for Homepower **W4**. Product [`integration_power_bridge.md`](../integration_power_bridge.md). |
 | **G16 — LG webOS TV** | ✅ **Done 2026-08-27** — power + Blockly apps; product [`integration_lg.md`](../integration_lg.md) |
 | **G15 — Evening twilight cross-day** | ✅ **Done 2026-08-22** — twilight guards + OWM rollover + sweeper/timer hardening; **C27** + Admin timeline in same ship |
 
@@ -1537,3 +1538,35 @@ Contract, health, History patterns: [`integration_shelly.md`](../integration_she
 - [x] Last DoD (second close): product [`integration_shelly.md`](../integration_shelly.md) + [`sensor_history.md`](../sensor_history.md) + this phase + pipeline — **2026-12-16**
 
 ---
+
+## G28 — Power bridge: W catalog + window samples (Homepower W4) ✅ Done
+
+**Letter:** **G28**. **Done** 2026-12-18. Size **mid**.  
+**Product:** [`docs/integration_power_bridge.md`](../integration_power_bridge.md)  
+**Cross-repo:** WanOS **G28** ↔ Homepower **W4** (Done same day). Homepower detail: sibling clone `homepower_dashboard/docs/todo/phaseW-wanos.md` § **W4**.
+
+### Operator request (verbatim, 2026-12-18)
+
+> wanos G28 is ok - make sure cross-repo phase tags are present and that both are linked and will be coded in 1 run
+> after full kickoff lock we are going to implement, so top of pipeline
+
+Prior Homepower **W4** verbatim (2026-12-16) lives in Homepower `docs/todo/phaseW-wanos.md` § W4.
+
+### Scope (this repo)
+
+- Typed **instantaneous W** catalog on role `bridge` (not every entity; not admin `/api/history/{idx}`).
+- Bridge GET of `(ts, W)` samples for a catalog `entity_id` in `[from, to]`.
+- Keep existing W2 water/ambient allowlist rows.
+- Product doc `docs/integration_power_bridge.md` on the implement run.
+- **Out:** sauna state / W-budget cap write (Homepower **W3**); Homepower residual math / Standby page (Homepower **W4**).
+
+### Kickoff alignment
+
+Homepower **W4** kickoff locks 2026-12-18 (K1–K13) are the contract. **G28** implements the WanOS half of **K1** / **K4**. Residual median, flags, derived store, and `standby.php` stay Homepower.
+
+**Shipped 2026-12-18:** `GET /api/bridge/power-meters` and `GET /api/bridge/power-meters/samples`. Homepower DS723 `-daily` pull `last_pull_ok=1` at 20:32:51.
+
+- [x] Last DoD: product [`integration_power_bridge.md`](../integration_power_bridge.md) + [`reference.md`](../reference.md) + this phase + pipeline — **2026-12-18**
+
+---
+

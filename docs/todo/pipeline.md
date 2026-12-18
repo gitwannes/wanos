@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-17 (**G17** + **G17b** Done — HomeWizard include + Energy Socket v1 telemetry)
+**Last updated:** 2026-12-18 (**G28** Done — Power bridge catalog + window samples; ↔ Homepower **W4**)
 
 ---
 
@@ -120,6 +120,7 @@ When a phase finishes: Sequence → **Done**; trim Sequence only.
 | **G12** | Cancelled **2026-12-16** — native SMA in WanOS superseded by Homepower **W1** (Power → WanOS) — [`phaseG-integrations.md`](phaseG-integrations.md) § G12 |
 | **G17** | HomeWizard Shelly-style include (`config_homewizard.auto.yaml`) — **Done 2026-12-17** — [`phaseG-integrations.md`](phaseG-integrations.md) § G17 · [`../integration_homewizard.md`](../integration_homewizard.md) |
 | **G17b** | HomeWizard Energy Socket v1 telemetry (`api: v1`, no switching) — **Done 2026-12-17** — [`phaseG-integrations.md`](phaseG-integrations.md) § G17b · [`../integration_homewizard.md`](../integration_homewizard.md) |
+| **G28** | Power bridge: typed W catalog + window samples for Homepower **W4** — **Done 2026-12-18** (DS723 Homepower pull ok) — [`phaseG-integrations.md`](phaseG-integrations.md) § G28 · [`../integration_power_bridge.md`](../integration_power_bridge.md) |
 
 ---
 
@@ -177,7 +178,7 @@ All open items. **Detail** = phase file section.
 45  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 ```
 
-Near-term Sequence: bugfixes (**G2** head) → **G19** → **P6**. Parallel: **Ops7** · **L2**. **G6** later adds Shelly+HomeWizard scoped reload.
+Near-term Sequence: bugfixes (**G2**) → **G19** → **P6**. Parallel: **Ops7** · **L2**. **G6** later adds Shelly+HomeWizard scoped reload. Done **G28** ↔ Homepower **W4**.
 
 ---
 
