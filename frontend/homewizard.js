@@ -4,6 +4,7 @@
  * HomeWizard include page (G17 + G17b). Scan does not save.
  * Pair: v2 = button + token; v1 Energy Socket = Local API /api probe (no token).
  * Save writes config_homewizard.auto.yaml, then full CONFIG_RELOAD.
+ * G29: uncheck is staged; Save drops idx, name, and History.
  * @returns {object}
  */
 function homewizardApp() {
@@ -316,9 +317,19 @@ function homewizardApp() {
          * @param {object} dev
          * @param {object} fld
          */
-        onToggle(dev, fld) {
-            if (fld.included && !String(fld.name || "").trim()) {
-                fld.name = this.deviceTitle(dev) + " " + (fld.label || fld.field);
+        async onToggle(dev, fld) {
+            if (fld.included) {
+                if (!String(fld.name || "").trim()) {
+                    fld.name = this.deviceTitle(dev) + " " + (fld.label || fld.field);
+                }
+                return;
+            }
+            const guard = window.WanOSIncludeUncheck;
+            const ok = guard
+                ? await guard.guardUncheck(fld.idx, fld.name, this._token())
+                : true;
+            if (!ok) {
+                fld.included = true;
             }
         },
 
@@ -332,7 +343,10 @@ function homewizardApp() {
                 if (!fresh) continue;
                 for (const fld of dev.fields || []) {
                     const freshFld = (fresh.fields || []).find((row) => row.field === fld.field);
-                    if (freshFld) fld.idx = freshFld.idx == null ? null : freshFld.idx;
+                    if (freshFld) {
+                        fld.idx = freshFld.idx == null ? null : freshFld.idx;
+                        if (!fld.included) fld.name = "";
+                    }
                 }
             }
         },
@@ -481,6 +495,12 @@ function homewizardApp() {
                     baselineFp = this._reloadAlertFingerprint((st.system && st.system.system_alert_msgs) || []);
                 }
             } catch (e) { /* baseline stays empty */ }
+            const droppedIdxs = [];
+            for (const dev of this.devices) {
+                for (const fld of dev.fields || []) {
+                    if (!fld.included && fld.idx != null) droppedIdxs.push(fld.idx);
+                }
+            }
             try {
                 const res = await fetch("/api/homewizard/config", {
                     method: "POST",
@@ -496,6 +516,9 @@ function homewizardApp() {
                 }
                 const saved = await res.json().catch(() => ({}));
                 this._copyIdx(saved.devices || []);
+                if (window.WanOSIncludeUncheck) {
+                    window.WanOSIncludeUncheck.dropFavorites(droppedIdxs);
+                }
                 const reloadRes = await fetch("/api/event", {
                     method: "POST",
                     headers: {

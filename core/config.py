@@ -635,7 +635,7 @@ class HomeWizardMetricNode(BaseModel):
 
 
 class HomeWizardFieldNode(BaseModel):
-    """One optional measurement field on a HomeWizard host (G17). Idx sticks after untick."""
+    """One optional measurement field on a HomeWizard host (G17). G29 drops idx on untick+Save."""
     model_config = ConfigDict(extra="ignore")
     name: str = ""
     type: str = "sensor"  # power | energy | fluid | sensor
@@ -683,7 +683,7 @@ class WaterLinkConfig(BaseModel):
 
 
 class ShellySignalNode(BaseModel):
-    """One optional signal on a Shelly switch channel (G27). Idx sticks after untick."""
+    """One optional signal on a Shelly switch channel (G27). G29 drops idx on untick+Save."""
     model_config = ConfigDict(extra="ignore")
     name: str = ""
     included: bool = False

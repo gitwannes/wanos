@@ -31,16 +31,16 @@
 
     /** B10G: per-page deploy version (admin-only badge in titleBlock). */
     const PAGE_VERSIONS = {
-        admin: 23,
-        explorer: 26,
-        commander: 20,
-        history: 23,
-        blocky: 29,
-        hiddendevices: 14,
-        lightingautooff: 12,
-        zwave: 13,
-        shelly: 1,
-        homewizard: 4
+        admin: 24,
+        explorer: 27,
+        commander: 21,
+        history: 24,
+        blocky: 30,
+        hiddendevices: 15,
+        lightingautooff: 13,
+        zwave: 14,
+        shelly: 2,
+        homewizard: 5
     };
 
     /** B10G: exact AlertManager-stored strings for reload suppress (T4 C). */

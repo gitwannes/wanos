@@ -8,6 +8,7 @@ Local API poll bridge for **P1 Meter**, **PV / kWh meters**, and **Energy Socket
 | **G10** bridge | **Done 2026-09-10** — P1 + PV poll / health |
 | **G17** include UI | **Done 2026-12-17** — Shelly-style map page + `config_homewizard.auto.yaml` |
 | **G17b** sockets | **Done 2026-12-17** — Energy Socket v1 Local API telemetry (no switching) |
+| **G29** uninclude | Untick + Save removes the row from Explorer, including Hidden devices ON |
 
 ## Config
 
@@ -32,8 +33,10 @@ Sync: **MirrorExclude** + **StatsRepoPull** for `config_homewizard.auto.yaml` (s
 | Scan subnet | Probes Pi /24 for API **v2** then **v1** (3 s timeout; scout-aligned). |
 | Pair (v2) | Button-press on device; `POST /api/user`; pass/fail; token saved |
 | Pair (v1) | Energy Socket: HTTP probe `/api` and/or `/api/v1/data` (Local API already on in app). No token. Persist `api: v1` on the device slot. |
-| Tick fields | Friendly name required; idxs in **81000–81999**; untick keeps idx. Sockets: all numeric keys from `/api/v1/data`. |
-| Save | Writes auto.yaml, then **full** `CONFIG_RELOAD` (scoped reload → **G6**) |
+| Tick fields | Friendly name required; idxs in **81000–81999**. Untick is staged until Save. |
+| Untick + Save | **G29:** drops idx and `entity_id`, clears the friendly name, deletes History, and removes hide / `tracked_entities` / RO / auto-off / product-type / favorites leftovers. Explorer, including Hidden devices ON, no longer lists the row. Re-tick before Save restores. Re-tick after Save gets the lowest free idx and a new `entity_id`. |
+| Checkbox blocks | Uncheck is refused while an automation rule (including disabled) uses the device, while it is a key or value in `hardware_links.power_meters`, or while it is an included G28 W meter Homepower may pull. Several reasons share one modal. History modal only after every block is clear; OK stages, Cancel keeps included. |
+| Save | Writes auto.yaml, then **full** `CONFIG_RELOAD` (scoped reload → **G6**). Boot and full reload repair an already-unincluded leftover, including leftover History. |
 
 Scan does not save. Includable: P1 (`HWE-P1*`), kWh / PV (`HWE-KWH*`, `SDM230*`, `SDM630*`), Energy Sockets (`HWE-SKT*`, G17b). v2 hosts need a token for measurement fields; v1 hosts use Local API (no token).
 
@@ -67,7 +70,7 @@ If `config.yaml` still has `homewizard.device_map` and the auto file has no devi
 
 ### WLW nginx
 
-Public WLW host needs `location =` for `/homewizardconfig.html` and `/homewizard.js` in be90 `helpers/bootstrap/wlw.nginx.gw.inc` (same pattern as Shelly). Direct `app.wanos.be` does not.
+Public WLW host needs `location =` for `/homewizardconfig.html`, `/homewizard.js`, and `/include-uncheck.js` in be90 `helpers/bootstrap/wlw.nginx.gw.inc` (same pattern as Shelly). Without `/include-uncheck.js` the page can load and skip the **G29** checkbox guard. Direct `app.wanos.be` does not need these exact locations.
 
 ## IDX band
 
@@ -81,6 +84,6 @@ Entity prefixes: `sensor.power.homewizard.<slug>`, `sensor.energy.homewizard.<sl
 
 - Sauna-circuit pulse meter `11001` stays **Sauna kWh meter** — not whole-house. Whole-house → P1.
 - Energy Socket **switching** not triaged. History series config → phase **P1**. Scoped reload → **G6**.
-- Delivery: [`docs/todo/phaseG-integrations.md`](todo/phaseG-integrations.md) § G17 / G17b (Done).
+- Delivery: [`docs/todo/phaseG-integrations.md`](todo/phaseG-integrations.md) § G17 / G17b (Done) · § G29.
 - Playbook: [`docs/integration-playbook.md`](integration-playbook.md).
 - Sensor history: [`docs/sensor_history.md`](sensor_history.md) §3 / §17.

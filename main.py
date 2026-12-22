@@ -674,6 +674,25 @@ class HomeWizardPairRequest(BaseModel):
     host: str
 
 
+class IncludeUncheckRequest(BaseModel):
+    idx: int
+    name: str = ""
+
+
+@app.post("/api/include/uncheck-preview")
+async def include_uncheck_preview(request: IncludeUncheckRequest, req: Request):
+    """G29: checkbox-click blocks and History oldest timestamp. Does not uncheck."""
+    if getattr(req.state, "role", None) != "admin":
+        return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
+    from core.include_remove import preview_uncheck
+
+    try:
+        return preview_uncheck(state_manager, int(request.idx), request.name or "")
+    except Exception as exc:
+        logger.error(f"G29 uncheck preview failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Uncheck preview failed."})
+
+
 @app.post("/api/config/zwave")
 async def update_zwave_config(request: ZwaveConfigRequest, req: Request):
     """Directly injects the YAML payload from the UI into the local server file."""
@@ -687,10 +706,28 @@ async def update_zwave_config(request: ZwaveConfigRequest, req: Request):
         logger.error(f"Invalid YAML payload received: {e}")
         return JSONResponse(status_code=400, content={"error": "Invalid YAML format."})
 
+    from core.include_remove import (
+        assert_idxs_removable,
+        cleanup_removed_idxs,
+        zwave_idxs_from_yaml,
+    )
+
+    file_path = os.path.join(os.path.dirname(__file__), "config_zwave.auto.yaml")
+    old_text = ""
+    if os.path.isfile(file_path):
+        with open(file_path, "r", encoding="utf-8") as f:
+            old_text = f.read()
     try:
-        file_path = os.path.join(os.path.dirname(__file__), "config_zwave.auto.yaml")
+        removed = sorted(zwave_idxs_from_yaml(old_text) - zwave_idxs_from_yaml(request.yaml_content))
+        assert_idxs_removable(state_manager, removed)
+    except ValueError as exc:
+        return JSONResponse(status_code=409, content={"error": str(exc)})
+
+    try:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(request.yaml_content)
+        if removed:
+            cleanup_removed_idxs(state_manager, removed)
         return {"status": "Success", "message": "Z-Wave configuration written to disk."}
     except Exception as e:
         logger.error(f"Failed to write Z-Wave config from UI: {e}")
@@ -755,11 +792,23 @@ async def save_shelly_config(request: ShellySaveRequest, req: Request):
 
     live = getattr(state_manager, "_config", None)
     existing = getattr(live, "shelly", None) if live is not None else getattr(config, "shelly", None)
+    from core.include_remove import (
+        assert_idxs_removable,
+        cleanup_removed_idxs,
+        included_shelly_idxs,
+    )
     try:
+        old_idxs = included_shelly_idxs(existing)
         tree = build_saved_tree(existing, request.devices)
+        new_idxs = included_shelly_idxs(tree)
+        removed = sorted(old_idxs - new_idxs)
+        assert_idxs_removable(state_manager, removed)
         write_shelly_file(tree)
+        if removed:
+            cleanup_removed_idxs(state_manager, removed)
     except ValueError as exc:
-        return JSONResponse(status_code=400, content={"error": str(exc)})
+        status = 409 if str(exc).startswith("Cannot remove ") else 400
+        return JSONResponse(status_code=status, content={"error": str(exc)})
     except Exception as exc:
         logger.error(f"[Shelly] save failed: {exc}")
         return JSONResponse(status_code=500, content={"error": "Failed to save Shelly configuration."})
@@ -855,11 +904,23 @@ async def save_homewizard_config(request: HomeWizardSaveRequest, req: Request):
 
     live = getattr(state_manager, "_config", None)
     existing = getattr(live, "homewizard", None) if live is not None else getattr(config, "homewizard", None)
+    from core.include_remove import (
+        assert_idxs_removable,
+        cleanup_removed_idxs,
+        included_homewizard_idxs,
+    )
     try:
+        old_idxs = included_homewizard_idxs(existing)
         tree = build_saved_tree(existing, request.devices)
+        new_idxs = included_homewizard_idxs(tree)
+        removed = sorted(old_idxs - new_idxs)
+        assert_idxs_removable(state_manager, removed)
         write_homewizard_file(tree)
+        if removed:
+            cleanup_removed_idxs(state_manager, removed)
     except ValueError as exc:
-        return JSONResponse(status_code=400, content={"error": str(exc)})
+        status = 409 if str(exc).startswith("Cannot remove ") else 400
+        return JSONResponse(status_code=status, content={"error": str(exc)})
     except Exception as exc:
         logger.error(f"[HomeWizard] save failed: {exc}")
         return JSONResponse(status_code=500, content={"error": "Failed to save HomeWizard configuration."})

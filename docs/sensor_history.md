@@ -63,7 +63,7 @@ Z-Wave power IDXs (`74001`, `74003`) include **integrated kWh** in summary tiles
 | IDX | Name | Kind | History series |
 |-----|------|------|----------------|
 | `11001` | Sauna kWh meter | Energy pulse (1 pulse = 1 Wh) | Instant W (from Δt at sample points) + Wh consumption buckets |
-| `81000`–`81999` | HomeWizard P1 / kWh (G17 map) | Absolute kWh / W / gas m³ + gauges | Kind/unit from include map via `_dynamic_meta`. Power: 60 s W; energy/gas: absolute deltas; V/A/Hz/…: **host** gauges @ 60 s |
+| `81000`–`81999` | HomeWizard P1 / kWh / Energy Socket (G17 / G17b map) | Absolute kWh / W / gas m³ + gauges | Kind/unit from include map via `_dynamic_meta`. Power: 60 s W; energy/gas: absolute deltas; V/A/Hz/…: **host** gauges @ 60 s. **G29:** untick + Save deletes that idx’s History |
 | `82001` | Water-Link portal | Absolute cumulative m³ (G24) | Absolute counter deltas (`note_absolute_fluid`); History charts = month daily + year monthly consumption bars (no day chart); same path as P1 gas `81013` |
 | `83000`–`83999` | Shelly Gen2+ (G27) | Map-driven power / energy / host gauges | Not in `SENSOR_META`. Kind/unit from include map via `_dynamic_meta` / `_series_meta`. Power matches P1 tiles+charts; energy = kWh consumption; V/A/Hz/°C = host gauges |
 | `74001` | PC power | Z-Wave Power (W) | Instant W + daily min/avg/max W |
@@ -410,7 +410,7 @@ Same retention as actuators. Motion `75xxx` stays **soft-hidden** by default (Z-
 
 **Not recorded (live only):** `22007` / `22008` Host Load Average (5m / 15m) — omitted from `HOST_HISTORY_IDXS` (**C22** ✅).
 
-Ingested from `HUB_STATE_CHANGED` (health_monitor ~60s; Z-Wave voltage) for `HOST_HISTORY_IDXS`, from `HOMEWIZARD_METRIC` (`type: sensor`) for HomeWizard gauges, and from `SHELLY_METRIC` for Shelly host signals. Charts: day line + month/year min/max (same shape as power). Visibility follows `deviceexplorer_hide` / Hidden toggle (same as Device Explorer; hide list lives in `automations.auto.yaml`). HomeWizard gauges must also appear in `history.tracked_entities` so they show in the History list. Map-driven Shelly idxs resolve kind/unit through `_series_meta` for list, summary, and series APIs (not `SENSOR_META` alone).
+Ingested from `HUB_STATE_CHANGED` (health_monitor ~60s; Z-Wave voltage) for `HOST_HISTORY_IDXS`, from `HOMEWIZARD_METRIC` (`type: sensor`) for HomeWizard gauges, and from `SHELLY_METRIC` for Shelly host signals. Charts: day line + month/year min/max (same shape as power). Visibility follows `deviceexplorer_hide` / Hidden toggle (same as Device Explorer; hide list lives in `automations.auto.yaml`). HomeWizard gauges must also appear in `history.tracked_entities` so they show in the History list. Map-driven Shelly idxs resolve kind/unit through `_series_meta` for list, summary, and series APIs (not `SENSOR_META` alone). **G29:** untick + Save on the HomeWizard, Shelly, or Z-Wave include page deletes that idx’s sensor History and actuator `device_events` / hourly / daily rows, and drops the `entity_id` from `history.tracked_entities`.
 
 ### Y-axis labels (History charts)
 

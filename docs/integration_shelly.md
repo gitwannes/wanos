@@ -18,14 +18,14 @@ UI-owned file `config_shelly.auto.yaml` (not `config.yaml`). The include page wr
 | Host | Last scan refreshes the IP. The id does not change |
 | Signals | Optional, each with a friendly name: relay (`output`), power (`apower`, W), energy (`aenergy.total`, Wh), voltage, frequency, current, temperature (`tC`) |
 | `ret_aenergy` | Not offered |
-| Idx | One per signal, band **83000–83999**. Untick stops samples and keeps the idx. A new idx only when that signal has never been included |
+| Idx | One per signal, band **83000–83999**. **G29:** untick + Save drops the idx and friendly name. Re-tick gets the lowest free idx and a new `entity_id`. |
 | `poll_secs` | Default **60**. Status reconcile interval |
 
 Included relays are commandable by default. Mark read-only on **Hidden devices** (`device_switch_readonly`, **D3** Done) to ban WanOS outbound switch; telemetry and inbound button/app status still update. `SHELLY_METRIC` Event Received logs at DEBUG.
 
 ## Include page
 
-`/shellyconfig.html` plus `/shelly.js`. Scan does not save. Save writes the YAML, then posts `CONFIG_RELOAD_REQUESTED` (full reload, no G6 scope).
+`/shellyconfig.html` plus `/shelly.js`. Scan does not save. Save writes the YAML, then posts `CONFIG_RELOAD_REQUESTED` (full reload, no G6 scope). **G29:** checkbox click blocks automation use, `hardware_links.power_meters`, and included G28 W meters; History modal stages the uncheck; Save removes the signal from Explorer, including Hidden devices ON.
 
 The banner, in order:
 
@@ -35,7 +35,7 @@ The banner, in order:
 
 `GET /api/state` does not show the reload alert until the reload handler finishes. A full reload often passes that 15 s limit, so the third line is the usual one. The file is already written when line 2 appears.
 
-The public WLW host does not proxy every WanOS path. `/shellyconfig.html` and `/shelly.js` need their own `location =` in be90webserver `helpers/bootstrap/wlw.nginx.gw.inc`. `/api/` is already a prefix. Without those two locations the portal returns 404. Direct `app.wanos.be` does not.
+The public WLW host does not proxy every WanOS path. `/shellyconfig.html`, `/shelly.js`, and `/include-uncheck.js` need their own `location =` in be90webserver `helpers/bootstrap/wlw.nginx.gw.inc`. `/api/` is already a prefix. Without the page locations the portal returns 404. Without `/include-uncheck.js` the page can load and skip the **G29** checkbox guard. Direct `app.wanos.be` does not.
 
 ## Transport
 
@@ -62,7 +62,7 @@ Poll staleness, not a 2 s socket probe. The integration is connected when **any*
 | Energy | Wh | `sensor.energy.shelly.<slug>` | kWh in the UI (`Wh / 1000`). History consumption is counter deltas. The value passed into `note_absolute_energy_kwh` is `Wh / 1000` because that function multiplies by 1000. Day W line appears only after enough Wh accrues for a derived sample (`kwh_step_wh`) |
 | Voltage, frequency, current, temperature | native unit | `sensor.shelly.<slug>` | Gauge chart (`kind: host`), same series path as P1 V/A/Hz |
 
-Kind and unit come from the Shelly map via sensor-history **dynamic meta**, not new `SENSOR_META` rows. `list_sensors`, ingest, **`get_summary`**, and **`get_series`** all resolve through `_series_meta` (static table + map). Untick drops the idx from tracking. SQLite rows stay. Tick again reuses the idx and seeds the counter so the gap is not written as one hour of consumption.
+Kind and unit come from the Shelly map via sensor-history **dynamic meta**, not new `SENSOR_META` rows. `list_sensors`, ingest, **`get_summary`**, and **`get_series`** all resolve through `_series_meta` (static table + map). **G29:** untick + Save deletes that idx’s History rows and drops it from tracking. Re-tick starts a new idx, so the old series is not reused.
 
 C18 applies to the selected relay only. Success is HTTP 200 and an RPC body with no error. Fail is non-2xx, RPC error, timeout, 401, unmapped, or disabled.
 

@@ -11,7 +11,7 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict, List, Optional, Set
 
 import yaml
 from loguru import logger
@@ -142,6 +142,8 @@ class EntityRegistry:
         # idx (int) -> {entity_id, status?, name_at_birth?}
         self._by_idx: Dict[int, Dict[str, Any]] = {}
         self._entity_to_idx: Dict[str, int] = {}
+        # G29: entity_ids retired when a removed include-page idx is reused.
+        self._retired: List[Dict[str, Any]] = []
         self._dirty: bool = False
         self._loaded: bool = False
 
@@ -150,6 +152,7 @@ class EntityRegistry:
             return
         self._by_idx.clear()
         self._entity_to_idx.clear()
+        self._retired = []
         if not self.file_path.exists():
             logger.info("No entity_registry.auto.yaml found — will create on first birth.")
             self._loaded = True
@@ -180,10 +183,29 @@ class EntityRegistry:
                 eid = row["entity_id"]
                 if row.get("status") != "removed":
                     self._entity_to_idx[eid] = idx
+            retired_raw = raw.get("retired") if isinstance(raw, dict) else None
+            if isinstance(retired_raw, list):
+                for item in retired_raw:
+                    if not isinstance(item, dict) or not item.get("entity_id"):
+                        continue
+                    retired_row = {
+                        "entity_id": str(item["entity_id"]),
+                        "status": "removed",
+                    }
+                    if "idx" in item:
+                        retired_row["idx"] = item.get("idx")
+                    if "name_at_birth" in item:
+                        retired_row["name_at_birth"] = item.get("name_at_birth")
+                    self._retired.append(retired_row)
             logger.success(f"Entity registry loaded ({len(self._by_idx)} rows) from {self.file_path.name}.")
         except Exception as e:
             logger.error(f"Failed to load entity_registry.auto.yaml: {e}")
         self._loaded = True
+
+    def reload(self) -> None:
+        """Drop the in-memory cache and read entity_registry.auto.yaml again."""
+        self._loaded = False
+        self.load()
 
     def save(self) -> None:
         if not self._dirty:
@@ -193,6 +215,8 @@ class EntityRegistry:
             for idx in sorted(self._by_idx.keys()):
                 row = dict(self._by_idx[idx])
                 payload["entities"][idx] = row
+            if self._retired:
+                payload["retired"] = [dict(row) for row in self._retired]
             serialized = yaml.safe_dump(payload, default_flow_style=False, allow_unicode=True, sort_keys=False)
             with open(self.temp_path, "w", encoding="utf-8") as f:
                 f.write(serialized)
@@ -262,16 +286,44 @@ class EntityRegistry:
             )
         return removed
 
+    def _eid_taken(self, eid: str) -> bool:
+        """True when entity_id is active, removed-at-idx, or retired (G29)."""
+        if not eid:
+            return False
+        if eid in self._entity_to_idx:
+            return True
+        for row in self._by_idx.values():
+            if str(row.get("entity_id") or "") == eid:
+                return True
+        for row in self._retired:
+            if str(row.get("entity_id") or "") == eid:
+                return True
+        return False
+
     def _allocate_unique(self, prefix: str, slug: str) -> str:
         base = f"{prefix}.{slug}"
-        if base not in self._entity_to_idx:
+        if not self._eid_taken(base):
             return base
         n = 2
-        while f"{base}_{n}" in self._entity_to_idx:
+        while self._eid_taken(f"{base}_{n}"):
             n += 1
         candidate = f"{base}_{n}"
         logger.warning(f"Entity id collision on '{base}' — using '{candidate}'.")
         return candidate
+
+    def _retire_removed_idx(self, idx: int, row: Dict[str, Any]) -> None:
+        """Keep a removed include-page row after its idx is reused (G29)."""
+        retired = {
+            "entity_id": str(row.get("entity_id") or ""),
+            "status": "removed",
+            "idx": int(idx),
+        }
+        if "name_at_birth" in row:
+            retired["name_at_birth"] = row.get("name_at_birth")
+        if retired["entity_id"]:
+            self._retired.append(retired)
+        self._by_idx.pop(idx, None)
+        self._dirty = True
 
     def ensure(self, idx: int, meta: Dict[str, Any]) -> str:
         """
@@ -288,6 +340,22 @@ class EntityRegistry:
             return ""
 
         existing_row = self._by_idx.get(idx)
+        # G29: include-page re-tick must not reactivate a removed row.
+        # Birth a new entity_id; keep the old id status=removed in retired.
+        if (
+            existing_row
+            and existing_row.get("entity_id")
+            and existing_row.get("status") == "removed"
+            and (
+                71000 <= idx <= 76999
+                or 81000 <= idx <= 81999
+                or 83000 <= idx <= 83999
+            )
+        ):
+            self._retire_removed_idx(idx, existing_row)
+            meta.pop("entity_id", None)
+            existing_row = None
+
         if existing_row and existing_row.get("entity_id"):
             eid = str(existing_row["entity_id"])
             # Legacy vent-lock birth slug (unknown.idx_90001) → fixed system id.
@@ -315,7 +383,7 @@ class EntityRegistry:
 
         # Honor entity_id already stamped on meta (e.g. prior RAM) if registry empty for idx
         stamped = meta.get("entity_id")
-        if stamped and stamped not in self._entity_to_idx:
+        if stamped and not self._eid_taken(str(stamped)):
             self._by_idx[idx] = {
                 "entity_id": str(stamped),
                 "status": "active",

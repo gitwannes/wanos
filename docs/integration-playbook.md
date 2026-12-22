@@ -92,7 +92,7 @@ If an edit would *move* an existing hardcode into config: **propose, ask, do not
 2. Put idxs **only** in that integration’s YAML `device_map` (home pack).
 3. `core/entity_id_list.py` → `origin_from_idx()` + `enrich_from_configs()` (read the map, like Sonos).
 4. `core/entity_registry.py` → `classify_entity_prefix()` for the new origin / device type.
-5. Birth via `EntityRegistry.ensure()` — slug from display name; **freeze** after first assign. Hardware replace keeps `entity_id`, changes idx.
+5. Birth via `EntityRegistry.ensure()` — slug from display name; **freeze** after first assign. Hardware replace keeps `entity_id`, changes idx. Include-page uninclude (**G29**) marks the old row `removed`; a later re-include births a new `entity_id`.
 6. `device_metadata[idx] = { name, type, origin, entity_id, … }` on map/sync (see Z-Wave / Hue).
 7. Document the prefix in [`docs/reference.md`](reference.md) entity-id table.
 
@@ -325,8 +325,9 @@ New: `[Honeywell]`, `[HomeWizard]`, `[Samsung]`, `[SMA]`, `[HomeConnect]` (or wh
 |---|---|---|
 | **G9 Honeywell** | Setpoints, ambient, HVAC fire over HTTPS | `somecomfort` vs `evohomeclient` vs `aiolyric`; which thermostats; commandable vs read-only |
 | **G10 HomeWizard** | Local P1 / kWh / sockets | **Done** — Pi smoke **2026-09-10** (P1 + PV; sockets deferred); health **G21** ✅ **2026-09-22** (poll-staleness + shared session + 3-fail hysteresis) — [`integration_homewizard.md`](integration_homewizard.md); scout `helpers/homewizard_discovery.py` |
-| **G17 HomeWizard map UI** | Shelly-style include page | **Done 2026-12-17** — `config_homewizard.auto.yaml` + `/homewizardconfig.html` (scan/pair/include, P1/kWh); sockets → **G17b**; scoped reload → **G6** — [`integration_homewizard.md`](integration_homewizard.md) |
+| **G17 HomeWizard map UI** | Shelly-style include page | **Done 2026-12-17** — `config_homewizard.auto.yaml` + `/homewizardconfig.html` (scan/pair/include, P1/kWh); sockets → **G17b**; scoped reload → **G6**. Untick + Save remove → **G29** — [`integration_homewizard.md`](integration_homewizard.md) |
 | **G17b HomeWizard sockets** | Energy Socket telemetry (v1) | **Done 2026-12-17** — v1 Local API pair = `/api` + `/api/v1/data` probe; poll HTTP; no switching — [`integration_homewizard.md`](integration_homewizard.md) |
+| **G29 include-page uninclude** | Untick + Save removes the device | HomeWizard / Shelly / Z-Wave include pages: blocks, History modal, new idx + `entity_id` on re-include — [`integration_homewizard.md`](integration_homewizard.md) · [`integration_shelly.md`](integration_shelly.md) · [`integration_zwave.md`](integration_zwave.md) |
 | **G11 Samsung** | Climate power/setpoint | IDX band **TBD at implement / re-kickoff** (not `810xx`); SmartThings cloud vs local `samsungrac` already locked cloud-only |
 | **G12 SMA** | Live production | `pysma` vs SunSpec Modbus |
 | **G13 HomeConnect** | Cycle state (oven/dishwasher/laundry) | Which appliances; commands vs telemetry |

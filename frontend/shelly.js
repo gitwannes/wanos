@@ -14,6 +14,7 @@ const SHELLY_SIGNAL_LABELS = {
 /**
  * Shelly include page. Scan does not save. Save writes config_shelly.auto.yaml,
  * asks for a full config reload, then shows the same status lines as Hidden devices.
+ * G29: uncheck is staged; Save drops idx, name, and History.
  * @returns {object}
  */
 function shellyApp() {
@@ -239,9 +240,23 @@ function shellyApp() {
          * @param {object} dev
          * @param {object} sig
          */
-        onToggle(dev, sig) {
-            if (sig.included && !String(sig.name || "").trim()) {
-                sig.name = this.deviceTitle(dev) + " " + (sig.label || sig.signal);
+        /**
+         * @param {object} dev
+         * @param {object} sig
+         */
+        async onToggle(dev, sig) {
+            if (sig.included) {
+                if (!String(sig.name || "").trim()) {
+                    sig.name = this.deviceTitle(dev) + " " + (sig.label || sig.signal);
+                }
+                return;
+            }
+            const guard = window.WanOSIncludeUncheck;
+            const ok = guard
+                ? await guard.guardUncheck(sig.idx, sig.name, this._token())
+                : true;
+            if (!ok) {
+                sig.included = true;
             }
         },
 
@@ -259,7 +274,10 @@ function shellyApp() {
                     if (!freshCh) continue;
                     for (const sig of ch.signals || []) {
                         const freshSig = (freshCh.signals || []).find((row) => row.signal === sig.signal);
-                        if (freshSig) sig.idx = freshSig.idx == null ? null : freshSig.idx;
+                        if (freshSig) {
+                            sig.idx = freshSig.idx == null ? null : freshSig.idx;
+                            if (!sig.included) sig.name = "";
+                        }
                     }
                 }
             }
@@ -418,6 +436,14 @@ function shellyApp() {
                     baselineFp = this._reloadAlertFingerprint((st.system && st.system.system_alert_msgs) || []);
                 }
             } catch (e) { /* baseline stays empty */ }
+            const droppedIdxs = [];
+            for (const dev of this.devices) {
+                for (const ch of dev.channels || []) {
+                    for (const sig of ch.signals || []) {
+                        if (!sig.included && sig.idx != null) droppedIdxs.push(sig.idx);
+                    }
+                }
+            }
             try {
                 const res = await fetch("/api/shelly/config", {
                     method: "POST",
@@ -433,6 +459,9 @@ function shellyApp() {
                 }
                 const saved = await res.json().catch(() => ({}));
                 this._copyIdx(saved.devices || []);
+                if (window.WanOSIncludeUncheck) {
+                    window.WanOSIncludeUncheck.dropFavorites(droppedIdxs);
+                }
                 const reloadRes = await fetch("/api/event", {
                     method: "POST",
                     headers: {

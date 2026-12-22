@@ -196,6 +196,12 @@ async def handle_config_reload_requested(event: Event, manager: Any) -> Tuple[bo
         from logic.automation_rules import AutomationEngine
         new_config = load_config()
         manager._config = new_config
+        # G29: full reload repairs include-page devices that are already not included.
+        from core.include_remove import repair_unincluded_include_devices
+        if repair_unincluded_include_devices(manager):
+            new_config = load_config()
+            manager._config = new_config
+            manager.entity_registry.reload()
         AutomationEngine._config = None  # Reset rules engine cached reference copy
         # Keep WISC start-gate UI in sync with sauna.door_closed_max_mins after reload.
         if getattr(manager._config, "sauna", None) is not None:

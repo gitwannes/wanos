@@ -42,7 +42,7 @@ It started as a safe controller for a 9 kW three-phase electric sauna and infrar
 | **Philips Hue** | Local API v2 (HTTP/2 SSE) |
 | **Sonos & Onkyo** | TCP control (`soco`, eISCP) |
 | **LG webOS TV** | WOL + SSAP (`pywebostv`); power + OFF latch (**G20**) + Blockly app catalog |
-| **HomeWizard Energy** | Local API v2 (aiohttp) — P1 + PV kWh (`810xx`); sockets deferred; health = poll staleness (**G21**) |
+| **HomeWizard Energy** | Local API v1/v2 (aiohttp) — P1 + PV kWh + Energy Sockets (`810xx`); include page; health = poll staleness (**G21**) — [`docs/integration_homewizard.md`](docs/integration_homewizard.md) |
 | **Shelly Gen2+** | Local RPC + inbound WebSocket — include page, idx **83000–83999** (**G27** ✅ 2026-12-16) — [`docs/integration_shelly.md`](docs/integration_shelly.md) |
 | **Water-Link** | Portal cumulative m³ every 6 h → idx **82001** (**G24**; scout **G23**) — [`docs/integration_waterlink.md`](docs/integration_waterlink.md) |
 | **Power dashboard bridge** | Machine API for Homepower (**W2** + **G28** catalog / window samples) — [`docs/integration_power_bridge.md`](docs/integration_power_bridge.md) |
@@ -55,7 +55,6 @@ It started as a safe controller for a 9 kW three-phase electric sauna and infrar
 - Siemens HomeConnect
 - Honeywell Home (central heating)
 - SMA (PV inverter)
-- HomeWizard Energy Sockets (API v1 on site today)
 - EZVIZ doorbell
 
 ---

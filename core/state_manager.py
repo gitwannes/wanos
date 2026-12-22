@@ -118,6 +118,12 @@ class StateManager:
         self._power_analytics = PowerAnalytics(self)
         self.history_manager = DeviceHistoryManager(self)
 
+        # G29: drop already-unincluded include-page leftovers before metadata rebuild.
+        from core.include_remove import repair_unincluded_include_devices
+        if repair_unincluded_include_devices(self):
+            self._config = load_config()
+            self.entity_registry.reload()
+
         # ATOMIC RECONCILIATION: Delegate metadata assembly to the atomic rebuilder
         # (must run before SensorHistoryManager so tracked_entities resolve newborn entity_ids)
         self.rebuild_core_metadata()

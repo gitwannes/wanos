@@ -74,7 +74,7 @@ WanOS is root-absolute (`/api/…`, `/*.html`). WLW cannot put it under `/gw/wan
 
 ### 2. `/api/` multiplex WanOS vs DirectAdmin evo [Certain]
 
-Same location uses **cookie + Referer heuristics** to choose upstream (`127.0.0.1:8080` vs `da009.site.eu:2222`). Fragile under missing Referer, prefetch, or concurrent tabs. Highest accidental cross-talk risk on the shared edge. Prefer **cookie-only** routing over Referer when hardening (Referer is optional/stripped). Also: every new WanOS root-absolute HTML/API path must be listed in be90 `helpers/bootstrap/wlw.nginx.gw.inc` — drift risk as WanOS grows.
+Same location uses **cookie + Referer heuristics** to choose upstream (`127.0.0.1:8080` vs `da009.site.eu:2222`). Fragile under missing Referer, prefetch, or concurrent tabs. Highest accidental cross-talk risk on the shared edge. Prefer **cookie-only** routing over Referer when hardening (Referer is optional/stripped). Also: every new WanOS root-absolute HTML, JS, and API path must be listed in be90 `helpers/bootstrap/wlw.nginx.gw.inc` — drift risk as WanOS grows. **G29** adds `/include-uncheck.js`; without that exact location the include pages can load and skip the checkbox guard.
 
 ### 3. Ops7 is the shared critical path [Certain]
 

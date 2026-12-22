@@ -65,7 +65,7 @@ Each allowlisted sensor that is present:
 | `available` | true when value is non-null |
 | `updated_unix` | Last history ingest for that idx |
 
-Excluded: water, host gauges, energy counters, sauna pulse `11001`.
+Excluded: water, host gauges, energy counters, sauna pulse `11001`. The catalog is the live mapped W set. **G29:** untick + Save on the HomeWizard, Shelly, or Z-Wave include page drops that meter from Explorer, so it also leaves this catalog. Checkbox click still blocks removal while Homepower may pull an included W meter.
 
 ### G28 window samples
 

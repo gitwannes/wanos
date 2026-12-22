@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-18 (**G28** Done — Power bridge catalog + window samples; ↔ Homepower **W4**)
+**Last updated:** 2026-12-21 (**G29** kickoff locked, remaining opens accepted; **G31** triaged)
 
 ---
 
@@ -139,46 +139,49 @@ All open items. **Detail** = phase file section.
 6   open   mid  G18          bugfix: zwave.vent.badk_1e OFF not sent (unmapped/empty)    phaseG § G18
 7   open   low  C46          bugfix: SHT11 fault banner has no time and never clears  phaseC § C46
 8   open   mid  G25          bugfix: HomeWizard + Water-Link cannot be re-enabled after auto-kill  phaseG § G25
-9   hold   mid  G19          assess: empty wanos_iwhw.log (Grok: missing self.iwhw_logger)  phaseG § G19
-10  open   mid  P6           Unused/temporary code inventory (temp_code_to_remove.md)  phaseP § P6
-11  hold   high O1           WanOS+WLW co-tenancy optimization (after Ops7)     phaseO § O1 · be90 O1
-12  open   low  B12          rule-list folder/tag                               phaseB § B12
-13  open   mid  B26          independent If sequence under Then (all-match)     phaseB § B26
-14  open   mid  B24          per-rule sweep reconcile (level-hold @ sweep)      phaseB § B24
-15  hold   high B28          assess: auto-off SoT → singular automation rules   phaseB § B28
-16  hold   mid  B29          H7 Auto/Manual override (entry model undecided)    phaseB § B29
-17  open   high E            Gmail transport / outbox + Blockly Messages        phaseE
-18  open   mid  C3           Force ALL-OFF                                      phaseC § C3
-19  open   mid  C4           Rename HTML entrypoints (commander→wisc, blocky→blockly; login landing)  phaseC § C4
-20  open   mid  C26          Frontend JS modularization + reference.md JS catalog phaseC § C26
-21  hold   low  C11          Control vs History list membership (assess)        phaseC § C11
-22  hold   low  C17          Alert banner dismiss vs reload (assess)            phaseC § C17
-23  open   low  C15          Admin lab switch → Debug Commands row              phaseC § C15
-24  open   mid  C13          Merge Hidden → Timers & types                      phaseC § C13
-25  open   mid  C30          WISC douche session (live + last summary)           phaseC § C30
-26  open   mid  G6           Admin scoped CONFIG_RELOAD (+ Shelly/HW map scopes) phaseG § G6
-27  open   low  G7           Integration log tags                               phaseG § G7
-28  open   mid  G4           OWM One Call + hot-sun cinema 60%                  phaseG § G4
-29  open   high G11          Samsung SmartThings / Airco (kickoff locked)       phaseG § G11
-30  open   high G9           Honeywell / Evohome                                phaseG § G9
-31  open   high G13          HomeConnect BSH                                    phaseG § G13
-32  open   high F            Security bridge (F1→F7)                            phaseF
-33  hold   mid  B20          Domoticz Time trigger / clock rules (after F)       phaseB § B20
-34  hold   mid  B15          Demote schedule edges → user origin (after F)      phaseB § B15
-35  hold   high B16          Full-bus UUID for internal EventTypes (after F)    phaseB § B16
-36  hold   mid  B17          Sauna/IR hardcoded → automation (assess)           phaseB § B17
-37  hold   high P            Other homes / portability (assess)                 phaseP
-38  open   high P1           Configurable sensor-history series (replace SENSOR_META)  phaseP § P1
-39  open   mid  C33          Sauna/IR History + nameplates + sauna kWh (Admin timers→C39)  phaseC § C33
-40  open   mid  C36          Device event history modal (right-click → table)     phaseC § C36
-41  open   mid  C42          HomeWizard-style power graphs (Explorer History)     phaseC § C42
-42  open   low  C43          Explorer view presets: Control/History + clear on filter drift  phaseC § C43
-43  open   low  B30          numeric Compare edge vs level (was B14b row 2)     phaseB § B30
-44  open   low  B31          H6 number helpers (was B14b)                       phaseB § B31
-45  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
+9   open   high G29          bugfix: removed HomeWizard sensor still listed in Explorer  phaseG § G29
+10  open   low  G30          assess: PC → pc_power force 0 W link still needed?  phaseG § G30
+11  open   mid  G31          assess: merge Homepower wanos_sensor_mappings + wanos_power_mappings  phaseG § G31
+12  hold   mid  G19          assess: empty wanos_iwhw.log (Grok: missing self.iwhw_logger)  phaseG § G19
+13  open   mid  P6           Unused/temporary code inventory (temp_code_to_remove.md)  phaseP § P6
+14  hold   high O1           WanOS+WLW co-tenancy optimization (after Ops7)     phaseO § O1 · be90 O1
+15  open   low  B12          rule-list folder/tag                               phaseB § B12
+16  open   mid  B26          independent If sequence under Then (all-match)     phaseB § B26
+17  open   mid  B24          per-rule sweep reconcile (level-hold @ sweep)      phaseB § B24
+18  hold   high B28          assess: auto-off SoT → singular automation rules   phaseB § B28
+19  hold   mid  B29          H7 Auto/Manual override (entry model undecided)    phaseB § B29
+20  open   high E            Gmail transport / outbox + Blockly Messages        phaseE
+21  open   mid  C3           Force ALL-OFF                                      phaseC § C3
+22  open   mid  C4           Rename HTML entrypoints (commander→wisc, blocky→blockly; login landing)  phaseC § C4
+23  open   mid  C26          Frontend JS modularization + reference.md JS catalog phaseC § C26
+24  hold   low  C11          Control vs History list membership (assess)        phaseC § C11
+25  hold   low  C17          Alert banner dismiss vs reload (assess)            phaseC § C17
+26  open   low  C15          Admin lab switch → Debug Commands row              phaseC § C15
+27  open   mid  C13          Merge Hidden → Timers & types                      phaseC § C13
+28  open   mid  C30          WISC douche session (live + last summary)           phaseC § C30
+29  open   mid  G6           Admin scoped CONFIG_RELOAD (+ Shelly/HW map scopes) phaseG § G6
+30  open   low  G7           Integration log tags                               phaseG § G7
+31  open   mid  G4           OWM One Call + hot-sun cinema 60%                  phaseG § G4
+32  open   high G11          Samsung SmartThings / Airco (kickoff locked)       phaseG § G11
+33  open   high G9           Honeywell / Evohome                                phaseG § G9
+34  open   high G13          HomeConnect BSH                                    phaseG § G13
+35  open   high F            Security bridge (F1→F7)                            phaseF
+36  hold   mid  B20          Domoticz Time trigger / clock rules (after F)       phaseB § B20
+37  hold   mid  B15          Demote schedule edges → user origin (after F)      phaseB § B15
+38  hold   high B16          Full-bus UUID for internal EventTypes (after F)    phaseB § B16
+39  hold   mid  B17          Sauna/IR hardcoded → automation (assess)           phaseB § B17
+40  hold   high P            Other homes / portability (assess)                 phaseP
+41  open   high P1           Configurable sensor-history series (replace SENSOR_META)  phaseP § P1
+42  open   mid  C33          Sauna/IR History + nameplates + sauna kWh (Admin timers→C39)  phaseC § C33
+43  open   mid  C36          Device event history modal (right-click → table)     phaseC § C36
+44  open   mid  C42          HomeWizard-style power graphs (Explorer History)     phaseC § C42
+45  open   low  C43          Explorer view presets: Control/History + clear on filter drift  phaseC § C43
+46  open   low  B30          numeric Compare edge vs level (was B14b row 2)     phaseB § B30
+47  open   low  B31          H6 number helpers (was B14b)                       phaseB § B31
+48  open   low  B32          H9 sun elevation (was B14b)                        phaseB § B32
 ```
 
-Near-term Sequence: bugfixes (**G2**) → **G19** → **P6**. Parallel: **Ops7** · **L2**. **G6** later adds Shelly+HomeWizard scoped reload. Done **G28** ↔ Homepower **W4**.
+Near-term Sequence: bugfixes (**G2**) → **G29** → **G30** → **G31** → **G19** → **P6**. Parallel: **Ops7** · **L2**. **G6** later adds Shelly+HomeWizard scoped reload. Done **G28** ↔ Homepower **W4**.
 
 ---
 

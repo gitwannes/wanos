@@ -1,5 +1,6 @@
 // --- file: frontend/zwave.js ---
 
+// G29: uncheck is staged until Save; Save drops idx, comment, and History.
 function zwaveApp() {
     return {
         connected: false,
@@ -645,17 +646,39 @@ function zwaveApp() {
                     else if (provType === 'motion') basePrefix = 75;
                     else if (provType === 'temp&hum' || provType === 'sensor') basePrefix = 76;
 
-                    const blockIdxs = Array.from(reservedIdxs).filter(id => Math.floor(id / 1000) === basePrefix);
-
+                    const used = new Set(
+                        Array.from(reservedIdxs).filter(id => Math.floor(id / 1000) === basePrefix)
+                    );
+                    // G29: lowest free idx in this type band. A freed number may be reused.
                     let nextIdx = basePrefix * 1000 + 1;
-                    if (blockIdxs.length > 0) {
-                        nextIdx = Math.max(...blockIdxs) + 1;
+                    while (used.has(nextIdx)) {
+                        nextIdx += 1;
                     }
 
                     item.idx = nextIdx;
                     reservedIdxs.add(nextIdx);
                 }
             }
+        },
+
+        /**
+         * G29: uncheck a mapped row only after blocks / History confirm.
+         * Re-tick before Save restores original_idx via recalculateIDXs.
+         */
+        async onToggle(item) {
+            if (item && item.selected) {
+                this.recalculateIDXs();
+                return;
+            }
+            const idx = item && item.original_idx != null ? item.original_idx : (item ? item.idx : null);
+            const name = item ? (item.name || "") : "";
+            const token = localStorage.getItem("wanos_jwt") || "";
+            const guard = window.WanOSIncludeUncheck;
+            const ok = guard ? await guard.guardUncheck(idx, name, token) : true;
+            if (!ok && item) {
+                item.selected = true;
+            }
+            this.recalculateIDXs();
         },
 
         async saveAndReloadConfig() {
@@ -720,6 +743,12 @@ function zwaveApp() {
             }
 
             const finalYamlString = yamlLines.join('\n');
+            const droppedIdxs = [];
+            for (const item of this.deviceList) {
+                if (!item.selected && item.original_idx != null) {
+                    droppedIdxs.push(item.original_idx);
+                }
+            }
 
             this.configReloading = true;
             try {
@@ -736,6 +765,9 @@ function zwaveApp() {
                 if (!res.ok) {
                     const errorData = await res.json().catch(() => ({}));
                     throw new Error(errorData.error || `HTTP Error ${res.status}`);
+                }
+                if (window.WanOSIncludeUncheck) {
+                    window.WanOSIncludeUncheck.dropFavorites(droppedIdxs);
                 }
 
                 this.infoMessage = "Saved. Config reloading…";

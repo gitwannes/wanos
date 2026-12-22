@@ -301,7 +301,7 @@ def iter_included(config: Any) -> List[Dict[str, Any]]:
 
 
 def _collect_idx_owners(devices: Dict[str, Any]) -> Dict[int, str]:
-    """idx -> 'device/switch/signal' for every stored idx, included or not."""
+    """idx -> 'device/switch/signal' for included signals only (G29)."""
     owners: Dict[int, str] = {}
     for device_id, dev in devices.items():
         if not isinstance(dev, dict):
@@ -316,7 +316,7 @@ def _collect_idx_owners(devices: Dict[str, Any]) -> Dict[int, str]:
             if not isinstance(signals, dict):
                 continue
             for signal, node in signals.items():
-                if not isinstance(node, dict):
+                if not isinstance(node, dict) or not node.get("included"):
                     continue
                 idx = _as_int(node.get("idx"))
                 if idx is None:
@@ -384,8 +384,8 @@ def build_saved_tree(existing: Any, posted: List[Dict[str, Any]]) -> Dict[str, A
     """
     Merge an include-page save onto the stored map.
 
-    Untick keeps the idx. A new idx is allocated only the first time a signal
-    is included. Devices omitted from the post stay on disk.
+    G29: untick drops idx and clears the friendly name. Re-tick allocates the
+    lowest free idx in 83000-83999. Devices omitted from the post stay on disk.
     """
     if isinstance(existing, ShellyConfig):
         tree = existing.model_dump()
@@ -471,17 +471,22 @@ def build_saved_tree(existing: Any, posted: List[Dict[str, Any]]) -> Dict[str, A
                         f"{device_id} switch {switch_id} {signal}: friendly name is required"
                     )
                 prev = signals.get(signal) if isinstance(signals.get(signal), dict) else {}
-                idx = _as_int(prev.get("idx"))
                 owner_key = f"{device_id}/{sw_key}/{signal}"
+                if not included:
+                    # G29: drop identity on Save.
+                    prev_idx = _as_int(prev.get("idx"))
+                    if prev_idx is not None and owners.get(prev_idx) == owner_key:
+                        owners.pop(prev_idx, None)
+                    signals[signal] = {"name": "", "included": False, "idx": None}
+                    continue
+                idx = _as_int(prev.get("idx"))
                 if idx is not None and owners.get(idx) not in (None, owner_key):
                     raise ValueError(f"idx {idx} is already used by {owners.get(idx)}")
-                if included and idx is None:
+                if idx is None:
                     idx = _alloc_idx(owners, owner_key)
-                elif idx is not None:
+                else:
                     owners[idx] = owner_key
-                if not label:
-                    label = str(prev.get("name") or "")
-                signals[signal] = {"name": label, "included": included, "idx": idx}
+                signals[signal] = {"name": label, "included": True, "idx": idx}
     return tree
 
 
@@ -493,8 +498,8 @@ def dump_shelly_yaml(tree: Dict[str, Any]) -> str:
     return (
         "# --- file: config_shelly.auto.yaml ---\n"
         "# UI-owned Shelly include map (G27).\n"
-        "# Idx stays on a signal after untick. A new idx is only for a signal\n"
-        "# that has never been included. Band 83000-83999.\n"
+        "# G29: untick+Save drops idx and friendly name. Re-tick gets the\n"
+        "# lowest free idx in 83000-83999 and a new entity_id.\n"
         + body
     )
 

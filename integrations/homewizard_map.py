@@ -216,7 +216,7 @@ def public_devices(config: Any) -> List[Dict[str, Any]]:
 
 
 def _collect_idx_owners(devices: Dict[str, Any]) -> Dict[int, str]:
-    """idx -> device_id/field owner key."""
+    """idx -> device_id/field owner key for included fields only (G29)."""
     owners: Dict[int, str] = {}
     for device_id, dev in devices.items():
         if not isinstance(dev, dict):
@@ -225,7 +225,7 @@ def _collect_idx_owners(devices: Dict[str, Any]) -> Dict[int, str]:
         if not isinstance(fields, dict):
             continue
         for field, node in fields.items():
-            if not isinstance(node, dict):
+            if not isinstance(node, dict) or not node.get("included"):
                 continue
             idx = _as_int(node.get("idx"))
             if idx is None:
@@ -247,8 +247,8 @@ def build_saved_tree(existing: Any, posted: List[Dict[str, Any]]) -> Dict[str, A
     """
     Merge an include-page save onto the stored map.
 
-    Untick keeps the idx. A new idx is allocated only the first time a field
-    is included. Devices omitted from the post stay on disk.
+    G29: untick drops idx and clears the friendly name. Re-tick allocates the
+    lowest free idx in 81000-81999. Devices omitted from the post stay on disk.
     """
     from core.config import HomeWizardConfig
 
@@ -342,20 +342,31 @@ def build_saved_tree(existing: Any, posted: List[Dict[str, Any]]) -> Dict[str, A
                     f"{host}: cannot include fields — product type not allowed yet"
                 )
             prev = fields.get(field) if isinstance(fields.get(field), dict) else {}
-            idx = _as_int(prev.get("idx"))
             owner_key = f"{device_id}/{field}"
+            if not included:
+                # G29: drop identity on Save. Re-tick before Save never reaches here
+                # with included false.
+                prev_idx = _as_int(prev.get("idx"))
+                if prev_idx is not None and owners.get(prev_idx) == owner_key:
+                    owners.pop(prev_idx, None)
+                fields[field] = {
+                    "name": "",
+                    "type": dtype,
+                    "included": False,
+                    "idx": None,
+                }
+                continue
+            idx = _as_int(prev.get("idx"))
             if idx is not None and owners.get(idx) not in (None, owner_key):
                 raise ValueError(f"idx {idx} is already used by {owners.get(idx)}")
-            if included and idx is None:
+            if idx is None:
                 idx = _alloc_idx(owners, owner_key)
-            elif idx is not None:
+            else:
                 owners[idx] = owner_key
-            if not label:
-                label = str(prev.get("name") or "")
             fields[field] = {
                 "name": label,
                 "type": dtype,
-                "included": included,
+                "included": True,
                 "idx": idx,
             }
     HomeWizardConfig.model_validate(tree)
@@ -377,8 +388,8 @@ def dump_homewizard_yaml(tree: Dict[str, Any]) -> str:
     return (
         "# --- file: config_homewizard.auto.yaml ---\n"
         "# UI-owned HomeWizard include map (G17).\n"
-        "# Idx stays on a field after untick. A new idx is only for a field\n"
-        "# that has never been included. Band 81000-81999.\n"
+        "# G29: untick+Save drops idx and friendly name. Re-tick gets the\n"
+        "# lowest free idx in 81000-81999 and a new entity_id.\n"
         "# P1/kWh = api v2 (+ token). Energy Sockets = api v1 (Local API, no token).\n"
         + body
     )

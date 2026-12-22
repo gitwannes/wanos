@@ -2,7 +2,7 @@
 
 Integrations reliability — Hue color/state truth, Epson projector power truth, OWM outside climate / daily forecast (hot-sun cinema blinds), scoped config hot-reload, and integration log tag parity.
 
-**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** ✅ **Done 2026-12-17** HomeWizard map UI; **G17b** ✅ **Done 2026-12-17** Energy Socket v1 telemetry; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md); **G28 ✅ Done 2026-12-18** — Power bridge catalog + window samples for Homepower **W4**; product [`integration_power_bridge.md`](../integration_power_bridge.md).
+**Status:** Spec **LOCKED** (intent). **G3 ✅ Done 2026-08-15** (config **30→10** on cold boot; one code run with **B10K**). **G5 ✅ Done 2026-08-16** — dashboard UE/UR `Cinema rolluik half` (open % > 50 → set 50%; legacy canvas + **B9C**). **G16 ✅ Done 2026-08-27** — LG webOS TV power + Blockly apps. **G20 ✅ Done 2026-09-22** — LG commanded-OFF latch. **G21 ✅ Done 2026-09-22** — HomeWizard health A+B+D (poll-staleness + shared session + 3-fail hysteresis). **G22 ✅ Done 2026-10-01** — Onkyo power-ON / SYNC. **G10 ✅ Done 2026-09-10** — HomeWizard P1 + PV (Pi smoke OK; sockets deferred). **G23 ✅ Done 2026-11-04** — Water-Link scout. **G24 ✅ Done 2026-11-05** — Water-Link WanOS bridge. G2 assess-on-Pi first; G1 analysis-gated; **G4** needs One Call 4.0 (subscribed ✅ 2026-08-10); **G6** scoped reload + Admin modal + Automations deferred Save config (**expanded 2026-08-15**); **G7** log prefixes (**2026-08-11**); **G8** boot autostart timing — **A+B** (**spec locked 2026-08-12**); **G14 ✅ Done 2026-11-14** — READY, DISABLED + manual re-enable + Z-Wave glyph; **G9 / G11–G13** remaining vendor bridges; **G17** ✅ **Done 2026-12-17** HomeWizard map UI; **G17b** ✅ **Done 2026-12-17** Energy Socket v1 telemetry; **G18** vent OFF command; **G19** iwhw ledger assess; **G25** kickoff locked **2026-11-30** (HomeWizard + Water-Link); **G26** cancelled **2026-11-30**; **G27 ✅ Done 2026-12-16** — Shelly Gen2+ (+ reopen dynamic-meta History fix); product [`integration_shelly.md`](../integration_shelly.md); **G28 ✅ Done 2026-12-18** — Power bridge catalog + window samples for Homepower **W4**; product [`integration_power_bridge.md`](../integration_power_bridge.md). **G29** kickoff locked **2026-12-21**. **G30** triaged **2026-12-21** (assess, not kickoff). **G31** triaged **2026-12-21** (assess, not kickoff).
 
 **Related:** Sequence → [`pipeline.md`](pipeline.md). **G9–G13 / G16 how-to** → [`docs/integration-playbook.md`](../integration-playbook.md) (code/config/C18/IDX/logging checklist; not a kickoff). **G16 product:** [`docs/integration_lg.md`](../integration_lg.md). Blocky Hue **editor** bugs stay **B10A** ([`phaseB-blocky.md`](phaseB-blocky.md)); soft-hide picker → **B10C** ✅. **G6** scopes what reload recycles **and** defers Automations reload until Save config (B1/B5 auto-dispatch on every rule save does **not** stay). Explorer Hue **COLOR OUTPUT** text remove → **C10** ✅ (not G2). **C28** LG TV skins cancelled **2026-12-16**. This phase is **runtime** bridge ↔ WanOS state/UI (+ OWM + reload scope + log tags + **G9 / G11 / G13** vendor bridges; **G12** cancelled; **G16** ✅).
 
@@ -41,6 +41,9 @@ Integrations reliability — Hue color/state truth, Epson projector power truth,
 | **G26 — Nightly re-enable** | ❌ **Cancelled 2026-11-30** — no 01:30 retry, no badge |
 | **G27 — Shelly Gen2+** | ✅ **Done 2026-12-16** — include page + reopen History dynamic meta; product [`integration_shelly.md`](../integration_shelly.md) |
 | **G28 — Power bridge catalog** | ✅ **Done 2026-12-18** — typed W catalog + window samples for Homepower **W4**. Product [`integration_power_bridge.md`](../integration_power_bridge.md). |
+| **G29 — Uninclude ghost sensor** | bugfix: removed HomeWizard sensor still listed in Explorer |
+| **G30 — PC power 0 W link** | assess: is `hardware_links.power_meters` PC → pc_power force 0 W still needed? |
+| **G31 — Homepower mapping merge** | assess: merge Homepower `wanos_sensor_mappings` and `wanos_power_mappings` |
 | **G16 — LG webOS TV** | ✅ **Done 2026-08-27** — power + Blockly apps; product [`integration_lg.md`](../integration_lg.md) |
 | **G15 — Evening twilight cross-day** | ✅ **Done 2026-08-22** — twilight guards + OWM rollover + sweeper/timer hardening; **C27** + Admin timeline in same ship |
 
@@ -1567,6 +1570,322 @@ Homepower **W4** kickoff locks 2026-12-18 (K1–K13) are the contract. **G28** i
 **Shipped 2026-12-18:** `GET /api/bridge/power-meters` and `GET /api/bridge/power-meters/samples`. Homepower DS723 `-daily` pull `last_pull_ok=1` at 20:32:51.
 
 - [x] Last DoD: product [`integration_power_bridge.md`](../integration_power_bridge.md) + [`reference.md`](../reference.md) + this phase + pipeline — **2026-12-18**
+
+---
+
+## 📋 G29 — bugfix: removed HomeWizard sensor still listed in Explorer 🔜 TODO
+
+**Letter:** **G29**. **Sequence** #9. **Affinity:** Integrations (include-page uncheck ↔ Explorer / soft-hide / History). Size **high**. **bugfix**. **Kickoff locked 2026-12-21.**
+
+Not a reopen of Done **G17** / **G17b**. Distinct from **C11** (Control vs History list membership assess).
+
+### Operator request (verbatim, 2026-12-21)
+
+> I removed sensor "HW airco export_kwh" - still: it still shows up in explorer:
+
+Screenshots in the same message:
+
+1. Energy Socket include page — host `10.32.251.20`, `HWE-SKT · v1`. Field `total_power_export_kwh` is **unticked**; friendly name `HW airco export_kwh` still shown; IDX `81021` still shown. Ticked rows: `active_power_w` / `HW airco power` / `81000`; `total_power_import_kwh` / `HW airco energy` / `81023`; `wifi_strength` / `HW airco wifi_strength` / `81022`. Recheck **2026-12-21**: earlier kickoff note that this box was ticked was wrong.
+2. Explorer Control — **Hidden devices** ON, search `power`. One visible row: `Hidden sensor.energy.homewizard.hw_airco_total_power_export_kwh` (operator Q9: spelling is `homewizard`). Footer text: `listing 5 devices`.
+
+### Verified facts (kickoff, repo + screenshots)
+
+* **G17** lock: untick keeps idx. Product: [`integration_homewizard.md`](../integration_homewizard.md) — idxs stick after untick. Untick is not specified there as “delete the Explorer row / hide-list entry”.
+* Shelly product (parity candidate, **not** locked for G29): untick stops samples, keeps idx, drops the idx from tracking; SQLite rows stay. [`integration_shelly.md`](../integration_shelly.md).
+* `rebuild_core_metadata()` births HomeWizard metadata only from `iter_included()` (`included: true`).
+* Soft-hide: if a `deviceexplorer_hide` entity_id resolves and metadata is missing, rebuild writes placeholder name `Hidden {eid}` and keeps that idx in `yaml_idxs` so orphan eviction skips it. `resolve()` returns None when registry `status` is `removed`.
+* Explorer Hidden toggle is an **exclusive** view: ON shows only hidden devices. A hidden included sensor is supposed to appear there under its friendly name, not under `Hidden {eid}`.
+* Screenshot Explorer label is the placeholder form `Hidden {eid}`, not the friendly name `HW airco export_kwh`. That matches missing live metadata + a still-resolvable hide-list id. **[Likely]** — live Pi YAML / registry not inspected this turn.
+* Include screenshot recheck **2026-12-21**: `total_power_export_kwh` is **unticked**. Name `HW airco export_kwh` and IDX `81021` remain on that row. Matches operator: uncheck = not included; **G17** sticky idx.
+* Repo birth prefix is `sensor.energy.homewizard`. Operator **2026-12-21** Q9: **`homewizard`**.
+* Search `power` matching a row whose visible name has no `power` is **unverified** (entity_id / field slug may be in the search haystack).
+* Clone `automations.auto.yaml` hide list has other `sensor.*.homewizard.*` / Shelly rows. It does **not** list `hw_airco_*`. Live Pi hide list was not inspected. Operator Q3: this sensor **was** hidden before the uncheck.
+* Existing History helper `purge_idx_consumption()` zeros consumption buckets. It is not a full series delete. No uncheck History modal exists today.
+* Shelly product today: untick drops tracking and **keeps** SQLite rows. Operator now wants History removed on confirmed uncheck (see later answers).
+* Include UIs with a per-row tick: HomeWizard (`included`), Shelly (`included`), Z-Wave (**Add** / `selected` on `/zwaveconfig.html`). Z-Wave Add also maps switches, shutters, motion, temp/hum, power — not sensors only. Z-Wave untick currently shows IDX `--`.
+* Clone `config.yaml` `history.tracked_entities` lists P1/PV/Water-Link ids. Whether live Pi lists `hw_airco_*` was not inspected.
+
+### Kickoff answers (verbatim, 2026-12-21)
+
+> 1: removed means: was included, I clicked OFF that checkbox: not included any more
+> 2: yes
+> 3 yes
+> 4 yes: not included any more means I don't want it any more
+> 5 yes
+> 6 if there is history when un-checking an included sensor: add modal asking wether to remove or keep history (default: remove)
+> 7 yes: reset all to default
+> 8 all sensors
+> 9 homewizard
+
+### Kickoff answers (verbatim, 2026-12-21, re-assess)
+
+> 1 total_power_export_kwh was NOT ticked: recheck that screenshot
+> change: when de-selecting an included sensor which has history: show modal: "history will be removed, and show the first entry in DB for that sensor) then "OK" or cancel: cancel will keep the sensor checked
+> 6: homewizard, shelly, zwave - all that have a page where sensors can be included
+> 7: remove everywhere
+> 8: all that can be included via UI
+> 10: if used in automation (blockly): don't allow to de-select: show modal that the sensor must be manually removed forst
+> re-assess
+
+### Kickoff answers (verbatim, 2026-12-21, lock pass)
+
+> 1: checkbox clic
+> 2 yes
+> 3 yes
+> 4 oldest, show timestamp, not value
+> 5 yes
+> 6 yes
+> 7 remove all
+> 8 individual sensors
+> 9 since everything is removed: remove idx too, start on new
+> 10 dashboard events? what other config refs - give proposal for modal text
+> 11 yes
+
+### Kickoff answers (verbatim, 2026-12-21, close gaps)
+
+> 1 ok
+> 2 yes
+> 3 clear
+> 4 new - there is no old id that is kept
+> 5 ok
+> 6 ok, list all rules where the sensor is used
+> 7 yes
+> 8 yes
+
+### Kickoff answers (verbatim, 2026-12-21, save timing)
+
+> 1 on save
+> 2 yes, restore: actual delete happens on save
+
+### Kickoff answers (verbatim, 2026-12-21, lock review)
+
+> 2: why exclude Switches, shutters, and Shelly relay ? all sensors that can be included via those pages are in scope
+> 3: hardware_links.power_meters: that is the link with homepower? yes, block it if is used there, else: allow remove
+> 7: only for homewizard devices obviously
+
+### Kickoff answers (verbatim, 2026-12-21, scope + Homepower)
+
+> 1: all devices which are includable on those pages are in scope
+> 2: where is hardware_links.power_meters used? elaborate
+> 3: where is the link with homepower: if it is used: block removal
+> 4 ok
+
+### Kickoff answers (verbatim, 2026-12-21, links)
+
+> 1 triage an item to check if that link (PC -> pc_power force 0W) is still needed, it should not in the ideal world - 2 for now: keep it and block removal
+> homepower link: block all sensors which are allowed to be pulled by homepower for now
+> 4 yes
+
+### Kickoff answers (verbatim, 2026-12-21, lock)
+
+> triage as G31: see how we can merge Homepower wanos_sensor_mappings and Homepower wanos_power_mappings
+> open 1: yes 
+> 2: ok
+
+### Kickoff answers (verbatim, 2026-12-21, remaining-open proposals)
+
+> all ok
+
+The **change** line supersedes the earlier keep-or-remove History choice. Confirmed uncheck removes History. Cancel leaves the sensor included.
+
+**Q9 / close-gap 1+4:** drop idx and `entity_id` on confirmed remove. Re-tick starts a new idx and a new `entity_id`. This replaces earlier sticky-idx yes and shipped **G17** / Shelly “untick keeps idx”.
+
+**Save timing:** checkbox **OK** only stages the uncheck. History, idx, `entity_id`, hide, `tracked_entities`, and name clear happen on **Save**. Re-tick before Save restores the staged row, including History.
+
+Kickoff locked **2026-12-21**. Remaining-open proposals accepted **2026-12-21** (`all ok`).
+
+### Proposed reading of those answers (not locked)
+
+| # | Answer | Reading |
+|---|---|---|
+| 1 | Untick include checkbox | Remove = not included. Screenshot recheck: `total_power_export_kwh` is unticked; name + `81021` still on the row. |
+| 2 | Save + reload finished | Ghost row is post-reload. |
+| 3 | Was hidden | Hide-list leftover is in scope. |
+| 4 | Gone even with Hidden devices ON | Unincluded sensor must not appear in Explorer. |
+| 5 | Idx | Drop idx on confirmed remove. Re-tick allocates a new idx. |
+| 6a | History modal | Checkbox click. Only if that sensor has History. Oldest timestamp, no value. **OK** stages the uncheck. **Cancel** keeps checked. No History: skip modal. Keep-History option withdrawn. Gauges included. Actual delete on **Save**. Re-tick before Save restores. |
+| 6b / 8 | Scope | HomeWizard, Shelly, Z-Wave **individual sensors**, including Z-Wave motion. |
+| 7 | Remove all | Drop the id from every store that still points at it, including History list. Clear include-row friendly name. |
+| 9 | `homewizard` | Entity prefix stays `sensor.*.homewizard.*`. |
+| 10 | Blockly guard | Refuse uncheck if any automation rule still uses the sensor, including disabled rules. List **all** rule names. |
+| 11 | History list | Unincluded sensor leaves Explorer History. |
+| 12 | Identity | Re-tick gets a new `entity_id`. No old id is kept. |
+| 13 | Q10 proposal | Accepted: ignore dashboard events; block on rules + `hardware_links.power_meters`; auto-remove hide / `tracked_entities` / History; G28 catalog drops with the sensor. |
+| 14 | Modal texts | Accepted, with the multi-rule list amendment. |
+
+### Q10 — dashboard events and other config refs
+
+**Dashboard events** are `events:` catalog rows with `show_on_dashboard`. Explorer buttons come from those UUIDs. They do **not** store sensor `entity_id`s. A sensor uncheck cannot orphan a dashboard event.
+
+**Automation rules** do store sensor ids. Clone examples: `sensor.temp_hum.badk_1e`, `sensor.generic.garage_motion`, `sensor.generic.sauna_status`. This is the Blockly guard.
+
+**Other structured `entity_id` refs** (Admin Debug / `entity_registry_check.py`):
+
+| Store | Sensor-relevant? | Proposal |
+|---|---|---|
+| `automations:` rules | Yes | **Block** uncheck. Operator edits the rule first. |
+| `deviceexplorer_hide` | Yes | **Remove** the id. Do not block. |
+| `history.tracked_entities` | Yes | **Remove** the id. Do not block. |
+| `hardware_links.power_meters` | Yes — maps an actuator to a power sensor (`zwave.pc` → `sensor.power.pc_power` in clone `config.yaml`) | **Block** uncheck if this sensor is a map value. Same class as a live dependency. |
+| `device_switch_readonly` / `auto_off_devices` / `device_product_types` / `blinds.travel_times` | Switch / shutter / light | Out of G29 sensor scope. |
+| Power bridge `/api/bridge/sensors` allowlist | W2 water/ambient ids | Not HomeWizard/Shelly/Z-Wave include sensors. |
+| G28 `/api/bridge/power-meters` | Live catalog of included W meters | Drop with the sensor. Homepower mappings that stored that `entity_id` are outside WanOS. |
+| Explorer favorites | Browser `localStorage` | Best-effort on this browser only. |
+| Include-page friendly name | Still shown after untick on the screenshot | **Clear** on confirmed remove (close-gap 3). |
+
+### Proposed modal text (not locked)
+
+History, on checkbox click, only if History exists:
+
+```text
+History for HW airco export_kwh will be removed.
+Oldest entry: 2026-12-17 14:03:11
+OK removes the sensor and its history. Cancel keeps the sensor included.
+```
+
+Buttons: **OK** · **Cancel**
+
+Automation block:
+
+```text
+Cannot remove HW airco export_kwh.
+It is still used in automation: Badk 1e ventilatie
+Remove it from that rule first.
+```
+
+Buttons: **OK** (sensor stays checked)
+
+List **all** automation rule names that use the sensor. If `hardware_links.power_meters` also blocks, add:
+
+```text
+It is still linked as a power meter for: zwave.pc
+Remove that link first.
+```
+
+Check order on click: automation / power-meter block first, then History modal, then uncheck.
+
+### Locked 2026-12-21
+
+| # | Lock |
+|---|---|
+| 1 | Bug: after untick + Save + reload, unincluded device must leave Explorer, including Hidden devices ON. |
+| 2 | Scope: every device includable on the HomeWizard, Shelly, and Z-Wave pages. Includes Z-Wave switches / shutters / motion and Shelly relay. |
+| 3 | Checkbox click: block and list **all** automation rule names (including disabled). Also block if the device is a key or value in `hardware_links.power_meters` (**G30** may later retire that link). Also block every included **G28** W meter Homepower is allowed to pull (`sensor.power.shelly.*` / `sensor.power.homewizard.*` / `sensor.power.<slug>`), even if Homepower has not mapped it. Dashboard events ignored. |
+| 4 | Else if History exists: modal with oldest timestamp, no value. **OK** stages uncheck. **Cancel** keeps checked. No History: skip modal. Same for actuator event history. |
+| 5 | **Save** does the real remove: drop idx + `entity_id`, clear friendly name, delete History, remove hide / `tracked_entities` / History list. Re-tick before Save restores. G28 W meters cannot reach this step while the Homepower pull block stands. |
+| 6 | Re-tick after a saved remove: new idx and new `entity_id`. Replaces **G17** / Shelly sticky-idx on untick. |
+| 7 | HomeWizard ids keep prefix `homewizard`. Shelly / Z-Wave prefixes unchanged. |
+| 8 | History modal + automation / power-link / Homepower block texts as accepted above. List every rule name. |
+| 9 | Existing ghost: boot and full `CONFIG_RELOAD` repair already-unincluded include-page devices. Drop Explorer / hide / `tracked_entities` leftovers. If that idx still has History, delete it in the same repair. No second Save and no modal for this one-shot repair. |
+| 10 | On Save, also drop the `entity_id` from `device_switch_readonly`, `auto_off_devices`, `device_product_types`, and `blinds.travel_times`. Current browser removes Explorer favorites. Other browsers ignore a missing favorite id. These stores do not block. |
+| 11 | Several blocks: one modal listing every reason. No History modal until every block is cleared. |
+| 12 | Idx after drop: HomeWizard lowest free `81000–81999`; Shelly lowest free `83000–83999`; Z-Wave next free in that row’s type band. A freed number may be reused. `entity_id` is always new. Untick must not renumber other Z-Wave rows. |
+| 13 | Old registry row stays `status: removed`. Re-tick must not reactivate it. Slug collision with a removed id mints a distinct new `entity_id`. |
+| 14 | Z-Wave comment clears on Save, same as the friendly name. |
+| 15 | Locked modal texts are the staged-Save History text and the G28 block text in the proposals section below. |
+
+### `hardware_links.power_meters` — where it is used
+
+This is a **WanOS-only** actuator→meter link. It is not Homepower.
+
+| Place | Role |
+|---|---|
+| `config.yaml` `hardware_links.power_meters` | SoT. Clone: `zwave.pc` → `sensor.power.pc_power`; `zwave.pc_monitors` → `sensor.power.pc_monitors_power`. Comment: when the actuator turns OFF, flush that meter to `0.0 W`. |
+| `core/config.py` `HardwareLinksConfig` | Loads the map. Keys and values are `entity_id`s. |
+| `core/state_manager.py` | On `HUB_STATE_CHANGED` OFF, if the switch `entity_id` is a map key, resolve the meter id and dispatch `POWER_UPDATED` `0.0 W`. |
+| `core/entity_registry_check.py` | Admin Debug requires both key and value ids to resolve. |
+| G6 scoped reload row `config_yaml` | Re-reads `hardware_links` with other `config.yaml` runtime blocks. |
+
+Clone meters `sensor.power.pc_power` (`74001`) and `sensor.power.pc_monitors_power` (`74003`) are Z-Wave power rows, so they are includable on the Z-Wave page and now in G29 scope.
+
+No Admin UI edits this map. No frontend reads it.
+
+### Homepower link — where it lives
+
+Homepower **pulls** WanOS. WanOS does not store Homepower mappings.
+
+| Side | Store / API | What “used” means |
+|---|---|---|
+| WanOS | `GET /api/bridge/sensors` | Fixed allowlist: Water-Link, cold/hot water, outside temp. Not HomeWizard / Shelly / Z-Wave include rows. |
+| WanOS | `GET /api/bridge/power-meters` (**G28**) | Live catalog of included W meters (`sensor.power.shelly.*`, `sensor.power.homewizard.*`, `sensor.power.<slug>`). Availability is not the same as Homepower having mapped the meter. |
+| Homepower | `wanos_sensor_mappings` | W2: operator-mapped allowlisted `entity_id`s. |
+| Homepower | `wanos_power_mappings` | W4: operator-mapped G28 `entity_id`, plus `show_dashboard` / `use_standby` / `phase`. |
+
+WanOS has no API today that reads `wanos_sensor_mappings` or `wanos_power_mappings`. A block-if-Homepower-uses-it rule needs a new check path, or the operator must remove the Homepower mapping first.
+
+### Locked remaining-open proposals (2026-12-21, `all ok`)
+
+| # | Topic | Proposal |
+|---|---|---|
+| 1 | Existing ghost | On boot and full `CONFIG_RELOAD`, repair any include-page device that is already not included: drop Explorer / hide / `tracked_entities` leftovers. If that idx still has History, delete it in the same repair. The operator already removed the device; no second Save and no modal for this one-shot repair. |
+| 2 | Remove-all stores | On Save, also drop the `entity_id` from `device_switch_readonly`, `auto_off_devices`, `device_product_types`, and `blinds.travel_times`. Current browser removes it from Explorer favorites `localStorage`. Other browsers ignore a missing favorite id. Do not block on these stores. |
+| 3 | G28 block text | See modal texts below. |
+| 4 | History modal text | Rewrite so OK stages and Save deletes. See below. |
+| 5 | Several blocks | One block modal listing every reason. No History modal until every block is cleared. |
+| 6 | Idx after drop | HomeWizard: lowest free in `81000–81999`. Shelly: lowest free in `83000–83999`. Z-Wave: next free in that row’s type band (`71–72x` / `73x` / `74x` / `75x` / `76x`). A freed number may be reused. `entity_id` is always new. Untick must not renumber other Z-Wave rows. |
+| 7 | Old registry row | Keep `status: removed`. Re-tick must not reactivate that row. If the new slug equals a removed id, mint a distinct new `entity_id`. |
+| 8 | Z-Wave comment | Clear on Save, same as the friendly name. |
+
+History modal:
+
+```text
+History for HW airco export_kwh will be removed when you Save.
+Oldest entry: 2026-12-17 14:03:11
+OK stages removal. Cancel keeps the device included.
+```
+
+G28 block:
+
+```text
+Cannot remove HW airco power.
+Homepower is allowed to pull this power meter.
+```
+
+Buttons: **OK** (device stays checked). If several blocks apply, list every reason in that one modal.
+
+### Out of scope (G29)
+
+* Retiring `hardware_links.power_meters` → **G30**
+* Merging Homepower `wanos_sensor_mappings` and `wanos_power_mappings` → **G31**
+* Homepower reading WanOS mapping tables (WanOS still has no such API)
+
+**G29 DoD:** Untick + Save on HomeWizard / Shelly / Z-Wave include pages removes the device from Explorer Control and History, including Hidden devices ON. Blocks fire on checkbox click for automation rules, `hardware_links.power_meters`, and included G28 W meters; several reasons share one modal. History / actuator-event modal stages the uncheck; Save deletes History, idx, `entity_id`, friendly name, Z-Wave comment, hide, `tracked_entities`, RO, auto-off, product types, shutter travel times, and this browser’s favorites. Re-tick before Save restores. Re-tick after Save gets a free idx in the right band and a new `entity_id`; old registry row stays `removed`. Boot / full reload repairs an already-unincluded leftover, including leftover History. Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+---
+
+## 📋 G30 — assess: PC → pc_power force 0 W link 🔜 TODO
+
+**Letter:** **G30**. **Sequence** #10. **Affinity:** Integrations (Z-Wave PC plugs + linked power meters). Size **low**. **assess**. Not a bugfix. **Not kickoff.**
+
+**Depends on:** none. **G29** keeps this link and blocks include-page removal of linked devices until this assess decides otherwise.
+
+### Operator request (verbatim, 2026-12-21)
+
+> 1 triage an item to check if that link (PC -> pc_power force 0W) is still needed, it should not in the ideal world - 2 for now: keep it and block removal
+
+### Scope (triage only — not designed)
+
+Assess whether `config.yaml` `hardware_links.power_meters` (`zwave.pc` → `sensor.power.pc_power`, `zwave.pc_monitors` → `sensor.power.pc_monitors_power`) and the `state_manager` OFF → `0.0 W` flush are still needed. Operator: ideal world should not need it. No code in this triage.
+
+**G30 DoD (stub):** written assessment: keep / retire / replace, and what G29 should do with the block after that. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+
+---
+
+## 📋 G31 — assess: merge Homepower WanOS mapping tables 🔜 TODO
+
+**Letter:** **G31**. **Sequence** #11. **Affinity:** Integrations (Homepower ↔ WanOS Power bridge). Size **mid**. **assess**. Not a bugfix. **Not kickoff.**
+
+**Cross-repo:** tables live in Homepower `meter_history.db`. This triage is WanOS `docs/todo` only. Homepower pipeline was not edited this turn.
+
+### Operator request (verbatim, 2026-12-21)
+
+> triage as G31: see how we can merge Homepower wanos_sensor_mappings and Homepower wanos_power_mappings
+
+### Scope (triage only — not designed)
+
+Assess how Homepower `wanos_sensor_mappings` (W2 allowlisted sensors) and `wanos_power_mappings` (W4 / G28 power meters) can be merged. No code in this triage.
+
+**G31 DoD (stub):** written assessment of merge options, store, and whether G29’s Homepower pull-block should change after that. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
 
 ---
 
