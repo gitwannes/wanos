@@ -196,6 +196,38 @@ The backend engine exposes a lightweight HTTP REST and SSE data pipeline layer o
 * **`GET /api/admin/pc-wol`** | Admin. **C47:** PC WOL modal bootstrap — `host` / `mac` / `iface` / `off_watts` from `config.yaml` `pc_wol:`, plus readable `ip -s neigh` lines for that host on `pc_wol.iface` only. Filtered `ip ... dev` output may omit the `dev` token; the modal still shows the configured iface. Configured requires host + MAC + iface.
 * **`POST /api/admin/pc-wol/ping`** | Admin. **C47:** 2 ICMP echoes, 1 s timeout each; last reply RTT (`ping_ms` / `ping_ms_display`); then neighbour MAC vs config MAC. PC rail `zwave.pc` must be ON. Mismatch returns the locked error copy. Modal watts parse Explorer strings such as `45.2 W`. When the PC is deemed live, the modal shows `no WOL packet is to be sent, PC is live`. After **WOL sent**, the modal waits **15 s**, then runs the same ping check.
 * **`POST /api/admin/pc-wol/send`** | Admin. **C47:** 3 `wakeonlan` magic packets to the Pi LAN subnet broadcast, bound to the Pi LAN address. Refused when the PC rail is not ON or the neighbour MAC mismatches.
+
+### Admin PC WOL (C47)
+
+Admin **General Diagnostics** **PC WOL** opens a modal. Config is `config.yaml` `pc_wol`: `host`, `mac`, `iface`, `off_watts` (default 10). IP and MAC are display-only. No JS/Python site literals.
+
+On open the modal shows live PC rail `zwave.pc`, PC W `sensor.power.pc_power`, monitors rail `zwave.pc_monitors`, and monitors W `sensor.power.pc_monitors_power`. Watts may arrive as a number or a string such as `45.2 W`.
+
+Ping and WOL run only when the PC rail is **ON**. OFF / OFFLINE / SYNCING refuse both (`PC rail is off. Ping and WOL refused.`). If rail is ON and config is valid, open auto-runs the ping check.
+
+Ping check: **2** ICMP echoes, **1 s** timeout each; reachable if at least one reply; show last reply RTT. Then read `ip -s neigh` for the config IP on `pc_wol.iface` only. If a neighbour MAC is present and differs from config: error, not deemed ON, refuse WOL. Ping OK copy: `IP answered, but MAC is not the configured PC`. Ping fail copy: `Neighbour MAC is not the configured PC`. If no neighbour MAC, skip compare; ping result stands.
+
+Deemed ON: last ICMP succeeded and neighbour MAC matches, or no MAC to compare. Low watts do **not** override a good ping. Deemed OFF: last ICMP failed, or ping not yet run and PC W `< off_watts`. Missing watts count as low-W. Low-W warning: `PC power is low. The PC is probably off.` **Ping now** stays if the rail is ON.
+
+Neighbour block is info only. Hide kernel `ref` / `probes`. Example shape:
+
+```text
+LAN neighbour
+IP: <host>
+Interface: <iface>
+MAC: <lladdr> (matches config)
+State: REACHABLE (confirmed just now)
+Last used: …
+Last confirmed: …
+Last updated: …
+```
+
+No row: `LAN neighbour: none`. MAC differs: `(does NOT match config)`.
+
+**Send WOL now** shows only when deemed OFF, no MAC mismatch, rail ON, config MAC parses. Send **3** magic packets to the Pi LAN subnet broadcast. After send: `WOL sent`, wait **15 s** (`Waiting 15 s, then ping.`), same ping check. Fail: `PC is still not reachable. Ping now to retry.` No auto-retry. Live PC: `PC is reachable.` plus RTT, and `no WOL packet is to be sent, PC is live`. Ports 135/139/445 are out of v1.
+
+Phone Admin layout when width &lt; 768, or landscape and height ≤ 500: hide the whole Lab Mode card; PC WOL label and value on one line, value not right-aligned; modal width uses `%`, not `100vw`; do not clip overflow on `html`/`body`/`main`; closed `dialog.modal` is `display: none` with no backdrop filter.
+
 * **`GET /api/state`** | Full read-only system snapshot for Alpine bootstrap. **B10H:** returns cached `model_dump` refreshed on state-queue drain (and warmed at boot); handlers use `asyncio.to_thread` so the event loop stays free. **C18:** cached `devices` holds uncommitted outbound idxs at the pre-command value until success or 0.5 s (`hold_pending_on_snapshot` on the copy — live RAM is already new).
 * **`GET /api/state/sse`** | Persistent HTTP stream pushing partial domain JSON frames (`system`, `sensors`, `sauna`, `ir`, `metrics`, `hardware`, `devices`, `device_metadata`) on queue drain via event-driven hub (`core/sse_hub.py`). **C23:** `SseClient` is `@dataclass(eq=False)` (identity-hashable in the client `set`). Immediate `domain: ping` on connect; **C38:** then **seed** of current domain snapshots; another ping when quiet for **5 s**. **C18:** also emits `domain: c18_commit` with `{idx: value}` to apply/revert Control rows (Explorer bypasses `uiLocks` for this domain). Hosted as pure ASGI (JWT/RBAC + static no-cache); no `Connection: keep-alive` (HTTP/2). **B10H:** `wanosApp` reconnect skips full REST snapshot when last snapshot is &lt;30 s old; does not flash NOT CONNECTED while snapshot is &lt;60 s old. **B10L:** shared offline overlay copy **Re-connecting to WanOS...** + milestone line; Timers/Hidden-devices keep `Loading…`. **C37 ✅:** client force-reconnects on Android/PWA warm resume (do not trust zombie `EventSource.OPEN`); shared offline overlay has **no** `x-cloak` so NOT CONNECTED is visible before Alpine binds (OnePlus 12 smoke **2026-09-09**). **C44:** after failed `GET /api/state` (or SSE drop / 10 s watchdog), Explorer/`app.js` schedules a single-flight 3 s reconnect and keeps trying until the backend is up — open Chrome tab must self-heal without hard reload (incl. backend reboot); auth failure redirects to login without retry spam.
 * **`POST /api/event`** | Universal application entry point. Accepts standard `type` and `payload` properties to inject commands onto the async bus. Protects admin-only payloads via RBAC token inspection.

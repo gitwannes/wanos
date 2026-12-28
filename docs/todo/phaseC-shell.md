@@ -2,7 +2,7 @@
 
 Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, HTML entrypoint renames, and Explorer History chart polish.
 
-**Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** kickoff locked **2026-12-28**; code landed same day — not closed (no Pi smoke). Queued: **C3 → C4 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. See [`pipeline.md`](pipeline.md).
+**Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **Done 2026-12-28** (operator smoke). Queued: **C3 → C4 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. See [`pipeline.md`](pipeline.md).
 
 **Related:** Blocky → [`phaseB-blocky.md`](phaseB-blocky.md) (**B10A** / **B10C** / **B10B+D+E** / **B10F** ✅). Soft-hide → **B7**; auto-off → **B8** (both done). Device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (archived). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -60,9 +60,9 @@ Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, 
 | **C44 — UI SSE reconnect / NOT CONNECTED** | ✅ **Done 2026-11-14** — snapshot-fail retry + reboot re-link (`app.js`) | Shell / SSE · mid |
 | **C45 — Sauna PID cold-start bias** | ✅ **Done 2026-11-14** — outside→bias linear schedule; [`sauna-ir.md`](../sauna-ir.md) §3.8 | Sauna PID · mid |
 | **C46 — SHT11 fault banner** | bugfix: Admin “Hardware Bus Exception” has no time and never clears (`20001` / `20002`) | Admin banner · low |
-| **C47 — Admin PC WOL** | Admin General Diagnostics **PC WOL** modal: rail + watts, ICMP ping, WOL; phone Admin / modal width | Admin · mid |
+| **C47 — Admin PC WOL** | ✅ **Done 2026-12-28** — Admin **PC WOL** modal + phone Admin paint; [`reference.md`](../reference.md) § Admin PC WOL | Admin · mid |
 
-**C1 → C2 → C5** shipped. **C6–C9** ✅ **2026-08-10**. **C10** ✅ Pi smoke **2026-08-11**. **C18** / **C23** / **C22** / **C19** ✅ **2026-08-16**. **C27** ✅ **2026-08-22** (with **G15** ship). **C12** ✅ Pi smoke **2026-08-23**. **C16+C24** ✅ **Pi smoke 2026-08-23**. **C29** ✅ **Pi smoke 2026-08-27**. **C31+C32** ✅ **Pi smoke 2026-08-30**. **C25** ✅ **Pi smoke 2026-09-01**. **C20/C21** ✅ **Pi smoke 2026-09-05**. **C38+L4** ✅ **close-out 2026-09-08**. **C39** ✅ **close-out 2026-09-08**. **C41** ✅ **close-out 2026-09-09**. **C37** ✅ **OnePlus 12 smoke 2026-09-09**. **C40** cancelled (PID v2 not open). **C45** ✅ **close-out 2026-11-14**. **C44** ✅ **close-out 2026-11-14**. **C28** cancelled **2026-12-16**. **C26** after **C4**; **C11** after **C26**. **C17** → **C15** → **C13** → **C30** → **C33** → **C36**. **C42** may run ∥ **C33** / **G17** / **P1**. **C43** may run ∥ **C33** / **C36** / **C42**. NOT CONNECTED + admin **`vNN`** → **B10G ✅** (**2026-08-12**); overlay copy **B10L ✅** (**2026-09-05**); SSE retry **C44 ✅**. **C3/C4** later unless needed sooner.
+**C1 → C2 → C5** shipped. **C6–C9** ✅ **2026-08-10**. **C10** ✅ Pi smoke **2026-08-11**. **C18** / **C23** / **C22** / **C19** ✅ **2026-08-16**. **C27** ✅ **2026-08-22** (with **G15** ship). **C12** ✅ Pi smoke **2026-08-23**. **C16+C24** ✅ **Pi smoke 2026-08-23**. **C29** ✅ **Pi smoke 2026-08-27**. **C31+C32** ✅ **Pi smoke 2026-08-30**. **C25** ✅ **Pi smoke 2026-09-01**. **C20/C21** ✅ **Pi smoke 2026-09-05**. **C38+L4** ✅ **close-out 2026-09-08**. **C39** ✅ **close-out 2026-09-08**. **C41** ✅ **close-out 2026-09-09**. **C37** ✅ **OnePlus 12 smoke 2026-09-09**. **C40** cancelled (PID v2 not open). **C45** ✅ **close-out 2026-11-14**. **C44** ✅ **close-out 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **close-out 2026-12-28**. **C26** after **C4**; **C11** after **C26**. **C17** → **C15** → **C13** → **C30** → **C33** → **C36**. **C42** may run ∥ **C33** / **G17** / **P1**. **C43** may run ∥ **C33** / **C36** / **C42**. NOT CONNECTED + admin **`vNN`** → **B10G ✅** (**2026-08-12**); overlay copy **B10L ✅** (**2026-09-05**); SSE retry **C44 ✅**. **C3/C4** later unless needed sooner.
 
 ---
 
@@ -1589,9 +1589,11 @@ The second fix in that same “those 2” is **G25** (HomeWizard re-enable), not
 
 ---
 
-## 📋 C47 — Admin PC WOL modal 🔜 TODO
+## ✅ C47 — Admin PC WOL modal — **Done 2026-12-28**
 
-**Letter:** **C47**. **Sequence** #1 (operator: top, 2026-12-28). **Affinity:** Operator shell (Admin General Diagnostics). Size **mid**. Feature (not a bugfix). **Triaged 2026-12-28.** **Kickoff locked 2026-12-28.** Copy + WOL `.255` / 3 packets confirmed same day. **implement** authorized.
+**Letter:** **C47**. Affinity: Operator shell (Admin General Diagnostics). Size **mid**. Feature. **Close-out 2026-12-28** (operator smoke).
+
+**Product reference (canonical):** [`reference.md`](../reference.md) § Admin PC WOL (C47) · `config.yaml` `pc_wol` · `core/pc_wol.py` · Admin APIs `/api/admin/pc-wol`.
 
 **Depends on:** none. **G30** (PC → `pc_power` 0 W link assess) is related plant telemetry; do not merge.
 
@@ -1662,110 +1664,12 @@ The second fix in that same “those 2” is **G25** (HomeWizard re-enable), not
 > assess
 > fold into this phase and kickoff
 
-### Scope
-
-Admin **General Diagnostics** button **PC WOL** opens a modal. Show live PC / PC-monitor power, ICMP, and readable neighbour info. Display-only IP + MAC from `config.yaml`. If deemed OFF and the PC rail is ON, allow **Send WOL now**. After send: **WOL sent**, ping once after 15 s. No product code until `implement`.
-
-### Kickoff — verified facts
-
-* Pane: `frontend/admin.html` **General Diagnostics**. Existing **PC Master Power** is Z-Wave `zwave.pc` idx **72001** (`handlePCToggleClick` → `pc_power_modal`).
-* PC monitors rail: `zwave.pc_monitors` idx **72002**.
-* Watts already in live state: `sensor.power.pc_power` idx **74001**, `sensor.power.pc_monitors_power` idx **74003** (Z-Wave map `config_zwave.auto.yaml`). Explorer already renders power rows as `N W`. Admin General Diagnostics does **not** show those watts today.
-* Clone `config.yaml` has no PC WOL host/MAC. Operator values from chat: IP `10.32.251.38`, MAC `BC-FC-E7-19-DD-A6`. Those must land in config, not JS literals.
-* LG already sends WOL with `wakeonlan` (`integrations/lg.py`). Same library is in `requirements.txt`.
-* Health “ping” in this repo is TCP connect, not ICMP. ICMP would be a new Admin diagnostic path (system `ping` on the Pi).
-* `/api/event` is not admin-only for every type. New ping/WOL APIs must be admin-gated like `/api/admin/restart`.
-* House LAN in clone docs is `10.32.251.0/24`. Portability: do not hardcode that CIDR in Python; restrict to the Pi’s local subnet (or an equivalent config rule).
-* Admin page is already bounced for `user` role. APIs still need JWT admin checks.
-
-### Locked 2026-12-28
-
-| Topic | Lock |
-|---|---|
-| Button / modal | Admin **General Diagnostics** button **PC WOL** opens a DaisyUI modal. |
-| Power rows | On open: PC rail `72001`, PC W `74001`, monitors rail `72002`, monitors W `74003`. Live from state. |
-| Config | `pc_wol.host`, `pc_wol.mac`, `pc_wol.iface: eth0`, `pc_wol.off_watts: 10`. IP and MAC display-only. No JS literals for site IP/MAC. |
-| Rail gate | Ping and WOL only when `72001` is **ON**. OFF / OFFLINE / SYNCING: refuse both. |
-| Auto-ping | On open, if rail ON and config IP valid: run the ping check (2 echoes, 1 s timeout each). |
-| MAC check | After every ping: read neighbour lladdr for the config IP on `pc_wol.iface`. Normalize MACs. If lladdr present and ≠ config MAC → error, not deemed ON, refuse WOL. If no lladdr: skip compare; ping result stands. Same rule when ping failed and a stale lladdr is present. |
-| MAC mismatch copy | Ping answered: `IP answered, but MAC is not the configured PC`. Ping failed: `Neighbour MAC is not the configured PC`. |
-| Deemed ON | Last ICMP succeeded **and** neighbour MAC matches (or no lladdr to compare). Watts `< 10` does **not** override a good ping. |
-| Deemed OFF | Last ICMP failed, or ping not yet run and PC W `< off_watts`. MAC mismatch is an error, not OFF. |
-| Low-W warning | If `74001 < 10` **or** watts missing: warning that power is low and the PC is probably off. **Ping now** stays if rail is ON. |
-| Neighbour info | `ip -s neigh` for the config IP on `pc_wol.iface` only (`eth0`). Ignore other NICs such as `wlan0`. Readable block below. Hide `ref` and `probes`. Info only, not the ON/OFF gate. |
-| WOL path | Show MAC + **Send WOL now** only when deemed OFF, no MAC-mismatch error, rail ON, config MAC parses. |
-| WOL send | `wakeonlan`, bind LAN iface. Admin APIs, not `/api/event`. LAN only. |
-| After send | **WOL sent**. Wait **15 s**, ping check (2 echoes, 1 s timeout each) + MAC check. Fail: warning + manual **Ping now**. No auto-retry. |
-| Ports 135/139/445 | Out of v1. |
-| Ping check | **2** ICMP echoes, **1 s** timeout each. Reachable if at least one reply. Then MAC check. |
-| Missing watts | `74001` null / SYNCING: treat as low-W (warning + probably off). **Ping now** stays if rail is ON. |
-| LAN | Target IP must be on the same LAN/subnet as the Pi. Pi and PC share that LAN. Do not hardcode the house CIDR. |
-| WOL packets | **3** magic packets via `wakeonlan`. Bind Pi LAN address. Destination = subnet broadcast of that iface (derived `.255`, not hardcoded). |
-| Status copy | Locked table below. |
-
-### Status copy (locked 2026-12-28)
-
-| State | Copy |
-|---|---|
-| Rail not ON | `PC rail is off. Ping and WOL refused.` |
-| Low W / missing W | `PC power is low. The PC is probably off.` |
-| Ping OK + MAC match | `PC is reachable.` plus last reply RTT, e.g. `PC is reachable. 1.70 ms`. Also show `Ping reply:` row. |
-| Ping OK + MAC match, WOL hidden | `no WOL packet is to be sent, PC is live` |
-| Ping fail | `PC is not reachable.` |
-| MAC mismatch, ping OK | `IP answered, but MAC is not the configured PC` |
-| MAC mismatch, ping fail | `Neighbour MAC is not the configured PC` |
-| WOL sent | `WOL sent` |
-| Waiting 15 s | `Waiting 15 s, then ping.` |
-| Post-WOL ping fail | `PC is still not reachable. Ping now to retry.` |
-| Neighbour none | `LAN neighbour: none` |
-
-Readable neighbour lock (hide kernel `ref` / `probes`; ages from `used` = used/confirmed/updated seconds):
-
-```text
-LAN neighbour
-IP: 10.32.251.38
-Interface: eth0
-MAC: bc:fc:e7:19:dd:a6 (matches config)
-State: REACHABLE (confirmed just now)
-Last used: 21 min ago
-Last confirmed: just now
-Last updated: 21 min ago
-```
-
-No row: `LAN neighbour: none`. MAC differs: `(does NOT match config)`.
-
-### Phone UI — kickoff 2026-12-28 (not locked)
-
-Pi smoke on a phone: WOL logic works (`eth0` REACHABLE, ping RTT, live-PC copy). Layout fails.
-
-**Verified facts**
-
-* Admin Lab card title is `whitespace-nowrap`: `🧪 Lab Mode Manual Simulator`, plus `ENABLE LAB CONTROLS` and the toggle on one flex row (`frontend/admin.html`). Phone shots clip that title (`LAB MODE MANUAL SIMU`) and push the toggle off-screen. Operator: rest of Admin looks correct on the phone.
-* PC WOL modal uses `w-[calc(100%-0.75rem)] max-w-lg`. Phone shot: labels visible, **values missing** on the right (`ON`, watts, IP, RTT). Neighbour lines are left-aligned and mostly visible, but clip at the right (`matches config)`, `PC is`). That is a viewport overflow, not missing data.
-* [Likely] Lab `nowrap` widens the Admin page past the phone screen. The modal then sits on that wider page, so right-side values fall off. Hiding Lab on phone may be necessary for both items. Modal still needs its own viewport clamp.
-* Queued **C15** moves the lab switch later. This phone hide is not C15.
-
-**Recommendation (not locked)**
-
-* Below `md` (768px): hide the entire Lab Mode card.
-* PC WOL modal: clamp to the visual viewport; on phone stack each label/value row so values cannot sit off-canvas.
-
-**Operator answers (verbatim, 2026-12-28):**
+**Operator answers (verbatim, 2026-12-28) — phone UI:**
 
 > Hide the whole Lab Mode card on phone, including the enable toggle
 > below 768
 > stack PC WOL rows on phone
 > a phone should always get the phone layout
-
-**Locked 2026-12-28 (phone UI)**
-
-| Topic | Lock |
-|---|---|
-| Lab Mode on phone | Hide the **whole** card, including the enable toggle. |
-| Phone layout | A phone always gets the phone layout, including landscape. |
-| Detector | Phone layout when **width < 768px**, or **landscape and height ≤ 500px**. Same landscape heuristic as Explorer. |
-| PC WOL rows | Phone: label, then value on the **same line**, value **not** right-aligned. Desktop keeps the two-column row. |
-| Modal width | Clamp PC WOL modal to the visual viewport so values and neighbour lines stay on screen. |
 
 **Operator request (verbatim, 2026-12-28) — phone overflow:**
 
@@ -1794,18 +1698,20 @@ Pi smoke on a phone: WOL logic works (`eth0` REACHABLE, ping RTT, live-PC copy).
 
 > raise the auto-ping after wol to 15s, implement
 
-**Locked 2026-12-28 (phone overflow)**
+**Operator request (verbatim, 2026-12-28) — close-out:**
 
-| Topic | Lock |
+> close phase
+> all smokes done, close
+
+### Shipped summary
+
+| Area | Outcome |
 |---|---|
-| Page width | On phone layout, Admin must not scroll sideways. Do **not** clip `html`/`body` or `main`. |
-| Closed dialogs | On phone layout, closed `dialog.modal` must be `display: none` with no `backdrop-filter`. DaisyUI 4 otherwise leaves full-screen opacity-0 blur layers. |
-| Root clip | Do **not** set `overflow-x: hidden` on `html`/`body`. |
-| Modal width | Do **not** use `100vw` for the PC WOL box. Use `%` of the screen so the closed/open dialog cannot widen the page. |
-| Breakpoint stability | Phone layout must stay on while the phone is a phone. Overflow must not widen the layout viewport past 768px and flip Admin back to the desktop grid. |
+| Modal | Admin General Diagnostics **PC WOL**: live PC/monitor rail + watts, display-only config IP/MAC, ICMP + neighbour MAC check, WOL when deemed OFF and rail ON |
+| Ping / WOL | 2× ICMP / 1 s + RTT; neighbour on `pc_wol.iface` only; 3× `wakeonlan` to subnet broadcast; post-WOL wait **15 s** |
+| Phone | Lab card hidden; WOL label+value one line; closed DaisyUI dialogs `display: none`; no root overflow clip |
+| Docs | [`reference.md`](../reference.md) § Admin PC WOL (C47) |
 
-**Open:** none.
+**Out of scope (unchanged):** Blockly / WISC / kiosk WOL; editing IP/MAC in the UI; waking with the PC rail OFF; changing **G30** / PC Master Power toggle; LG WOL; **C15** lab-switch relocation.
 
-**Out of scope:** Blockly / WISC / kiosk WOL; editing IP/MAC in the UI; waking with the PC rail OFF; changing **G30** / PC Master Power toggle; LG WOL; **C15** lab-switch relocation.
-
-**C47 DoD:** Admin **PC WOL** modal matches the 2026-12-28 locks (power rows, readable neigh, 2× ping / 1 s + MAC check, WOL only when deemed OFF and rail ON, **WOL sent** + ping check at 15 s); phone Admin has no overflowing Lab Mode bar; PC WOL modal fits the phone and shows every value; Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+**Last DoD:** Product docs audited against shipped C47 behaviour (**2026-12-28**). `phaseC-shell.md` stays active (other C items open) — no `_archive/` move for this subphase.
