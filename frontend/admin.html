@@ -906,6 +906,11 @@
                         </template>
                     </div>
                     <div class="text-warning text-base sm:text-sm font-bold" x-show="pcWolLowWatts" x-text="pcWolCopy.lowWatts"></div>
+                    <!-- C47b: separate red lines — not-readable, rail-off, MAC, other ping/WOL errors. -->
+                    <div class="text-error text-base sm:text-sm font-bold" x-show="pcWolNotReadableLine" x-text="pcWolNotReadableLine"></div>
+                    <div class="text-error text-base sm:text-sm font-bold" x-show="pcWolRailOffLine" x-text="pcWolRailOffLine"></div>
+                    <div class="text-error text-base sm:text-sm font-bold" x-show="pcWol.macError" x-text="pcWol.macError"></div>
+                    <div class="text-error text-base sm:text-sm font-bold" x-show="pcWol.pingError" x-text="pcWol.pingError"></div>
                     <div class="text-error text-base sm:text-sm font-bold" x-show="pcWol.error" x-text="pcWol.error"></div>
                     <div class="rounded-lg border px-3 py-2 text-base sm:text-sm font-bold break-words"
                          :class="pcWol.reachable && !pcWol.deemedOff
@@ -917,7 +922,7 @@
                     <div class="pt-1">
                         <button type="button" class="btn btn-sm sm:btn-xs btn-outline font-mono w-full sm:w-auto min-h-11"
                                 :disabled="!pcWolCanPing"
-                                @click="runPcWolPing()">Ping now</button>
+                                @click="pingPcWolNow()">Ping now</button>
                     </div>
                     <div class="border-t border-base-content/20 pt-3 space-y-3" x-show="pcWolShowWolPath">
                         <div class="pc-wol-kv flex justify-between items-baseline gap-3">
@@ -1121,5 +1126,5 @@
             <form method="dialog" class="modal-backdrop"><button type="button" @click="cancelWanosRestart()">close</button></form>
         </dialog>
     </main>
-    <script src="wanos-shell.js?v=37"></script>
-    <script src="app.js?v=3.62"></script>
+    <script src="wanos-shell.js?v=38"></script>
+    <script src="app.js?v=3.63"></script>

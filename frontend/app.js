@@ -1355,6 +1355,12 @@ function wanosApp() {
                 localStorage.setItem('wanos_lab_open', value);
             });
 
+            // C47b: modal-open watch of PC rail text and PC low-W edge.
+            if (window.location.pathname.includes("admin.html")) {
+                this.$watch(() => this.pcWolRailText, () => this.onPcWolRailWatch());
+                this.$watch(() => this.pcWolLowWatts, () => this.onPcWolLowWatch());
+            }
+
             // Admin Gatekeeper & Strict Page Bouncer
             const token = localStorage.getItem("wanos_jwt") || "";
             if (token) {
@@ -7408,7 +7414,15 @@ function wanosApp() {
             pingMs: null,
             pingMsDisplay: "",
             neighbourLines: ["LAN neighbour: none"],
-            waitTimer: null
+            waitTimer: null,
+            // C47b: modal-open watcher + shared 15 s wait.
+            modalOpen: false,
+            waitKind: "",
+            openPingDone: false,
+            lastLowWatts: null,
+            lastRailText: "",
+            macError: "",
+            pingError: ""
         },
         pcWolCopy: {
             railOff: "PC rail is off. Ping and WOL refused.",
@@ -7497,11 +7511,47 @@ function wanosApp() {
         },
 
         get pcWolCanPing() {
+            // C47b: transition wait keeps Ping now enabled; post-WOL wait stays busy.
             return !this.pcWol.busy && this.pcWolRailOn && !!this.pcWol.host;
         },
 
         get pcWolShowWolPath() {
             return this.pcWol.pingDone && this.pcWol.deemedOff && !this.pcWol.macMismatch && this.pcWolRailOn && !this.pcWol.busy;
+        },
+
+        /**
+         * C47b: unread device labels in modal order.
+         * @returns {string[]}
+         */
+        pcWolUnreadLabels() {
+            const labels = [];
+            const railUnread = (text) => text === "OFFLINE" || text === "SYNCING";
+            if (railUnread(this.pcWolRailText)) labels.push("PC rail");
+            if (this.pcWolWattsValue == null) labels.push("PC power");
+            if (railUnread(this.pcWolMonitorsRailText)) labels.push("Monitors rail");
+            const monW = this.pcWolParseWatts(this.pcWolDeviceValue("sensor.power.pc_monitors_power"));
+            if (monW == null) labels.push("Monitors power");
+            return labels;
+        },
+
+        get pcWolNotReadableLine() {
+            const labels = this.pcWolUnreadLabels();
+            if (!labels.length) return "";
+            return "Not readable: " + labels.join(", ") + ".";
+        },
+
+        get pcWolRailOffLine() {
+            return this.pcWolRailOn ? "" : this.pcWolCopy.railOff;
+        },
+
+        /**
+         * C47b valid pairs: reachable + W at/above off_watts, or not reachable + low-W.
+         * @returns {boolean}
+         */
+        pcWolIsValid() {
+            if (!this.pcWol.pingDone || this.pcWol.pingError || this.pcWol.macError) return false;
+            if (this.pcWol.reachable) return !this.pcWolLowWatts;
+            return this.pcWolLowWatts;
         },
 
         get pcWolShowLiveNoWol() {
@@ -7518,28 +7568,118 @@ function wanosApp() {
         },
 
         get pcWolCanSend() {
-            return this.pcWolShowWolPath && !this.pcWol.busy && this.pcWolMacValid(this.pcWol.mac);
+            // C47b: WOL stays disabled during the transition wait.
+            return this.pcWolShowWolPath && !this.pcWol.busy && this.pcWol.waitKind !== "transition" && this.pcWolMacValid(this.pcWol.mac);
         },
 
-        resetPcWolModalState() {
+        /** C47b: cancel the shared 15 s timer. */
+        cancelPcWolWait() {
             if (this.pcWol.waitTimer) {
                 clearTimeout(this.pcWol.waitTimer);
                 this.pcWol.waitTimer = null;
             }
+            this.pcWol.waitKind = "";
+        },
+
+        /**
+         * C47b: clear ping-check UI. Keep red errors.
+         */
+        clearPcWolPingResults() {
+            this.pcWol.pingDone = false;
+            this.pcWol.reachable = false;
+            this.pcWol.deemedOff = false;
+            this.pcWol.macMismatch = "";
+            this.pcWol.status = "";
+            this.pcWol.pingMs = null;
+            this.pcWol.pingMsDisplay = "";
+            this.pcWol.neighbourLines = ["LAN neighbour: none"];
+        },
+
+        resetPcWolModalState() {
+            this.cancelPcWolWait();
             const cfg = this.state.system.pc_wol || {};
             this.pcWol.host = cfg.host || "";
             this.pcWol.mac = cfg.mac || "";
             this.pcWol.offWatts = Number(cfg.off_watts || 10);
             this.pcWol.busy = false;
-            this.pcWol.pingDone = false;
-            this.pcWol.reachable = false;
-            this.pcWol.deemedOff = false;
-            this.pcWol.macMismatch = "";
+            this.pcWol.modalOpen = false;
+            this.pcWol.openPingDone = false;
+            this.pcWol.lastLowWatts = null;
+            this.pcWol.lastRailText = "";
+            this.pcWol.macError = "";
+            this.pcWol.pingError = "";
             this.pcWol.error = "";
-            this.pcWol.status = "";
-            this.pcWol.pingMs = null;
-            this.pcWol.pingMsDisplay = "";
-            this.pcWol.neighbourLines = ["LAN neighbour: none"];
+            this.clearPcWolPingResults();
+        },
+
+        /** C47b: rail OFF / OFFLINE / SYNCING — no ping, clear results, keep errors. */
+        applyPcWolRailNotOn() {
+            this.cancelPcWolWait();
+            this.clearPcWolPingResults();
+            this.pcWol.busy = false;
+        },
+
+        /**
+         * C47b: arm or restart the transition 15 s wait. Post-WOL wait is left alone.
+         * @param {boolean} restart
+         */
+        armPcWolTransitionWait(restart) {
+            if (!this.pcWol.modalOpen || !this.pcWolRailOn) return;
+            if (this.pcWol.waitKind === "wol") return;
+            if (this.pcWol.waitKind === "transition" && !restart) return;
+            this.cancelPcWolWait();
+            this.pcWol.waitKind = "transition";
+            this.pcWol.status = this.pcWolCopy.waiting;
+            this.pcWol.waitTimer = setTimeout(() => {
+                this.pcWol.waitTimer = null;
+                this.pcWol.waitKind = "";
+                this.runPcWolPing(false);
+            }, 15000);
+        },
+
+        /** C47b: after a finished ping, stop if valid else re-arm. MAC does not re-arm. */
+        syncPcWolValidityWait() {
+            if (!this.pcWol.modalOpen || !this.pcWolRailOn) return;
+            if (this.pcWol.macError) {
+                this.cancelPcWolWait();
+                return;
+            }
+            if (this.pcWol.waitKind === "wol") return;
+            if (this.pcWolIsValid()) {
+                if (this.pcWol.waitKind === "transition") this.cancelPcWolWait();
+                return;
+            }
+            this.armPcWolTransitionWait(true);
+        },
+
+        onPcWolRailWatch() {
+            if (!this.pcWol.modalOpen) return;
+            const text = this.pcWolRailText;
+            if (text === this.pcWol.lastRailText) return;
+            this.pcWol.lastRailText = text;
+            if (!this.pcWolRailOn) {
+                this.applyPcWolRailNotOn();
+                return;
+            }
+            // Every PC rail change while ON arms the 15 s wait, after the open ping.
+            if (!this.pcWol.openPingDone) return;
+            if (this.pcWol.waitKind === "wol") return;
+            this.armPcWolTransitionWait(true);
+        },
+
+        onPcWolLowWatch() {
+            if (!this.pcWol.modalOpen || !this.pcWolRailOn) return;
+            const low = this.pcWolLowWatts;
+            if (this.pcWol.lastLowWatts === null) {
+                this.pcWol.lastLowWatts = low;
+                return;
+            }
+            if (low === this.pcWol.lastLowWatts) return;
+            this.pcWol.lastLowWatts = low;
+            if (!this.pcWol.openPingDone) return;
+            // Post-WOL wait: watt cross is expected; do not restart.
+            if (this.pcWol.waitKind === "wol") return;
+            this.syncPcWolValidityWait();
         },
 
         applyPcWolPingResult(body, afterWol) {
@@ -7550,11 +7690,16 @@ function wanosApp() {
             this.pcWol.neighbourLines = body.neighbour_lines || ["LAN neighbour: none"];
             this.pcWol.macMismatch = body.mac_mismatch || "";
             if (body.mac_mismatch) {
-                this.pcWol.error = body.mac_mismatch;
-                this.pcWol.status = "";
-                this.pcWol.deemedOff = false;
+                // C47b: same ping-result clear as rail OFF; keep MAC error; no re-arm.
+                this.clearPcWolPingResults();
+                this.pcWol.macError = body.mac_mismatch;
+                this.pcWol.pingError = "";
+                this.pcWol.error = "";
+                this.cancelPcWolWait();
                 return;
             }
+            this.pcWol.macError = "";
+            this.pcWol.pingError = "";
             this.pcWol.error = "";
             if (body.deemed_on) {
                 this.pcWol.deemedOff = false;
@@ -7570,6 +7715,9 @@ function wanosApp() {
 
         async openPcWolModal() {
             this.resetPcWolModalState();
+            this.pcWol.modalOpen = true;
+            this.pcWol.lastRailText = this.pcWolRailText;
+            this.pcWol.lastLowWatts = this.pcWolLowWatts;
             document.getElementById("pc_wol_modal")?.showModal();
             try {
                 const res = await fetch("/api/admin/pc-wol", { headers: this.getAuthHeaders() });
@@ -7581,48 +7729,61 @@ function wanosApp() {
                     this.pcWol.neighbourLines = body.neighbour_lines || this.pcWol.neighbourLines;
                 }
             } catch (e) {
-                this.pcWol.error = String(e.message || e || "PC WOL status failed");
+                this.pcWol.pingError = String(e.message || e || "PC WOL status failed");
             }
             if (!this.pcWolRailOn) {
-                this.pcWol.error = this.pcWolCopy.railOff;
+                this.applyPcWolRailNotOn();
                 return;
             }
             // Deemed OFF before ping when watts are low; auto-ping still runs.
             if (this.pcWolLowWatts) this.pcWol.deemedOff = true;
             await this.runPcWolPing();
+            this.pcWol.openPingDone = true;
+            this.syncPcWolValidityWait();
+        },
+
+        async pingPcWolNow() {
+            // C47b: Ping now cancels a transition wait, then checks re-arm.
+            if (this.pcWol.waitKind === "transition") this.cancelPcWolWait();
+            await this.runPcWolPing();
         },
 
         async runPcWolPing(afterWol) {
             if (!this.pcWolRailOn) {
-                this.pcWol.error = this.pcWolCopy.railOff;
-                this.pcWol.deemedOff = false;
+                this.applyPcWolRailNotOn();
                 return;
             }
             this.pcWol.busy = true;
             this.pcWol.error = "";
+            this.pcWol.pingError = "";
             try {
                 const res = await fetch("/api/admin/pc-wol/ping", {
                     method: "POST",
                     headers: this.getAuthHeaders()
                 });
                 const body = await res.json().catch(() => ({}));
+                // Drop a late reply if the modal closed or the rail left ON.
+                if (!this.pcWol.modalOpen || !this.pcWolRailOn) return;
                 if (!res.ok && !body.reachable && !body.mac_mismatch) {
-                    this.pcWol.error = body.error || this.pcWolCopy.railOff;
+                    this.pcWol.pingError = body.error || this.pcWolCopy.railOff;
                     this.pcWol.deemedOff = false;
                     return;
                 }
                 this.applyPcWolPingResult(body, !!afterWol);
             } catch (e) {
-                this.pcWol.error = String(e.message || e || "Ping failed");
+                if (!this.pcWol.modalOpen || !this.pcWolRailOn) return;
+                this.pcWol.pingError = String(e.message || e || "Ping failed");
             } finally {
                 this.pcWol.busy = false;
             }
+            if (this.pcWol.openPingDone) this.syncPcWolValidityWait();
         },
 
         async sendPcWolNow() {
             if (!this.pcWolCanSend) return;
             this.pcWol.busy = true;
             this.pcWol.error = "";
+            this.pcWol.pingError = "";
             try {
                 const res = await fetch("/api/admin/pc-wol/send", {
                     method: "POST",
@@ -7630,17 +7791,19 @@ function wanosApp() {
                 });
                 const body = await res.json().catch(() => ({}));
                 if (!res.ok) {
-                    this.pcWol.error = body.error || "WOL send failed.";
+                    this.pcWol.pingError = body.error || "WOL send failed.";
                     this.pcWol.busy = false;
                     return;
                 }
                 this.pcWol.status = this.pcWolCopy.wolSent + " " + this.pcWolCopy.waiting;
+                this.pcWol.waitKind = "wol";
                 this.pcWol.waitTimer = setTimeout(() => {
                     this.pcWol.waitTimer = null;
+                    this.pcWol.waitKind = "";
                     this.runPcWolPing(true);
                 }, 15000);
             } catch (e) {
-                this.pcWol.error = String(e.message || e || "WOL send failed");
+                this.pcWol.pingError = String(e.message || e || "WOL send failed");
                 this.pcWol.busy = false;
             }
             // Keep busy during the 15 s wait so Ping/WOL cannot overlap the locked check.

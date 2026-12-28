@@ -2,7 +2,7 @@
 
 Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, HTML entrypoint renames, and Explorer History chart polish.
 
-**Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **Done 2026-12-28** (operator smoke). Queued: **C3 → C4 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. See [`pipeline.md`](pipeline.md).
+**Status:** Spec **LOCKED**. **C46** triaged + kickoff **2026-11-30** (open Qs, not locked). **C1 / C2 / C5 ✅ DONE** (Pi smoke **2026-08-09**). **C6–C9 ✅ DONE** (combined Pi smoke **2026-08-10**). **C10 ✅ DONE** (Pi smoke **2026-08-11**). **C18** / **C23** / **C22** / **C19** ✅ **DONE** (**2026-08-16**). **C27 ✅ DONE** (Pi smoke **2026-08-22**; shipped with **G15**). **C12 ✅ DONE** (Pi smoke **2026-08-23**). **C16 + C24 ✅ DONE** (**Pi smoke 2026-08-23**). **C29 ✅ DONE** (**Pi smoke 2026-08-27**). **C31 + C32 ✅ DONE** (**Pi smoke 2026-08-30** — combined ship). **C25 ✅ DONE** (**Pi smoke 2026-09-01**). **C34 + L3 ✅ DONE** (**close-out 2026-09-02**). **C35 ✅ DONE** (**Pi smoke 2026-09-03**). **C20 / C21 ✅ DONE** (**Pi smoke 2026-09-05**). **C38 + L4 ✅ DONE** (**close-out 2026-09-08**). **C39 ✅ DONE** (**close-out 2026-09-08**). **C41 ✅ DONE** (**close-out 2026-09-09**). **C37 ✅ DONE** (**OnePlus 12 smoke 2026-09-09**). **C40 cancelled 2026-09-09** (PID v2 not open). **C45** ✅ **Done 2026-11-14**. **C44** ✅ **Done 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **Done 2026-12-28** (operator smoke). **C47b** ✅ **Done 2026-12-28** (operator smoke). Queued: **C3 → C4 → C26 → C11 → C17 → C15 → C13 → C30 → C33 → C36**; **C42** ∥ **C33** / **G17** / **P1**; **C43** ∥ **C33** / **C36** / **C42**. See [`pipeline.md`](pipeline.md).
 
 **Related:** Blocky → [`phaseB-blocky.md`](phaseB-blocky.md) (**B10A** / **B10C** / **B10B+D+E** / **B10F** ✅). Soft-hide → **B7**; auto-off → **B8** (both done). Device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (archived). Sequence → [`pipeline.md`](pipeline.md).
 
@@ -61,8 +61,9 @@ Explorer / Admin / system UX polish **outside** Blocky, plus Admin force tools, 
 | **C45 — Sauna PID cold-start bias** | ✅ **Done 2026-11-14** — outside→bias linear schedule; [`sauna-ir.md`](../sauna-ir.md) §3.8 | Sauna PID · mid |
 | **C46 — SHT11 fault banner** | bugfix: Admin “Hardware Bus Exception” has no time and never clears (`20001` / `20002`) | Admin banner · low |
 | **C47 — Admin PC WOL** | ✅ **Done 2026-12-28** — Admin **PC WOL** modal + phone Admin paint; [`reference.md`](../reference.md) § Admin PC WOL | Admin · mid |
+| **C47b — PC WOL transition auto-ping** | ✅ **Done 2026-12-28** — modal-open 15 s auto-ping; [`reference.md`](../reference.md) § Admin PC WOL | Admin · low |
 
-**C1 → C2 → C5** shipped. **C6–C9** ✅ **2026-08-10**. **C10** ✅ Pi smoke **2026-08-11**. **C18** / **C23** / **C22** / **C19** ✅ **2026-08-16**. **C27** ✅ **2026-08-22** (with **G15** ship). **C12** ✅ Pi smoke **2026-08-23**. **C16+C24** ✅ **Pi smoke 2026-08-23**. **C29** ✅ **Pi smoke 2026-08-27**. **C31+C32** ✅ **Pi smoke 2026-08-30**. **C25** ✅ **Pi smoke 2026-09-01**. **C20/C21** ✅ **Pi smoke 2026-09-05**. **C38+L4** ✅ **close-out 2026-09-08**. **C39** ✅ **close-out 2026-09-08**. **C41** ✅ **close-out 2026-09-09**. **C37** ✅ **OnePlus 12 smoke 2026-09-09**. **C40** cancelled (PID v2 not open). **C45** ✅ **close-out 2026-11-14**. **C44** ✅ **close-out 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **close-out 2026-12-28**. **C26** after **C4**; **C11** after **C26**. **C17** → **C15** → **C13** → **C30** → **C33** → **C36**. **C42** may run ∥ **C33** / **G17** / **P1**. **C43** may run ∥ **C33** / **C36** / **C42**. NOT CONNECTED + admin **`vNN`** → **B10G ✅** (**2026-08-12**); overlay copy **B10L ✅** (**2026-09-05**); SSE retry **C44 ✅**. **C3/C4** later unless needed sooner.
+**C1 → C2 → C5** shipped. **C6–C9** ✅ **2026-08-10**. **C10** ✅ Pi smoke **2026-08-11**. **C18** / **C23** / **C22** / **C19** ✅ **2026-08-16**. **C27** ✅ **2026-08-22** (with **G15** ship). **C12** ✅ Pi smoke **2026-08-23**. **C16+C24** ✅ **Pi smoke 2026-08-23**. **C29** ✅ **Pi smoke 2026-08-27**. **C31+C32** ✅ **Pi smoke 2026-08-30**. **C25** ✅ **Pi smoke 2026-09-01**. **C20/C21** ✅ **Pi smoke 2026-09-05**. **C38+L4** ✅ **close-out 2026-09-08**. **C39** ✅ **close-out 2026-09-08**. **C41** ✅ **close-out 2026-09-09**. **C37** ✅ **OnePlus 12 smoke 2026-09-09**. **C40** cancelled (PID v2 not open). **C45** ✅ **close-out 2026-11-14**. **C44** ✅ **close-out 2026-11-14**. **C28** cancelled **2026-12-16**. **C47** ✅ **close-out 2026-12-28**. **C47b** ✅ **close-out 2026-12-28**. **C26** after **C4**; **C11** after **C26**. **C17** → **C15** → **C13** → **C30** → **C33** → **C36**. **C42** may run ∥ **C33** / **G17** / **P1**. **C43** may run ∥ **C33** / **C36** / **C42**. NOT CONNECTED + admin **`vNN`** → **B10G ✅** (**2026-08-12**); overlay copy **B10L ✅** (**2026-09-05**); SSE retry **C44 ✅**. **C3/C4** later unless needed sooner.
 
 ---
 
@@ -1715,3 +1716,294 @@ The second fix in that same “those 2” is **G25** (HomeWizard re-enable), not
 **Out of scope (unchanged):** Blockly / WISC / kiosk WOL; editing IP/MAC in the UI; waking with the PC rail OFF; changing **G30** / PC Master Power toggle; LG WOL; **C15** lab-switch relocation.
 
 **Last DoD:** Product docs audited against shipped C47 behaviour (**2026-12-28**). `phaseC-shell.md` stays active (other C items open) — no `_archive/` move for this subphase.
+
+---
+
+## 📋 C47b — PC WOL transition auto-ping 🔜 TODO
+
+**Letter:** **C47b**. **Sequence** #1 (placed 2026-12-28 as the current follow-up; operator did not name a slot). **Affinity:** Operator shell (Admin PC WOL modal). Size **low**. Feature (not a bugfix). **Triaged 2026-12-28.** **Kickoff locked 2026-12-28.** Operator: `lock confirmed - implement`.
+
+**Depends on:** **C47** Done.
+
+**Operator request (verbatim, 2026-12-28):**
+
+> when there is a transition between "PC is reachable" to or from "PC power is low, PC is probably OFF": perform an auto-pint 15s after the transtion: the same 15s as the auto-ping after wol - assess and fold into C47: kickoff
+
+**Operator answers (verbatim, 2026-12-28):**
+
+> 1: ping-status flip should trigger ping again, only PC power or PC rail
+> 2: yes
+> 3: yes
+> 4: no, only trigger if it falls below or rises above the "power low" edge
+> 5: 1 shared timer
+> 6: during wait: disable wol also
+> 7: reuse
+> 8: yes
+> 9: if still agree: stop timer, do not rearm
+> 10: indeed
+> triage and kickoff as C47b
+
+**Operator answers (verbatim, 2026-12-28, remaining Qs):**
+
+> 1: re-arm
+> 2: if that pair disagrees: start 15s timer to ping
+> 3: if MAC mismatch: state error, clear PC ping status and give red error
+> 4: only auto-ping when the modal is open
+> 5: if is crosses again: restart timer
+> 6: ping now is not disabled - if user clics that: check if re-arm is needed
+
+**Operator answers (verbatim, 2026-12-28, last remaining Qs):**
+
+> 1: yes, if the state is not "valid": arm wait
+> 2: every PC rail change should arm timer
+> 3: stopped: error msg only
+> 4: yes
+> 5: no
+
+**Operator answers (verbatim, 2026-12-28, valid / rail OFF / open):**
+
+> 1: missing ping, ping error is also not valid - rail off and ping rely
+> 2: rail OFF: PC is not on, so doing a ping is nt usefull: remove ping results
+> 3: yes
+
+**Operator answers (verbatim, 2026-12-28, valid confirm / clear list):**
+
+> 1: ok
+> 2: typo
+> 3: yes
+> 4: all except errors : assess & confirm
+> 5: yes
+
+**Operator answers (verbatim, 2026-12-28, confirm):**
+
+> 1: confirmed
+> 2: confirm
+
+**Operator answers (verbatim, 2026-12-28, overlap / offline-sync):**
+
+> 1: don't restart the timer, this is expected
+> 2: if rail offline or sync: treat as OFF but if offline or syncing: show error that device is not readable (same for all 4 devices)
+
+**Operator answers (verbatim, 2026-12-28, not-readable follow-up):**
+
+> 1: give proposal
+> 2: ok
+> 3: check what the Watt reading is if the rail is OFF (not offline)
+> 4: ping path unchanged, only error on the monitor device
+> 5: in adddition to
+
+**Operator answers (verbatim, 2026-12-28, not-readable confirm):**
+
+> 1 ok
+> 2 ok
+
+**Operator answers (verbatim, 2026-12-28, MAC clear / unread count):**
+
+> 1: same ping-result clear list as rail OFF
+> 2: if all are "unread" show 1 general error
+
+**Operator answers (verbatim, 2026-12-28, unread line / MAC keep):**
+
+> 1: list all error devices in 1 error-line, 1, 2, 3 or all 4
+> 2: give proposal
+> 3: keep MAC error also
+
+**Operator answers (verbatim, 2026-12-28, unread confirm / MAC line):**
+
+> 1 ok
+> 2 MAC error on different line
+
+**Operator answers (verbatim, 2026-12-28, rail-off line):**
+
+> 1: diffent lines
+
+### Scope (kickoff, not locked)
+
+While the Admin **PC WOL** modal is open, a qualifying edge arms one shared **15 s** timer, then the same ping check as after WOL. Qualifying edges named so far: ping-status flip, PC power crossing the low-W edge (including `--`), and PC rail. Monitor rail/watts stay out. No product code until answers are confirmed and `implement`.
+
+### Kickoff — verified facts
+
+* C47 modal watts and rail are live from Admin state. Low-W warning is `pcWolLowWatts`: missing watts or PC W `< off_watts` (config default 10).
+* Ping status (`PC is reachable.` / not reachable) changes only when a ping check finishes.
+* C47 lock: low watts do **not** override a good ping. Both the reachable line and the low-W warning can show together.
+* Post-WOL path already waits **15 s**, sets `pcWol.busy`, shows `Waiting 15 s, then ping.`, then runs the same ping check. Close resets state and clears `waitTimer`.
+* **Ping now** and **Send WOL now** are already disabled while `pcWol.busy`.
+* Rail not ON already refuses ping and WOL. C47 copy for OFF / OFFLINE / SYNCING is the same: `PC rail is off. Ping and WOL refused.`
+* Modal live rows today: PC rail and monitors rail show `ON` / `OFF` / `OFFLINE` / `SYNCING`. PC power and monitors power show watts or `--`. Power rows do not currently print `OFFLINE` / `SYNCING`.
+* **Q3 check (clone, not a live Pi snapshot):** when `zwave.pc` turns **OFF**, `hardware_links.power_meters` flushes `sensor.power.pc_power` to **0.0 W** (`state_manager` OFF interceptor). Same for monitors. Modal then shows `0.0 W`. That is a readable watt value, not `--`. **G30** may later retire that flush; until then C47b sees `0.0 W` on rail OFF.
+* **B33** (locked, Sequence #2) later changes C47/C47b low-W to the 10-sample average SoT. C47b is first, so this kickoff still watches the live `pc_power` value the modal already shows.
+
+### Operator answers — recorded, not locked
+
+Mapped to the 2026-12-28 kickoff questions. Not locked until confirmed.
+
+| # | Original question | Recorded answer |
+|---|---|---|
+| 1 | Watt edge only, or also ping-status flip? | Ping-status flip should trigger ping again. Watch only **PC power** or **PC rail** (not monitor). |
+| 2 | Is the shipped low-W warning the “probably OFF” side? | Yes: `PC power is low. The PC is probably off.` |
+| 3 | Do `--` transitions start the wait? | Yes. |
+| 4 | Chatter: restart the timer, or ignore until the pending ping finishes? | No. Trigger only when PC W falls below or rises above the low-W edge. |
+| 5 | One shared 15 s timer, or two? | One shared timer. |
+| 6 | Disable Ping now / Send WOL now during the wait? | During wait: disable WOL also. |
+| 7 | Wait copy | Reuse `Waiting 15 s, then ping.` |
+| 8 | Cancel on modal close or rail OFF? | Yes. |
+| 9 | If watts and ping still disagree, stop or rearm? | If still **agree**: stop timer, do not rearm. Later: if still disagree, **re-arm**. |
+| 10 | Modal open only? | Indeed. |
+
+**Operator answers — remaining Qs, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | After delayed ping, still disagree? | Re-arm. |
+| 2 | What is disagree? | If that pair disagrees: start 15 s timer to ping. The named pair is `PC is reachable.` + low-W warning. |
+| 3 | Ping-status flip vs MAC mismatch? | If MAC mismatch: state error, clear PC ping status, red error. |
+| 4 | Which PC rail change arms the timer? | Operator: only auto-ping when the modal is open. Rail edge not named. |
+| 5 | Recross during armed wait? | If it crosses again: restart timer. |
+| 6 | Ping now during wait? | Ping now is not disabled. If the user clicks it: check if re-arm is needed. |
+
+**Operator answers — last remaining Qs, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | Reverse pair / disagree? | Yes. If the state is not **valid**: arm wait. |
+| 2 | Which PC rail change arms? | Every PC rail change should arm the timer. |
+| 3 | After MAC mismatch? | Stopped: error msg only. |
+| 4 | Ping now during wait? | Yes: cancel wait, ping now, then check re-arm. |
+| 5 | Ping now during post-WOL wait? | No. C47 post-WOL wait still disables **Ping now**. |
+
+**Operator answers — valid / rail OFF / open, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | What is not valid? | Missing ping and ping error are also not valid. Verbatim also: `rail off and ping rely`. |
+| 2 | Rail ON→OFF? | Rail OFF: PC is not on, ping is not useful: remove ping results. |
+| 3 | After modal-open auto-ping, already not valid? | Yes: arm the 15 s wait. |
+
+**Operator answers — valid confirm / clear list, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | Valid pairs? | Ok. Valid is only: reachable + W at/above `off_watts`; not reachable + low-W / `--`. |
+| 2 | `rail off and ping rely` | Typo. Means **ping reply**. |
+| 3 | Rail OFF cancel + clear? | Yes. |
+| 4 | Remove ping results? | All except errors. Assess and confirm. |
+| 5 | Open auto-ping first? | Yes. Missing ping does not arm the 15 s wait until that first ping finishes. |
+
+**Operator confirm (2026-12-28):** Q4 clear/keep list confirmed. All recorded C47b answers confirmed. Kickoff still not locked: one overlap question was dropped from the Q&A and never answered.
+
+### Q4 assess — rail OFF clear list (confirmed 2026-12-28)
+
+Ping-check / derived ping UI. Clear these:
+
+* `pingDone`, `reachable`, `deemedOff`, `macMismatch`
+* `status` line (`PC is reachable.` / not reachable / retry / WOL sent / waiting)
+* Ping reply RTT (`pingMs` / `pingMsDisplay`; row hides when `pingDone` is false)
+* Neighbour block → `LAN neighbour: none`
+* `no WOL packet is to be sent, PC is live` (derived; hides when ping state is cleared)
+* WOL MAC + **Send WOL now** (derived from ping/deemed-OFF; hide)
+
+Keep, because they are not ping results:
+
+* Red `pcWol.error` (including `PC rail is off. Ping and WOL refused.` and a prior MAC-mismatch error)
+* Live rail, live watts, monitors, IP, low-W warning
+* Config host / MAC / `off_watts`
+
+**Operator answers — overlap / offline-sync, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | Post-WOL wait overlap | Do not restart the timer. This is expected. |
+| 2 | Rail OFFLINE / SYNCING | Treat as OFF. If offline or syncing: show error that the device is not readable. Same for all 4 devices. |
+
+**Operator answers — not-readable follow-up, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | Exact not-readable copy | Give proposal. |
+| 2 | The 4 devices | Ok: PC rail, PC power, monitors rail, monitors power. |
+| 3 | Power not readable vs rail OFF | Check watt reading when rail is OFF (not offline). |
+| 4 | Monitor only offline/syncing | Ping path unchanged. Only error on the monitor device. |
+| 5 | PC rail OFFLINE/SYNCING copy | Not-readable error **in addition to** `PC rail is off. Ping and WOL refused.` |
+
+### Q3 finding — rail OFF watts (clone)
+
+Rail **OFF** (device readable, value OFF): linked meter is flushed to **0.0 W**. Modal shows `0.0 W`. Low-W warning shows. This is **not** the not-readable case.
+
+Not readable for a power row: missing/unparseable value, including `--` / `DEAD` (parse fails → `--`). Rail row not readable: `OFFLINE` or `SYNCING`.
+
+**Operator confirm (2026-12-28):** not-readable strings ok. Power not readable = `--` / unparseable / `DEAD`. Rail OFF `0.0 W` is readable.
+
+### Proposed not-readable copy (confirmed 2026-12-28)
+
+One red line per unread device, same modal error style:
+
+* `PC rail is not readable.`
+* `PC power is not readable.`
+* `Monitors rail is not readable.`
+* `Monitors power is not readable.`
+
+PC rail OFFLINE/SYNCING: also keep `PC rail is off. Ping and WOL refused.`
+
+**Operator answers — MAC clear / unread count, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | MAC mismatch clear | Same ping-result clear list as rail OFF. |
+| 2 | Several unread | If all are unread: show 1 general error. Later superseded: list all unread devices in 1 error-line, whether 1, 2, 3, or all 4. |
+
+**Operator answers — unread line / MAC keep, recorded, not locked**
+
+| # | Question | Recorded answer |
+|---|---|---|
+| 1 | Partial unread | List all error devices in 1 error-line, 1, 2, 3 or all 4. |
+| 2 | General error copy | Give proposal. |
+| 3 | MAC error | Keep MAC error also. |
+
+**Operator confirm (2026-12-28):** `Not readable: …` line ok. MAC error on a different line.
+
+### Proposed unread error line (confirmed 2026-12-28)
+
+One red line. Device labels in modal order: `PC rail`, `PC power`, `Monitors rail`, `Monitors power`.
+
+* 1 unread: `Not readable: PC rail.`
+* 2 unread: `Not readable: PC rail, PC power.`
+* 3 unread: `Not readable: PC rail, PC power, Monitors rail.`
+* 4 unread: `Not readable: PC rail, PC power, Monitors rail, Monitors power.`
+
+This replaces the earlier per-device sentences and the all-4 general string.
+
+**Operator answer (2026-12-28):** rail-off copy and not-readable are on different lines. Typo `diffent` = different.
+
+### Lock (confirmed 2026-12-28)
+
+Modal open only. No background ping when closed.
+
+On open: C47 auto-ping first. Missing ping does not arm the 15 s wait until that first ping finishes. If the state is then not **valid**, arm the wait.
+
+**Valid** only:
+* `PC is reachable.` and PC W at/above `off_watts`
+* `PC is not reachable.` and low-W / `--`
+
+Not valid (arm wait): the other ping/watt pairs; missing ping; missing ping reply; ping error. `--` counts as low-W. Rail OFF `0.0 W` is readable.
+
+Watch PC power and PC rail only. Low-W trigger only on a fall below or rise above `off_watts`. Recross during a transition wait restarts that 15 s. During the C47 post-WOL wait, do **not** restart; that watt/rail change is expected.
+
+One shared 15 s timer. Wait copy: `Waiting 15 s, then ping.` After the delayed ping: valid → stop, do not rearm; not valid → re-arm. Ping-status flip can make the state not valid and start another wait.
+
+Transition wait: **Send WOL now** disabled; **Ping now** stays enabled. **Ping now** cancels the wait, pings now, then re-arms if still not valid. Post-WOL wait still disables **Ping now**.
+
+Rail OFF / OFFLINE / SYNCING: treat as OFF. Cancel timer. No ping. Clear ping results except errors. Close also cancels.
+
+MAC mismatch: same ping-result clear list; keep MAC error; stop timer; do not re-arm.
+
+Unread devices, one red line: `Not readable: …` listing `PC rail`, `PC power`, `Monitors rail`, `Monitors power` in that order. Power unread = `--` / unparseable / `DEAD`. Rail unread = OFFLINE / SYNCING. Monitor unread does not change the ping path.
+
+Red lines stay separate: not-readable, `PC rail is off. Ping and WOL refused.`, MAC error.
+
+C47b ships on live `pc_power`. **B33** later moves low-W to the 10-sample average.
+
+**Open:** none. Lock confirmed 2026-12-28.
+
+**Out of scope (proposed):** monitor rail/watts; ping while the modal is closed; changing the 15 s value; changing C47 deemed-ON rules.
+
+**C47b DoD (stub):** qualifying modal-open edges arm one shared 15 s wait, then the C47 ping check; WOL disabled during the wait; close/rail OFF cancels; Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**

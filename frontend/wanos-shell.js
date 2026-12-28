@@ -31,7 +31,7 @@
 
     /** B10G: per-page deploy version (admin-only badge in titleBlock). */
     const PAGE_VERSIONS = {
-        admin: 33,
+        admin: 34,
         explorer: 28,
         commander: 22,
         history: 25,

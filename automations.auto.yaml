@@ -1256,6 +1256,20 @@ automations:
             - entity_id: media_player.living_2
               state: "OFF"
     id: 7bf647fd-9691-4450-b0e8-450c9d5a62b9
+  - name: PC monitors auto-off
+    enabled: true
+    branches:
+      - when: if
+        conditions:
+          - type: device_state
+            entity_id: sensor.power.pc_power
+            op: <
+            is: '15'
+            for: 00:01:00
+        actions:
+          - entity_id: zwave.pc_monitors
+            state: "OFF"
+    id: c06f91ac-76c4-4ce7-9dec-42f7cf1f7594
 events:
   - id: a130c1d4-1bc9-4491-b126-81f716c045c9
     name: Shutters open
