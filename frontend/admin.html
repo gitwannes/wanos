@@ -24,6 +24,40 @@
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="/wanos.css?v=1" />
+    <style>
+        /* C47 phone layout: width < 768, or landscape phone (short height). */
+        @media (max-width: 767.98px), ((orientation: landscape) and (max-height: 500px)) {
+            /* DaisyUI 4 keeps closed dialog.modal as display:grid + opacity:0.
+               With backdrop-blur that leaves full-screen compositor layers and
+               Android Chrome drops page tiles. Restore native closed-dialog hide. */
+            dialog.modal:not([open]) {
+                display: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            main, main > div {
+                max-width: 100%;
+                min-width: 0;
+            }
+            .admin-lab-mode-card { display: none !important; }
+            #pc_wol_modal .pc-wol-modal-box {
+                width: calc(100% - 0.75rem);
+                max-width: calc(100% - 0.75rem);
+                overflow-x: hidden;
+            }
+            /* Phone: label, then value on the same line. Do not right-align the value. */
+            #pc_wol_modal .pc-wol-kv {
+                flex-direction: row;
+                justify-content: flex-start;
+                align-items: baseline;
+                gap: 0.5rem;
+            }
+            #pc_wol_modal .pc-wol-kv > span:last-child {
+                text-align: left;
+                width: auto;
+            }
+        }
+    </style>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!--
@@ -64,7 +98,7 @@
                 </template>
             </div>
 
-            <div class="w-full mt-6 transition-all duration-300"
+            <div class="admin-lab-mode-card w-full mt-6 transition-all duration-300"
                  x-effect="if((state.hardware.gpio_input_enabled && state.hardware.sht11_enabled) || state.hardware.gpio_output_enabled) {
                               labControlsEnabled = false;
                               if(state.hardware.simulations_enabled) {
@@ -437,6 +471,10 @@
                                                :checked="state.devices[72001] === 'ON'"
                                                @click="handlePCToggleClick($event)" />
                                     </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" class="btn btn-xs btn-outline font-mono"
+                                            @click="openPcWolModal()">PC WOL</button>
                                 </div>
 
                                 <div class="border-t border-base-300/50 pt-2 flex flex-col gap-1 mt-2">
@@ -829,6 +867,77 @@
             </form>
         </dialog>
 
+        <dialog id="pc_wol_modal" class="modal modal-bottom sm:modal-middle backdrop-blur-sm z-[9999]"
+                @close="resetPcWolModalState()">
+            <div class="modal-box pc-wol-modal-box w-[calc(100%-0.75rem)] max-w-lg max-h-[90dvh] overflow-y-auto overflow-x-hidden border-2 border-base-content/40 bg-base-100 shadow-2xl p-4 sm:p-6">
+                <h3 class="font-bold text-xl sm:text-lg uppercase tracking-widest text-white border-b border-base-content/30 pb-3 mb-4">
+                    PC WOL
+                </h3>
+                <div class="space-y-3 text-base sm:text-sm font-mono">
+                    <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                        <span class="text-base-content/80 uppercase text-sm">PC rail:</span>
+                        <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolRailText"></span>
+                    </div>
+                    <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                        <span class="text-base-content/80 uppercase text-sm">PC power:</span>
+                        <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolWattsText"></span>
+                    </div>
+                    <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                        <span class="text-base-content/80 uppercase text-sm">Monitors rail:</span>
+                        <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolMonitorsRailText"></span>
+                    </div>
+                    <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                        <span class="text-base-content/80 uppercase text-sm">Monitors power:</span>
+                        <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolMonitorsWattsText"></span>
+                    </div>
+                    <div class="border-t border-base-content/20 pt-3 space-y-3">
+                        <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                            <span class="text-base-content/80 uppercase text-sm">IP:</span>
+                            <span class="text-white font-bold text-lg sm:text-base break-all text-right" x-text="pcWol.host || '--'"></span>
+                        </div>
+                        <div class="pc-wol-kv flex justify-between items-baseline gap-3" x-show="pcWol.pingDone">
+                            <span class="text-base-content/80 uppercase text-sm">Ping reply:</span>
+                            <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolPingRttText"></span>
+                        </div>
+                    </div>
+                    <div class="rounded-lg border border-base-content/25 bg-base-200/80 p-3 space-y-1">
+                        <template x-for="(line, idx) in pcWol.neighbourLines" :key="'neigh-' + idx">
+                            <div class="text-white text-sm sm:text-xs leading-snug break-words" x-text="line"></div>
+                        </template>
+                    </div>
+                    <div class="text-warning text-base sm:text-sm font-bold" x-show="pcWolLowWatts" x-text="pcWolCopy.lowWatts"></div>
+                    <div class="text-error text-base sm:text-sm font-bold" x-show="pcWol.error" x-text="pcWol.error"></div>
+                    <div class="rounded-lg border px-3 py-2 text-base sm:text-sm font-bold break-words"
+                         :class="pcWol.reachable && !pcWol.deemedOff
+                             ? 'border-success/50 bg-success/15 text-success'
+                             : 'border-warning/50 bg-warning/15 text-warning'"
+                         x-show="pcWol.status" x-text="pcWol.status"></div>
+                    <div class="rounded-lg border border-info/50 bg-info/15 px-3 py-2 text-info text-base sm:text-sm font-bold break-words"
+                         x-show="pcWolShowLiveNoWol" x-text="pcWolCopy.liveNoWol"></div>
+                    <div class="pt-1">
+                        <button type="button" class="btn btn-sm sm:btn-xs btn-outline font-mono w-full sm:w-auto min-h-11"
+                                :disabled="!pcWolCanPing"
+                                @click="runPcWolPing()">Ping now</button>
+                    </div>
+                    <div class="border-t border-base-content/20 pt-3 space-y-3" x-show="pcWolShowWolPath">
+                        <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                            <span class="text-base-content/80 uppercase text-sm">MAC:</span>
+                            <span class="text-white font-bold text-base break-all text-right" x-text="pcWol.mac || '--'"></span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary font-mono w-full sm:w-auto min-h-11"
+                                :disabled="!pcWolCanSend"
+                                @click="sendPcWolNow()">Send WOL now</button>
+                    </div>
+                </div>
+                <div class="modal-action mt-4">
+                    <form method="dialog" class="w-full sm:w-auto">
+                        <button class="btn btn-outline btn-sm font-mono w-full sm:w-auto min-h-11">Close</button>
+                    </form>
+                </div>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button>close</button></form>
+        </dialog>
+
         <dialog id="sonos_diagnostics_modal" class="modal modal-bottom sm:modal-middle backdrop-blur-sm z-[9999]">
             <div class="modal-box border bg-base-300 shadow-2xl border-base-content/20">
                 <h3 class="font-bold text-lg flex items-center gap-2 uppercase tracking-widest text-base-content border-b border-base-200 pb-3 mb-4">
@@ -1012,5 +1121,5 @@
             <form method="dialog" class="modal-backdrop"><button type="button" @click="cancelWanosRestart()">close</button></form>
         </dialog>
     </main>
-    <script src="wanos-shell.js?v=28"></script>
-    <script src="app.js?v=3.58"></script>
+    <script src="wanos-shell.js?v=37"></script>
+    <script src="app.js?v=3.62"></script>

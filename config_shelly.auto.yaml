@@ -12,33 +12,33 @@ shelly:
       app: PlugMG3
       gen: 3
       fw: 2.2.0
-      name: null
+      name: 2-ijskast keuken
       auth_en: false
       channels:
         '0':
           signals:
             relay:
-              name: Shelly Ijskast keuken
+              name: Shelly2 Ijskast keuken
               included: true
               idx: 83000
             power:
-              name: Shelly Ijskast keuken Power (W)
+              name: Shelly2 Ijskast keuken power
               included: true
               idx: 83001
             energy:
-              name: Shelly Ijskast keuken Energy (kWh)
+              name: Shelly2 Ijskast keuken energy
               included: true
               idx: 83002
             voltage:
-              name: Shelly Ijskast keuken Voltage (V)
+              name: Shelly2 Ijskast keuken voltage
               included: true
               idx: 83003
             frequency:
-              name: Shelly Ijskast keuken Frequency (Hz)
+              name: Shelly2 Ijskast keuken frequency
               included: true
               idx: 83004
             current:
-              name: Shelly Ijskast keuken Current (A)
+              name: Shelly2 Ijskast keuken current
               included: true
               idx: 83005
             temperature:
@@ -52,27 +52,187 @@ shelly:
       app: PlugMG3
       gen: 3
       fw: 2.2.0
-      name: null
+      name: 1 - cinema
       auth_en: false
       channels:
         '0':
           signals:
             relay:
-              name: Shelly 2 PC monitors
+              name: Shelly1 cinema
               included: true
               idx: 83006
             power:
-              name: Shelly 2 PC monitors Power (W)
+              name: Shelly1 cinema power
               included: true
               idx: 83007
             energy:
-              name: Shelly 2 PC monitors Energy (kWh)
+              name: Shelly1 cinema energy
               included: true
               idx: 83008
             voltage:
-              name: Shelly 2 PC monitors Voltage (V)
+              name: Shelly1 cinema voltage
               included: true
               idx: 83009
+            frequency:
+              name: ''
+              included: false
+              idx: null
+            current:
+              name: ''
+              included: false
+              idx: null
+            temperature:
+              name: ''
+              included: false
+              idx: null
+    shellyplugmg3-70af09e28054:
+      host: 10.32.251.39
+      mac: 70AF09E28054
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 2.2.0
+      name: 3 - ijskast garage
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly3 Ijskast garage
+              included: true
+              idx: 83010
+            power:
+              name: Shelly3 Ijskast garage power
+              included: true
+              idx: 83011
+            energy:
+              name: ''
+              included: false
+              idx: null
+            voltage:
+              name: ''
+              included: false
+              idx: null
+            frequency:
+              name: ''
+              included: false
+              idx: null
+            current:
+              name: ''
+              included: false
+              idx: null
+            temperature:
+              name: ''
+              included: false
+              idx: null
+    shellyplugmg3-0892725766a8:
+      host: 10.32.251.58
+      mac: 0892725766A8
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 2.2.0
+      name: 4 - NAS
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly4 NAS
+              included: true
+              idx: 83012
+            power:
+              name: Shelly4 NAS power
+              included: true
+              idx: 83013
+            energy:
+              name: ''
+              included: false
+              idx: null
+            voltage:
+              name: ''
+              included: false
+              idx: null
+            frequency:
+              name: ''
+              included: false
+              idx: null
+            current:
+              name: ''
+              included: false
+              idx: null
+            temperature:
+              name: ''
+              included: false
+              idx: null
+    shellyplugmg3-90706950f518:
+      host: 10.32.251.45
+      mac: 90706950F518
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 2.2.0
+      name: 5 - buro2
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly5 buro2
+              included: true
+              idx: 83014
+            power:
+              name: Shelly5 buro2 power
+              included: true
+              idx: 83015
+            energy:
+              name: ''
+              included: false
+              idx: null
+            voltage:
+              name: ''
+              included: false
+              idx: null
+            frequency:
+              name: ''
+              included: false
+              idx: null
+            current:
+              name: ''
+              included: false
+              idx: null
+            temperature:
+              name: ''
+              included: false
+              idx: null
+    shellyplugmg3-70af09e58284:
+      host: 10.32.251.54
+      mac: 70AF09E58284
+      model: S3PL-30110EU
+      app: PlugMG3
+      gen: 3
+      fw: 1.8.99-plugmg3prod0
+      name: 6 - tijdelijk
+      auth_en: false
+      channels:
+        '0':
+          signals:
+            relay:
+              name: Shelly6 kerst voor
+              included: true
+              idx: 83016
+            power:
+              name: Shelly6 kerst voor power
+              included: true
+              idx: 83017
+            energy:
+              name: ''
+              included: false
+              idx: null
+            voltage:
+              name: ''
+              included: false
+              idx: null
             frequency:
               name: ''
               included: false

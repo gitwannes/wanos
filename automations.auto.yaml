@@ -2,8 +2,10 @@ deviceexplorer_hide:
   - hue.group.verd_0_hue
   - hue.group.verd_1_hue
   - hue.group.verd_2_hue
+  - rfx.kerst_lichten_voor
   - sensor.door.badkamer_deur
   - sensor.door.sauna_deur
+  - sensor.energy.homewizard.hw_airco_import_kwh
   - sensor.energy.homewizard.p1_export_kwh
   - sensor.energy.homewizard.p1_export_t1_kwh
   - sensor.energy.homewizard.p1_export_t2_kwh
@@ -29,6 +31,7 @@ deviceexplorer_hide:
   - sensor.generic.mains_voltage
   - sensor.generic.toilet_motion
   - sensor.generic.wanos_db_size
+  - sensor.homewizard.hw_airco_wifi_strength
   - sensor.homewizard.p1_current
   - sensor.homewizard.p1_current_l1
   - sensor.homewizard.p1_current_l2
@@ -49,10 +52,6 @@ deviceexplorer_hide:
   - sensor.power.homewizard.p1_power_l2
   - sensor.power.homewizard.p1_power_l3
   - sensor.power.homewizard.pv_power
-  - sensor.power.pc_monitors_power
-  - sensor.power.pc_power
-  - sensor.power.shelly.s3pl_30110eu_power_w
-  - sensor.power.shelly.s3pl_30110eu_power_w_2
   - sensor.shelly.s3pl_30110eu_current_a
   - sensor.shelly.s3pl_30110eu_frequency_hz
   - sensor.shelly.s3pl_30110eu_voltage_v
@@ -63,6 +62,9 @@ deviceexplorer_hide:
   - switch.epson
   - switch.shelly.ijskast_keuken
   - switch.shelly.shelly_2
+  - switch.shelly.shelly_buro2
+  - switch.shelly.shelly_ijskast_keuken
+  - switch.shelly.shelly_nas
   - switch.ssr.safety_ssr_12v
   - switch.vent.toilet_ventilatie
   - zwave.53
@@ -76,6 +78,9 @@ deviceexplorer_hide:
 device_switch_readonly:
   switch.shelly.ijskast_keuken: true
   switch.shelly.shelly_2: true
+  switch.shelly.shelly_buro2: true
+  switch.shelly.shelly_ijskast_keuken: true
+  switch.shelly.shelly_nas: true
   switch.ssr.safety_ssr_12v: true
   zwave.53: true
   zwave.badk_1e_hue_physical: true
@@ -224,6 +229,8 @@ automations:
               state: "ON"
             - entity_id: rfx.kerst_lichten_voor
               state: "ON"
+            - entity_id: switch.shelly.shelly_kerst_voor
+              state: "ON"
             - entity_id: rfx.kerstboom
               state: "ON"
     id: ea2ab903-fe8c-4375-a771-3bb47a7c9417
@@ -236,13 +243,15 @@ automations:
             event: 443765ef-992a-4c90-9bda-5fce40cb70d2
         actions:
           - entity_id: zwave.tuin
-            state: 'OFF'
+            state: "OFF"
           - entity_id: rfx.kerstboom
-            state: 'OFF'
+            state: "OFF"
           - entity_id: zwave.kerst_lichten_tuin
-            state: 'OFF'
+            state: "OFF"
           - entity_id: rfx.kerst_lichten_voor
-            state: 'OFF'
+            state: "OFF"
+          - entity_id: switch.shelly.shelly_kerst_voor
+            state: "OFF"
     id: da035d08-aa2b-4cf2-8e98-8a79402819fb
   - name: Morning lights on
     enabled: true
@@ -253,9 +262,11 @@ automations:
             event: 9a6f9e9a-a571-472e-89ef-4b866b5c2525
         actions:
           - entity_id: zwave.kerst_lichten_tuin
-            state: 'ON'
+            state: "ON"
           - entity_id: rfx.kerst_lichten_voor
-            state: 'ON'
+            state: "ON"
+          - entity_id: switch.shelly.shelly_kerst_voor
+            state: "ON"
     id: 8ed9faf0-5462-44b9-9102-5018434ca016
   - name: Morning lights off
     enabled: true
@@ -266,9 +277,11 @@ automations:
             event: 7dd2bc22-f1fa-491f-a97d-085fd9b9d0c8
         actions:
           - entity_id: zwave.kerst_lichten_tuin
-            state: 'OFF'
+            state: "OFF"
           - entity_id: rfx.kerst_lichten_voor
-            state: 'OFF'
+            state: "OFF"
+          - entity_id: switch.shelly.shelly_kerst_voor
+            state: "OFF"
     id: 1617947b-42be-4e2b-8c4b-6dc9e8ef4078
   - name: ALL OFF gv
     enabled: true
@@ -420,6 +433,8 @@ automations:
           - entity_id: hue.group.eetkamer_hue
             state: "ON"
             preset: relax_red
+          - entity_id: rfx.kerstboom
+            state: "ON"
     id: 0db26b54-0576-4821-bc79-e35de11d640e
   - name: Buro & Cinema cosy
     enabled: true
@@ -974,14 +989,16 @@ automations:
             event: 7c5f2d72-4774-445c-8874-6f5e6fbe13f2
         actions:
           - entity_id: hue.group.living_hue
-            state: 'ON'
+            state: "ON"
             preset: relax_red
           - entity_id: rfx.living_schemer
-            state: 'ON'
+            state: "ON"
           - entity_id: zwave.licht_keuken
-            state: 'OFF'
+            state: "OFF"
           - entity_id: zwave.licht_living
-            state: 'OFF'
+            state: "OFF"
+          - entity_id: rfx.kerstboom
+            state: "ON"
     id: 08bc4a13-4375-4bf9-b3af-b0b48687d0d3
   - name: Cinema rolluik half
     enabled: true
@@ -1206,10 +1223,10 @@ automations:
           - op: or
             children:
               - type: device_state
-                entity_id: zwave.licht_living
+                entity_id: zwave.licht_keuken
                 is: "ON"
               - type: device_state
-                entity_id: zwave.licht_keuken
+                entity_id: zwave.licht_living
                 is: "ON"
           - type: time_of_day
             is: dark

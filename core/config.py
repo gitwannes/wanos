@@ -612,6 +612,14 @@ class LgAppNode(BaseModel):
     id: str  # webOS application id
 
 
+class PcWolConfig(BaseModel):
+    """C47 Admin PC Wake-on-LAN — host/MAC/threshold live in config.yaml, not UI literals."""
+    host: str  # PC LAN IPv4 (DHCP reservation)
+    mac: str  # PC NIC MAC for the magic packet
+    iface: str  # Pi NIC used for neighbour lookup (ignore other ifaces, e.g. wlan0)
+    off_watts: float = 10.0  # Below this PC W, show low-power warning
+
+
 class LgConfig(BaseModel):
     """LG webOS TV bridge (G16) — host/MAC/apps in home pack; key file outside repo."""
     host: str
@@ -830,6 +838,7 @@ class AppConfig(BaseModel):
     hue: Optional[HueConfig] = None
     epson: Optional[EpsonConfig] = None
     lg: Optional[LgConfig] = None
+    pc_wol: Optional[PcWolConfig] = None
     homewizard: Optional[HomeWizardConfig] = None
     waterlink: Optional[WaterLinkConfig] = None
     shelly: Optional[ShellyConfig] = None
@@ -1026,6 +1035,7 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         "hue": hue_data,  # ⚡ Injecting modular Hue configuration profile mapping to eliminate KeyErrors
         "epson": runtime_data.get("epson"),
         "lg": runtime_data.get("lg"),
+        "pc_wol": runtime_data.get("pc_wol"),
         "homewizard": homewizard_data,  # G17 include map (+ poll_secs / token_file)
         "waterlink": runtime_data.get("waterlink"),
         "sonos": runtime_data.get("sonos"),

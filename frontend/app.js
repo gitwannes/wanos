@@ -162,7 +162,8 @@ function wanosApp() {
                 hidden_explorer_idxs: [], // ⚡ Devices to hide from the Device Explorer
                 hue_presets: {}, // From config_hue_presets.auto.yaml (Pi) via load_config / SSE
                 sonos_stations: {}, // ⚡ TuneIn station key → URI from config.yaml (Blocky 6C)
-                lg_apps: {} // ⚡ G16 Blockly catalog key → label
+                lg_apps: {}, // ⚡ G16 Blockly catalog key → label
+                pc_wol: { host: "", mac: "", off_watts: 10, configured: false } // C47 Admin PC WOL
             },
             sensors: {
                 sunrise_unix: null,
@@ -7390,6 +7391,259 @@ function wanosApp() {
             let y = Y / (X + Y + Z);
 
             return [parseFloat(x.toFixed(4)), parseFloat(y.toFixed(4))];
+        },
+
+        // C47: Admin PC WOL modal state (display-only host/MAC from config).
+        pcWol: {
+            host: "",
+            mac: "",
+            offWatts: 10,
+            busy: false,
+            pingDone: false,
+            reachable: false,
+            deemedOff: false,
+            macMismatch: "",
+            error: "",
+            status: "",
+            pingMs: null,
+            pingMsDisplay: "",
+            neighbourLines: ["LAN neighbour: none"],
+            waitTimer: null
+        },
+        pcWolCopy: {
+            railOff: "PC rail is off. Ping and WOL refused.",
+            lowWatts: "PC power is low. The PC is probably off.",
+            reachable: "PC is reachable.",
+            unreachable: "PC is not reachable.",
+            liveNoWol: "no WOL packet is to be sent, PC is live",
+            wolSent: "WOL sent",
+            waiting: "Waiting 15 s, then ping.",
+            retry: "PC is still not reachable. Ping now to retry."
+        },
+
+        idxByEntityId(entityId) {
+            const meta = this.state.device_metadata || {};
+            for (const [idx, row] of Object.entries(meta)) {
+                if (row && row.entity_id === entityId) return Number(idx);
+            }
+            return null;
+        },
+
+        pcWolDeviceValue(entityId) {
+            const idx = this.idxByEntityId(entityId);
+            if (idx == null) return undefined;
+            // JSON snapshot keys are strings; numeric idx still matches in JS.
+            const devices = this.state.devices || {};
+            if (Object.prototype.hasOwnProperty.call(devices, idx)) return devices[idx];
+            return devices[String(idx)];
+        },
+
+        /**
+         * Z-Wave power is dual-dispatched: POWER_UPDATED stores a number, then
+         * HUB_STATE_CHANGED overwrites it with "45.2 W". parseFloat matches Explorer.
+         * @param {*} raw
+         * @returns {number|null}
+         */
+        pcWolParseWatts(raw) {
+            if (raw == null || raw === "") return null;
+            if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+            const num = parseFloat(String(raw).trim().replace(",", "."));
+            return Number.isFinite(num) ? num : null;
+        },
+
+        get pcWolRailOn() {
+            const idx = this.idxByEntityId("zwave.pc");
+            if (idx == null || !this.isDeviceOnline(idx)) return false;
+            return this.state.devices[idx] === "ON";
+        },
+
+        get pcWolRailText() {
+            const idx = this.idxByEntityId("zwave.pc");
+            if (idx == null || !this.isDeviceOnline(idx)) return "OFFLINE";
+            const val = this.state.devices[idx];
+            if (val == null) return "SYNCING";
+            return val === "ON" ? "ON" : "OFF";
+        },
+
+        get pcWolWattsValue() {
+            return this.pcWolParseWatts(this.pcWolDeviceValue("sensor.power.pc_power"));
+        },
+
+        get pcWolWattsText() {
+            return this.pcWolWattsValue == null ? "--" : (this.pcWolWattsValue.toFixed(1) + " W");
+        },
+
+        get pcWolLowWatts() {
+            if (this.pcWolWattsValue == null) return true;
+            return this.pcWolWattsValue < Number(this.pcWol.offWatts || 10);
+        },
+
+        get pcWolMonitorsRailText() {
+            const idx = this.idxByEntityId("zwave.pc_monitors");
+            if (idx == null || !this.isDeviceOnline(idx)) return "OFFLINE";
+            const val = this.state.devices[idx];
+            if (val == null) return "SYNCING";
+            return val === "ON" ? "ON" : "OFF";
+        },
+
+        get pcWolMonitorsWattsText() {
+            const watts = this.pcWolParseWatts(this.pcWolDeviceValue("sensor.power.pc_monitors_power"));
+            return watts == null ? "--" : (watts.toFixed(1) + " W");
+        },
+
+        pcWolMacValid(mac) {
+            const hex = String(mac || "").replace(/[^0-9A-Fa-f]/g, "");
+            return hex.length === 12;
+        },
+
+        get pcWolCanPing() {
+            return !this.pcWol.busy && this.pcWolRailOn && !!this.pcWol.host;
+        },
+
+        get pcWolShowWolPath() {
+            return this.pcWol.pingDone && this.pcWol.deemedOff && !this.pcWol.macMismatch && this.pcWolRailOn && !this.pcWol.busy;
+        },
+
+        get pcWolShowLiveNoWol() {
+            return this.pcWol.pingDone && this.pcWol.reachable && !this.pcWol.macMismatch && !this.pcWol.deemedOff;
+        },
+
+        get pcWolPingRttText() {
+            if (!this.pcWol.pingDone) return "--";
+            if (this.pcWol.pingMsDisplay) return this.pcWol.pingMsDisplay + " ms";
+            if (this.pcWol.pingMs == null || this.pcWol.pingMs === "") return "--";
+            const num = Number(this.pcWol.pingMs);
+            if (Number.isFinite(num)) return String(num) + " ms";
+            return "--";
+        },
+
+        get pcWolCanSend() {
+            return this.pcWolShowWolPath && !this.pcWol.busy && this.pcWolMacValid(this.pcWol.mac);
+        },
+
+        resetPcWolModalState() {
+            if (this.pcWol.waitTimer) {
+                clearTimeout(this.pcWol.waitTimer);
+                this.pcWol.waitTimer = null;
+            }
+            const cfg = this.state.system.pc_wol || {};
+            this.pcWol.host = cfg.host || "";
+            this.pcWol.mac = cfg.mac || "";
+            this.pcWol.offWatts = Number(cfg.off_watts || 10);
+            this.pcWol.busy = false;
+            this.pcWol.pingDone = false;
+            this.pcWol.reachable = false;
+            this.pcWol.deemedOff = false;
+            this.pcWol.macMismatch = "";
+            this.pcWol.error = "";
+            this.pcWol.status = "";
+            this.pcWol.pingMs = null;
+            this.pcWol.pingMsDisplay = "";
+            this.pcWol.neighbourLines = ["LAN neighbour: none"];
+        },
+
+        applyPcWolPingResult(body, afterWol) {
+            this.pcWol.pingDone = true;
+            this.pcWol.reachable = !!body.reachable;
+            this.pcWol.pingMs = (body.ping_ms == null || body.ping_ms === "") ? null : Number(body.ping_ms);
+            this.pcWol.pingMsDisplay = body.ping_ms_display ? String(body.ping_ms_display) : "";
+            this.pcWol.neighbourLines = body.neighbour_lines || ["LAN neighbour: none"];
+            this.pcWol.macMismatch = body.mac_mismatch || "";
+            if (body.mac_mismatch) {
+                this.pcWol.error = body.mac_mismatch;
+                this.pcWol.status = "";
+                this.pcWol.deemedOff = false;
+                return;
+            }
+            this.pcWol.error = "";
+            if (body.deemed_on) {
+                this.pcWol.deemedOff = false;
+                const rtt = this.pcWolPingRttText;
+                this.pcWol.status = (rtt && rtt !== "--")
+                    ? (this.pcWolCopy.reachable + " " + rtt)
+                    : this.pcWolCopy.reachable;
+                return;
+            }
+            this.pcWol.deemedOff = true;
+            this.pcWol.status = afterWol ? this.pcWolCopy.retry : this.pcWolCopy.unreachable;
+        },
+
+        async openPcWolModal() {
+            this.resetPcWolModalState();
+            document.getElementById("pc_wol_modal")?.showModal();
+            try {
+                const res = await fetch("/api/admin/pc-wol", { headers: this.getAuthHeaders() });
+                const body = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.pcWol.host = body.host || this.pcWol.host;
+                    this.pcWol.mac = body.mac || this.pcWol.mac;
+                    this.pcWol.offWatts = Number(body.off_watts || this.pcWol.offWatts);
+                    this.pcWol.neighbourLines = body.neighbour_lines || this.pcWol.neighbourLines;
+                }
+            } catch (e) {
+                this.pcWol.error = String(e.message || e || "PC WOL status failed");
+            }
+            if (!this.pcWolRailOn) {
+                this.pcWol.error = this.pcWolCopy.railOff;
+                return;
+            }
+            // Deemed OFF before ping when watts are low; auto-ping still runs.
+            if (this.pcWolLowWatts) this.pcWol.deemedOff = true;
+            await this.runPcWolPing();
+        },
+
+        async runPcWolPing(afterWol) {
+            if (!this.pcWolRailOn) {
+                this.pcWol.error = this.pcWolCopy.railOff;
+                this.pcWol.deemedOff = false;
+                return;
+            }
+            this.pcWol.busy = true;
+            this.pcWol.error = "";
+            try {
+                const res = await fetch("/api/admin/pc-wol/ping", {
+                    method: "POST",
+                    headers: this.getAuthHeaders()
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok && !body.reachable && !body.mac_mismatch) {
+                    this.pcWol.error = body.error || this.pcWolCopy.railOff;
+                    this.pcWol.deemedOff = false;
+                    return;
+                }
+                this.applyPcWolPingResult(body, !!afterWol);
+            } catch (e) {
+                this.pcWol.error = String(e.message || e || "Ping failed");
+            } finally {
+                this.pcWol.busy = false;
+            }
+        },
+
+        async sendPcWolNow() {
+            if (!this.pcWolCanSend) return;
+            this.pcWol.busy = true;
+            this.pcWol.error = "";
+            try {
+                const res = await fetch("/api/admin/pc-wol/send", {
+                    method: "POST",
+                    headers: this.getAuthHeaders()
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    this.pcWol.error = body.error || "WOL send failed.";
+                    this.pcWol.busy = false;
+                    return;
+                }
+                this.pcWol.status = this.pcWolCopy.wolSent + " " + this.pcWolCopy.waiting;
+                this.pcWol.waitTimer = setTimeout(() => {
+                    this.pcWol.waitTimer = null;
+                    this.runPcWolPing(true);
+                }, 15000);
+            } catch (e) {
+                this.pcWol.error = String(e.message || e || "WOL send failed");
+                this.pcWol.busy = false;
+            }
+            // Keep busy during the 15 s wait so Ping/WOL cannot overlap the locked check.
         },
 
         // 🛡️ PC Power Safety Interceptor

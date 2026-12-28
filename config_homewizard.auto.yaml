@@ -1,8 +1,8 @@
 # --- file: config_homewizard.auto.yaml ---
 # UI-owned HomeWizard include map (G17).
-# Idx stays on a field after untick. A new idx is only for a field
-# that has never been included. Band 81000-81999.
-# P1 + kWh meters only in G17; Energy Sockets wait for G17b.
+# G29: untick+Save drops idx and friendly name. Re-tick gets the
+# lowest free idx in 81000-81999 and a new entity_id.
+# P1/kWh = api v2 (+ token). Energy Sockets = api v1 (Local API, no token).
 homewizard:
   poll_secs: 60.0
   devices:
@@ -10,7 +10,8 @@ homewizard:
       host: 10.32.251.56
       product_type: HWE-P1
       product_name: P1 Meter
-      serial: ''
+      serial: 3c39e72edbe2
+      api: v2
       fields:
         power_w:
           name: P1 power
@@ -112,11 +113,27 @@ homewizard:
           type: sensor
           included: true
           idx: 81020
+        protocol_version:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        tariff:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        unique_id:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
     10.32.251.57:
       host: 10.32.251.57
       product_type: SDM230-wifi
       product_name: kWh Meter
-      serial: ''
+      serial: 3c39e72de5b8
+      api: v2
       fields:
         power_w:
           name: PV power
@@ -163,3 +180,184 @@ homewizard:
           type: sensor
           included: true
           idx: 81038
+        apparent_current_a:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        reactive_current_a:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+    10.32.251.20:
+      host: 10.32.251.20
+      product_type: HWE-SKT
+      product_name: Energy Socket
+      serial: 5c2faf0dd668
+      api: v1
+      fields:
+        active_current_a:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_frequency_hz:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_power_l1_w:
+          name: ''
+          type: power
+          included: false
+          idx: null
+        active_power_w:
+          name: HW airco power
+          type: power
+          included: true
+          idx: 81000
+        active_voltage_v:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        total_power_export_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_export_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_import_kwh:
+          name: HW airco energy
+          type: energy
+          included: true
+          idx: 81023
+        total_power_import_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        wifi_strength:
+          name: HW airco wifi_strength
+          type: sensor
+          included: true
+          idx: 81022
+    10.32.251.49:
+      host: 10.32.251.49
+      product_type: HWE-SKT
+      product_name: Energy Socket
+      serial: 5c2faf033dc4
+      api: v1
+      fields:
+        active_current_a:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_frequency_hz:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_power_l1_w:
+          name: ''
+          type: power
+          included: false
+          idx: null
+        active_power_w:
+          name: HW diepvries power
+          type: power
+          included: true
+          idx: 81024
+        active_voltage_v:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        total_power_export_kwh:
+          name: HW diepvries energy
+          type: energy
+          included: true
+          idx: 81026
+        total_power_export_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_import_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_import_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        wifi_strength:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+    10.32.251.50:
+      host: 10.32.251.50
+      product_type: HWE-SKT
+      product_name: Energy Socket
+      serial: 5c2faf035c8c
+      api: v1
+      fields:
+        active_current_a:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_frequency_hz:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        active_power_l1_w:
+          name: ''
+          type: power
+          included: false
+          idx: null
+        active_power_w:
+          name: HW TV power
+          type: power
+          included: true
+          idx: 81025
+        active_voltage_v:
+          name: ''
+          type: sensor
+          included: false
+          idx: null
+        total_power_export_kwh:
+          name: HW TV energy
+          type: energy
+          included: true
+          idx: 81027
+        total_power_export_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_import_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        total_power_import_t1_kwh:
+          name: ''
+          type: energy
+          included: false
+          idx: null
+        wifi_strength:
+          name: ''
+          type: sensor
+          included: false
+          idx: null

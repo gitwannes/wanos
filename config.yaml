@@ -42,6 +42,13 @@ wanos:
 epson:
   ip_address: "10.32.251.75"
 
+# C47 Admin PC WOL — display-only in the modal; ping/WOL stay on the Pi LAN
+pc_wol:
+  host: "10.32.251.38"
+  mac: "BC-FC-E7-19-DD-A6"
+  iface: "eth0"  # Neighbour lookup uses this NIC only; ignore stale wlan0 rows
+  off_watts: 10
+
 # LG webOS TV (G16) — pairing key lives in ~/.config/wanos/ (not synced); scout: helpers/lg_webos_power.py
 lg:
   host: "10.32.251.37"

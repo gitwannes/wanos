@@ -412,6 +412,9 @@ class StateManager:
         else:
             self._state.system.lg_apps = {}
 
+        from core.pc_wol import pc_wol_config_payload
+        self._state.system.pc_wol = pc_wol_config_payload(self._config)
+
         self._state.system.auto_off_timer = auto_off_timer_payload_from_config(self._config)
 
         # C12: expose blinds travel config for Explorer ui-lock (same formula as hub_handlers).

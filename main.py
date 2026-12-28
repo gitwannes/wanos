@@ -1803,6 +1803,51 @@ async def admin_entity_id_list(req: Request):
     )
 
 
+def _pc_wol_admin(req: Request) -> Optional[JSONResponse]:
+    """403 when the caller is not an admin. None when the C47 call may proceed."""
+    if getattr(req.state, "role", None) != "admin":
+        return JSONResponse(status_code=403, content={"error": "Forbidden: Admin privileges required."})
+    return None
+
+
+@app.get("/api/admin/pc-wol")
+async def admin_pc_wol_status(req: Request) -> JSONResponse:
+    """C47: config + neighbour lines for the Admin PC WOL modal."""
+    denied = _pc_wol_admin(req)
+    if denied is not None:
+        return denied
+    from core.pc_wol import neighbour_status
+
+    payload = await neighbour_status(state_manager)
+    return JSONResponse(content=payload)
+
+
+@app.post("/api/admin/pc-wol/ping")
+async def admin_pc_wol_ping(req: Request) -> JSONResponse:
+    """C47: ICMP ping (2 x 1 s) + neighbour MAC check. PC rail must be ON."""
+    denied = _pc_wol_admin(req)
+    if denied is not None:
+        return denied
+    from core.pc_wol import ping_pc
+
+    result = await ping_pc(state_manager)
+    status = int(result.pop("status_code", 200))
+    return JSONResponse(status_code=status, content=result)
+
+
+@app.post("/api/admin/pc-wol/send")
+async def admin_pc_wol_send(req: Request) -> JSONResponse:
+    """C47: send 3 WOL magic packets to the Pi LAN subnet broadcast."""
+    denied = _pc_wol_admin(req)
+    if denied is not None:
+        return denied
+    from core.pc_wol import send_pc_wol
+
+    result = await send_pc_wol(state_manager)
+    status = int(result.pop("status_code", 200))
+    return JSONResponse(status_code=status, content=result)
+
+
 @app.post("/api/admin/restart")
 async def admin_restart_wanos(req: Request) -> JSONResponse:
     """Admin: restart WanOS systemd unit (service only — not the host).

@@ -379,6 +379,10 @@ entities:
     entity_id: switch.epson
     status: active
     name_at_birth: cinema projector
+  81000:
+    entity_id: sensor.power.homewizard.hw_airco_w
+    status: active
+    name_at_birth: HW airco W
   81001:
     entity_id: sensor.power.homewizard.p1_power
     status: active
@@ -459,6 +463,34 @@ entities:
     entity_id: sensor.homewizard.p1_current_l3
     status: active
     name_at_birth: P1 current L3
+  81021:
+    entity_id: sensor.energy.homewizard.hw_airco_total_power_export_kwh
+    status: removed
+    name_at_birth: HW airco total_power_export_kwh
+  81022:
+    entity_id: sensor.homewizard.hw_airco_wifi_strength
+    status: active
+    name_at_birth: HW airco wifi_strength
+  81023:
+    entity_id: sensor.energy.homewizard.hw_airco_import_kwh
+    status: active
+    name_at_birth: HW airco import_kwh
+  81024:
+    entity_id: sensor.power.homewizard.hw_diepvries_power
+    status: active
+    name_at_birth: HW diepvries power
+  81025:
+    entity_id: sensor.power.homewizard.hw_tv_power
+    status: active
+    name_at_birth: HW TV power
+  81026:
+    entity_id: sensor.energy.homewizard.hw_diepvries_energy
+    status: active
+    name_at_birth: HW diepvries energy
+  81027:
+    entity_id: sensor.energy.homewizard.hw_tv_energy
+    status: active
+    name_at_birth: HW TV energy
   81030:
     entity_id: sensor.power.homewizard.pv_power
     status: active
@@ -539,6 +571,38 @@ entities:
     entity_id: sensor.shelly.shelly_2_pc_monitors_voltage_v
     status: active
     name_at_birth: Shelly 2 PC monitors Voltage (V)
+  83010:
+    entity_id: switch.shelly.shelly_ijskast_keuken
+    status: active
+    name_at_birth: Shelly Ijskast keuken
+  83011:
+    entity_id: sensor.power.shelly.shelly_ijskast_keuken_power
+    status: active
+    name_at_birth: Shelly Ijskast keuken power
+  83012:
+    entity_id: switch.shelly.shelly_nas
+    status: active
+    name_at_birth: Shelly NAS
+  83013:
+    entity_id: sensor.power.shelly.shelly_nas_power
+    status: active
+    name_at_birth: Shelly NAS power
+  83014:
+    entity_id: switch.shelly.shelly_buro2
+    status: active
+    name_at_birth: Shelly buro2
+  83015:
+    entity_id: sensor.power.shelly.shelly_buro2_power
+    status: active
+    name_at_birth: Shelly buro2 power
+  83016:
+    entity_id: switch.shelly.shelly_kerst_voor
+    status: active
+    name_at_birth: Shelly Kerst voor
+  83017:
+    entity_id: sensor.power.shelly.shelly_kerst_voor_power
+    status: active
+    name_at_birth: Shelly Kerst voor power
   90001:
     entity_id: sensor.generic.badk_1e_vent_lock
     status: active
