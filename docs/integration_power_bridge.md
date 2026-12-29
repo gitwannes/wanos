@@ -61,7 +61,7 @@ Each allowlisted sensor that is present:
 | `kind` | `power_shelly` / `power_homewizard` / `power_zwave` |
 | `unit` | `W` |
 | `name` | WanOS display name |
-| `value` | Live W (or null) |
+| `value` | Live W: **B33** immediate W from `devices[]` (or null). History samples stay on the 10-sample average |
 | `available` | true when value is non-null |
 | `updated_unix` | Last history ingest for that idx |
 

@@ -46,7 +46,7 @@ Related documents:
 ### 2.1 Z-Wave instantaneous power sampling
 Pulse meters are event-threshold based (§2 row 3). Z-Wave sensors emit `POWER_UPDATED` at device rate.
 
-**Locked:** enqueue a hi-res Watt sample on each `POWER_UPDATED`, **throttled to at most one sample per 60 seconds per IDX**. Integrated Wh (W×Δt) is accrued into hourly/daily consumption for kWh summary tiles.
+**Locked:** enqueue a hi-res Watt sample on each `POWER_UPDATED`, **throttled to at most one sample per 60 seconds per IDX**. The sample value is the **10-sample average**. Live `devices[]` is immediate W (**B33**); History does not follow that live number. Integrated Wh (W×Δt) is accrued into hourly/daily consumption for kWh summary tiles.
 
 ### 2.2 Chart library
 **Apache ECharts 5** (CDN) on `sensorhistory.html` — day / month / year panels with dataZoom; water uses bar series.

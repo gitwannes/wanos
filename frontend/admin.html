@@ -56,6 +56,10 @@
                 text-align: left;
                 width: auto;
             }
+            /* Monitors rail switch stays on the label line; value is not right-aligned. */
+            #pc_wol_modal .pc-wol-kv > div {
+                justify-content: flex-start;
+            }
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -882,9 +886,19 @@
                         <span class="text-base-content/80 uppercase text-sm">PC power:</span>
                         <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolWattsText"></span>
                     </div>
-                    <div class="pc-wol-kv flex justify-between items-baseline gap-3">
+                    <div class="pc-wol-kv flex justify-between items-center gap-3">
                         <span class="text-base-content/80 uppercase text-sm">Monitors rail:</span>
-                        <span class="text-white font-bold text-lg sm:text-base" x-text="pcWolMonitorsRailText"></span>
+                        <!-- Same Control switch as Device Explorer: status + toggle-warning. -->
+                        <div class="flex items-center justify-end gap-2 md:gap-3 shrink-0">
+                            <span class="font-mono text-[9px] md:text-xs"
+                                  :class="pcWolMonitorsRailDead ? 'text-error font-bold' : (pcWolMonitorsRailSyncing ? 'text-gray-500 italic' : (pcWolMonitorsRailOn ? 'text-warning font-bold animate-pulse' : 'text-base-500'))"
+                                  x-text="pcWolMonitorsRailSwitchText"></span>
+                            <input type="checkbox" class="toggle toggle-sm md:toggle-md toggle-warning shadow shrink-0"
+                                   :disabled="!pcWolMonitorsRailCanToggle"
+                                   :title="pcWolMonitorsRailReadonly ? 'Read Only' : ''"
+                                   :checked="pcWolMonitorsRailOn"
+                                   @change="togglePcWolMonitorsRail($event.target.checked)" />
+                        </div>
                     </div>
                     <div class="pc-wol-kv flex justify-between items-baseline gap-3">
                         <span class="text-base-content/80 uppercase text-sm">Monitors power:</span>
@@ -1126,5 +1140,5 @@
             <form method="dialog" class="modal-backdrop"><button type="button" @click="cancelWanosRestart()">close</button></form>
         </dialog>
     </main>
-    <script src="wanos-shell.js?v=38"></script>
-    <script src="app.js?v=3.63"></script>
+    <script src="wanos-shell.js?v=39"></script>
+    <script src="app.js?v=3.64"></script>

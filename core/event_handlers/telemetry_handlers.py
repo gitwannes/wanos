@@ -22,16 +22,17 @@ async def handle_power_updated(event: Event, manager: Any) -> Tuple[bool, Set[st
     changed_domains = set()
 
     idx: int = payload.get("idx")
-    raw_val: float = payload.get("value", 0.0)
+    raw_val: float = float(payload.get("value", 0.0))
     moving_avg = 10
 
     if idx not in manager._sensor_history:
         manager._sensor_history[idx] = []
 
+    # History keeps its own 10-sample average. Live RAM does not use this buffer.
     history = manager._sensor_history[idx]
 
     if raw_val == 0.0:
-        # Flush the math buffer so the moving average drops to zero instantly
+        # Flush the math buffer so the History average drops to zero instantly
         history.clear()
         history.append(0.0)
     else:
@@ -39,15 +40,16 @@ async def handle_power_updated(event: Event, manager: Any) -> Tuple[bool, Set[st
         if len(history) > moving_avg:
             history.pop(0)
 
-    # Compute smoothed moving average aggregate
+    # Compute smoothed moving average aggregate for History / G28 samples only
     avg_val = round(sum(history) / len(history), 1)
 
-    # GENERIC CATCH-ALL: Universally store ALL power sensors in the generic registry
+    # GENERIC CATCH-ALL: Universally store ALL power sensors in the generic registry.
+    # B33: live W SoT is the immediate raw sample for Compare, Explorer, C47, G28 catalog.
     prev_power = manager._state.devices.get(idx)
     if "old_value" not in payload:
         payload["old_value"] = prev_power
-    if manager._state.devices.get(idx) != avg_val:
-        manager._state.devices[idx] = avg_val
+    if manager._state.devices.get(idx) != raw_val:
+        manager._state.devices[idx] = raw_val
         state_changed = True
         changed_domains.add("devices")
 

@@ -7453,8 +7453,8 @@ function wanosApp() {
         },
 
         /**
-         * Z-Wave power is dual-dispatched: POWER_UPDATED stores a number, then
-         * HUB_STATE_CHANGED overwrites it with "45.2 W". parseFloat matches Explorer.
+         * B33: live power SoT is immediate W (number). parseFloat still
+         * accepts a leftover "45.2 W" string if one is present.
          * @param {*} raw
          * @returns {number|null}
          */
@@ -7498,6 +7498,64 @@ function wanosApp() {
             const val = this.state.devices[idx];
             if (val == null) return "SYNCING";
             return val === "ON" ? "ON" : "OFF";
+        },
+
+        /** Explorer Control status for the PC WOL monitors rail switch. */
+        get pcWolMonitorsRailIdx() {
+            return this.idxByEntityId("zwave.pc_monitors");
+        },
+
+        get pcWolMonitorsRailRaw() {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null) return undefined;
+            return this.pcWolDeviceValue("zwave.pc_monitors");
+        },
+
+        get pcWolMonitorsRailDead() {
+            return this.pcWolMonitorsRailRaw === "DEAD";
+        },
+
+        get pcWolMonitorsRailSyncing() {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null || !this.isDeviceOnline(idx)) return true;
+            return this.pcWolMonitorsRailRaw == null;
+        },
+
+        get pcWolMonitorsRailOn() {
+            return this.pcWolMonitorsRailRaw === "ON";
+        },
+
+        get pcWolMonitorsRailReadonly() {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null) return false;
+            const meta = (this.state.device_metadata || {})[idx]
+                || (this.state.device_metadata || {})[String(idx)];
+            return !!(meta && meta.command_readonly === true);
+        },
+
+        get pcWolMonitorsRailCanToggle() {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null || !this.isDeviceOnline(idx)) return false;
+            if (this.pcWolMonitorsRailRaw == null || this.pcWolMonitorsRailDead) return false;
+            return !this.pcWolMonitorsRailReadonly;
+        },
+
+        get pcWolMonitorsRailSwitchText() {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null || !this.isDeviceOnline(idx)) return "OFFLINE";
+            if (this.pcWolMonitorsRailDead) return "DEAD";
+            if (this.pcWolMonitorsRailRaw == null) return "SYNC...";
+            return this.pcWolMonitorsRailOn ? "ON" : "OFF";
+        },
+
+        /**
+         * Same command path as Device Explorer Control switches.
+         * @param {boolean} isOn
+         */
+        togglePcWolMonitorsRail(isOn) {
+            const idx = this.pcWolMonitorsRailIdx;
+            if (idx == null || !this.pcWolMonitorsRailCanToggle) return;
+            this.injectLabHubStateChange(idx, isOn);
         },
 
         get pcWolMonitorsWattsText() {

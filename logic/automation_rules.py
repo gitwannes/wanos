@@ -380,6 +380,16 @@ class AutomationEngine:
     ) -> Tuple[Any, Any]:
         """Resolve old/new samples for B9A numeric edge-cross."""
         if event_name == "HUB_STATE_CHANGED":
+            # B33: power Compare edge-cross uses live devices[] immediate W, not hub "N W".
+            meta = state.device_metadata.get(cond_idx) or state.device_metadata.get(str(cond_idx)) or {}
+            if str(meta.get("type") or "").strip().lower() == "power":
+                old_raw = pl.get("old_value")
+                if old_raw is None:
+                    old_raw = pl.get("old_val", pl.get("old_state"))
+                new_raw = state.devices.get(cond_idx)
+                if new_raw is None:
+                    new_raw = state.devices.get(str(cond_idx))
+                return old_raw, new_raw
             if AutomationEngine._is_shutter_position_numeric_compare(
                 state, cond_idx, t_attr, op, threshold
             ):

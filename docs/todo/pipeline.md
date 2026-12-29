@@ -2,7 +2,7 @@
 
 Ordered backlog + closed history. Specs / DoD / locks live in the lettered phase files — not here.
 
-**Last updated:** 2026-12-28 (**C47b** close-out; operator smoke)
+**Last updated:** 2026-12-28 (**B33** implement: live immediate W; History stays current average; Pi smoke open)
 
 ---
 
@@ -133,7 +133,7 @@ All open items. **Detail** = phase file section.
 ```text
 #   Status Size Id           What                                               Detail
 ──  ────── ──── ──────────── ────────────────────────────────────────────────── ──────────────────────────
-1   open   mid  B33          bugfix: power Compare live W SoT = 10-sample average (all meters)  phaseB § B33
+1   open   mid  B33          bugfix: power live W immediate; History stays 10-sample average  phaseB § B33
 2   open   mid  G2           bugfix: Hue color/bri truth                        phaseG § G2
 3   open   mid  G8           bugfix: Boot autostart timing (A+B)                phaseG § G8
 4   open   mid  G1           bugfix: Epson get_power_state                      phaseG § G1

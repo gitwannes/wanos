@@ -18,6 +18,28 @@ from core.logger import iwhw_logger
 _shutter_debounce_tasks = {}
 
 
+def _power_hub_watt_must_keep_average(
+    manager: Any,
+    idx: Any,
+    payload: dict,
+    new_val: Any,
+) -> bool:
+    """
+    B33: live power SoT is the immediate number written by POWER_UPDATED.
+    Z-Wave dual-dispatch still sends HUB_STATE_CHANGED "N W", but that string
+    must not overwrite devices[].
+    DEAD / Sync... are not numeric and still write.
+    """
+    if idx is None:
+        return False
+    meta = manager._state.device_metadata.get(idx) or manager._state.device_metadata.get(str(idx)) or {}
+    dtype = str(payload.get("device_type") or (meta.get("type") if isinstance(meta, dict) else "") or "").strip().lower()
+    if dtype != "power":
+        return False
+    from logic.history_ids import parse_numeric_state
+    return parse_numeric_state(new_val) is not None
+
+
 def _log_actuator(manager: Any, idx: int, state: Any, device_snapshot: Any = None,
                   bri: Any = None, volume: Any = None, level: Optional[float] = None) -> None:
     """Persist actuator transition with normalized chart level (speakers use max_volume)."""
@@ -226,7 +248,9 @@ async def handle_hub_state_changed(event: Event, manager: Any) -> Tuple[bool, Se
             if num is not None:
                 manager.sensor_history.note_gauge(idx, num)
 
-    if old_val != new_val or is_push_button or is_force:
+    # B33: keep POWER_UPDATED immediate W as live SoT. Skip "N W" overwrite.
+    keep_power_average = _power_hub_watt_must_keep_average(manager, idx, payload, new_val)
+    if (old_val != new_val or is_push_button or is_force) and not keep_power_average:
         manager._state.devices[idx] = new_val
         state_changed = True
         changed_domains.add("devices")
