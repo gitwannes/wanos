@@ -1,6 +1,6 @@
 # ⚡ WanOS Phase B — Blocky
 
-This document is the source of truth for (1) the **entity_id prerequisite** (done in code) and (2) the **Blocky** visual automation editor (Phases **B0–B8** + **B10A** + **B10C** **done**; **B10B+D+E** ✅ **complete 2026-08-10**; **B10F** ✅ **Done 2026-08-11**; **B9A** ✅ **Done 2026-08-12**; **B10G** / **B10H** ✅ **Done 2026-08-12**; **B9C** (Ship **B2**) ✅ **Done 2026-08-16**; **B19+B13** (Ship **B3**) ✅ **Done 2026-08-17**; **H4** (Ship **B4**) ✅ **Done 2026-08-17**; **H12 + bathroom** (Ship **B5**) ✅ **Done 2026-08-17**; **B9B** ✅ **Done 2026-08-20** (H5 deferred to **E**); **Ship B7 / B14 part 1 ✅** (**Pi smoke 2026-09-09**); **B14b / B25 ✅** (**close-out 2026-10-05**); **B33** re-kickoff locked **2026-12-28** (live immediate W; History stays current average). Blockly next = **B26** / **B12** — see § **Domoticz goal** + [`pipeline.md`](pipeline.md) § Blockly ship groups). Operator shell → [`phaseC-shell.md`](phaseC-shell.md) (**C1/C2/C5** ✅; **C6–C9** ✅ **Done 2026-08-10**; **C10** ✅ **Done 2026-08-11**); device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (**D** ✅ **Done 2026-08-11**); sequence → [`pipeline.md`](pipeline.md). Schedule admin model: [`env-schedule-and-system-events.md`](../env-schedule-and-system-events.md). Gmail transport + H5 Messages → [`phaseE-gmail.md`](phaseE-gmail.md). API / events catalog → [`../reference.md`](../reference.md).
+This document is the source of truth for (1) the **entity_id prerequisite** (done in code) and (2) the **Blocky** visual automation editor (Phases **B0–B8** + **B10A** + **B10C** **done**; **B10B+D+E** ✅ **complete 2026-08-10**; **B10F** ✅ **Done 2026-08-11**; **B9A** ✅ **Done 2026-08-12**; **B10G** / **B10H** ✅ **Done 2026-08-12**; **B9C** (Ship **B2**) ✅ **Done 2026-08-16**; **B19+B13** (Ship **B3**) ✅ **Done 2026-08-17**; **H4** (Ship **B4**) ✅ **Done 2026-08-17**; **H12 + bathroom** (Ship **B5**) ✅ **Done 2026-08-17**; **B9B** ✅ **Done 2026-08-20** (H5 deferred to **E**); **Ship B7 / B14 part 1 ✅** (**Pi smoke 2026-09-09**); **B14b / B25 ✅** (**close-out 2026-10-05**); **B33** ✅ **Done 2026-12-29** (live immediate W; History stays 10-sample average). Blockly next = **B26** / **B12** — see § **Domoticz goal** + [`pipeline.md`](pipeline.md) § Blockly ship groups). Operator shell → [`phaseC-shell.md`](phaseC-shell.md) (**C1/C2/C5** ✅; **C6–C9** ✅ **Done 2026-08-10**; **C10** ✅ **Done 2026-08-11**); device typing → [`_archive/phaseD-typing.md`](_archive/phaseD-typing.md) (**D** ✅ **Done 2026-08-11**); sequence → [`pipeline.md`](pipeline.md). Schedule admin model: [`env-schedule-and-system-events.md`](../env-schedule-and-system-events.md). Gmail transport + H5 Messages → [`phaseE-gmail.md`](phaseE-gmail.md). API / events catalog → [`../reference.md`](../reference.md).
 
 **Historical:** `docs/todo/install_blocky.md` was an early Blocky install / phase pointer. It still described pre-**B10B** surface (E1 families, `SCHEDULE_WINDOW_EDGES`, `TWILIGHT_*`, old schedule labels, next = Phase 9A/9B). Retired to a stub at **B10B+D+E** close-out (**2026-08-10**); **deleted 2026-08-12** — this file is the only SoT. Bus pickers = `events:` UUIDs; schedule display = Morning/Evening **lights** on/off; sun refresh = `SUNRISE_SUNSET_UPDATE`; actuator ids `zwave.*` / `rfx.*` / `zwave.vent.*`; product light|switch via Timers & types.
 
@@ -2067,7 +2067,7 @@ Pointers only — detail under § B10F / § B12–B18:
 * **B16** — Full-bus UUID for internal `EventType`s.
 * **B17** — Sauna/IR hardcoded → automation (assess only).
 * **B18** — Sauna `session_end_time` ≤ `absolute_cutoff_unix`.
-* **B33** — bugfix: power live W immediate; History stays 10-sample average (re-kickoff locked **2026-12-28**).
+* **B33** — bugfix: power live W immediate; History stays 10-sample average — ✅ **Done 2026-12-29**.
 
 ---
 
@@ -2760,41 +2760,22 @@ Virtual `sensor.generic.sun_elevation` (degrees) from `weather.latitude` / `long
 
 ---
 
-### Phase B33 — Power Compare vs Explorer W 🔜 TODO
+## ✅ B33 — Power live W immediate — **Done 2026-12-29**
 
-**Letter:** **B33**. **Sequence #1** (C47b closed **2026-12-28**; was #2 after **C47b**). Size **mid**. Status **open** — triage **2026-12-28**. Bugfix. **Kickoff locked 2026-12-28** (live average). **Implement 2026-12-28** landed that average SoT. Operator smoke **rejected** live average. **Re-kickoff locked 2026-12-28** (live immediate W; History stays current average). **Implement 2026-12-28** landed immediate live W. Pi smoke + Last DoD still open.
+**Letter:** **B33**. Affinity: Blocky / automations. Size **mid**. Bugfix. **Close-out 2026-12-29** (operator smoke).
 
-**Depends on:** **B9A** numeric Compare ✅; **B14** sustained-for ✅. **Not B30** (edge vs level). **Not G30** (PC → `pc_power` 0 W flush assess). Operator: **Activate changed rules** was fired — B23 pending is **not** the cause.
+**Product reference (canonical):** [`integration_zwave.md`](../integration_zwave.md) dual-dispatch · [`sensor_history.md`](../sensor_history.md) § 2.1 · [`integration_power_bridge.md`](../integration_power_bridge.md) G28 catalog · [`reference.md`](../reference.md) § Admin PC WOL · same file § `GET/POST/PUT/DELETE /api/automations`.
 
-#### Operator request (verbatim, 2026-12-28)
+**Depends on:** **B9A** ✅; **B14** ✅. Not **B30**. Not **G30**.
+
+**Operator request (verbatim, 2026-12-28):**
 
 > the "PC monitors auto-off" rule doens't work - PC power fel to 3W for at least 2 minutes, rule wans't triggered - check
 
 > Activate changed rules was fired, that is not the cause
 > triage and kickoff
 
-#### Placement (triage)
-
-* Affinity **B** — Library rule wake/Compare failed after Activate. YAML rule is in scope as the repro, not as a YAML rewrite.
-* Duplicate check: no existing Sequence row for power Compare vs averaged `devices[]` RAM.
-
-#### Live rule (clone YAML, verified 2026-12-28)
-
-`PC monitors auto-off` (`c06f91ac-76c4-4ce7-9dec-42f7cf1f7594`): `enabled: true`; If `sensor.power.pc_power` `< 15` `for: 00:01:00`; Set `zwave.pc_monitors` OFF.
-
-#### Verified facts (kickoff — not locks)
-
-* Z-Wave power dual-dispatch: `POWER_UPDATED` (raw W) then `HUB_STATE_CHANGED` (`"N W"`). Docs: [`integration_zwave.md`](../integration_zwave.md).
-* `handle_power_updated` stores a **10-sample moving average** in `devices[idx]`, not the raw sample. `0.0 W` clears that buffer.
-* Hub handler then writes the instantaneous `"N W"` string. Explorer / C47 read that string.
-* Engine evaluates **both** events. Sustained-for is a **level** hold on live `devices[]`. False predicate cancels the wait.
-* Shelly power and HomeWizard power also emit `POWER_UPDATED`. Shelly path in tree does **not** follow with a Z-Wave-style `"N W"` hub overwrite.
-* Live Pi automation log was **not** read this kickoff.
-* History ingest today: `note_power_watts(idx, avg_val)` — 10-sample average, hi-res throttle 60 s. G28 samples read `sensor_samples`. G28 live catalog reads `devices[]`.
-* **C47 / C47b** low-W uses live `devices[]` parse. Not the same ship as B33.
-* Clone after **implement 2026-12-28:** live `devices[]` is the 10-sample average; hub `"N W"` does not overwrite it. Operator smoke: PC off still showed **85 W**, never **0**; C47b 15 s wait kept resetting; WOL stayed unavailable.
-
-#### Operator answers (verbatim, 2026-12-28)
+**Operator kickoff answers (verbatim, 2026-12-28):** first lock used live 10-sample average; implement landed that average. Operator then rejected live average.
 
 > Q1: 10 sample average is OK - does this conflict with the 1m sustain rule?
 > Q2: all power / we need to compare them in automation rules
@@ -2807,28 +2788,7 @@ Virtual `sensor.generic.sun_elevation` (degrees) from `weather.latitude` / `long
 > 4b: ok
 > 5b: after C47b
 
-#### Locked (kickoff 2026-12-28)
-
-| # | Topic | Lock |
-|---|---|---|
-| **1** | Live W SoT | **10-sample moving average** for automation Compare, Explorer live W, C47/C47b low-W, and G28 live catalog (`devices[]`). |
-| **2** | Scope | All automation power meters: Z-Wave + Shelly + HomeWizard `POWER_UPDATED`. |
-| **3** | History / G28 samples | Keep current average ingest (60 s hi-res throttle, Wh integrate). Do **not** retarget samples to raw instant W. |
-| **4** | Z-Wave hub | `"N W"` must **not** overwrite the live average SoT. |
-| **5** | Sustain | 1 min hold uses the same average. Clock starts when the **average** meets the Compare, not when a raw sample first drops. Average vs sustain does not conflict if both use this SoT. |
-| **6** | Edge-cross | Compare **without** `for:` is in scope and uses the same live SoT. Edge vs level stays **B30**. |
-| **7** | Sequence | **#1** after **C47b** close-out **2026-12-28** (was #2). No dependency on **G29** or **C47b**. |
-| **8** | YAML rule | Do not rewrite `PC monitors auto-off` unless implement finds a rule gap. Repro stays that rule. |
-
-**Out of scope:** B30 level mode; G30 0 W flush; C47b ping timer; changing the 10-sample window size.
-
-**B33 DoD (old lock):** power Compare (with and without `for:`) uses the locked live average SoT on all automation power meters; Explorer/C47 live W matches that SoT; `PC monitors auto-off` fires after the average stays below 15 for 1 min; History/G28 samples unchanged; Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
-
-#### Re-kickoff (2026-12-28) — locked
-
-Operator rejected live average after smoke. New answers below reverse lock **1** / **5**. History lock **3** stays current ingest.
-
-##### Operator smoke / reversal (verbatim, 2026-12-28)
+**Operator smoke reject (verbatim, 2026-12-28):**
 
 > now power never gets to 0 - I want power to work as before (so revert): dashboard and sensors should show immediate power, no average - now even when the PC is off, power keeps saying 85W, never goes to 0  so that doenst work
 > and 2nd flaw is a logic flaw: when ping doens't work and power is ON, the WOL is not available - the 15s keep resetting and I never get a WOL (because power never goes to 0 now?)
@@ -2851,22 +2811,37 @@ Operator rejected live average after smoke. New answers below reverse lock **1**
 > 1: confrmed
 > 2: if meter stays high when PC (rail) is OFF, this is an error, this cannot happen since the switch is off - assess
 
-##### Locked (re-kickoff 2026-12-28)
+### Locked (re-kickoff 2026-12-28)
 
 | # | Topic | Lock |
 |---|---|---|
-| **R1** | Live W SoT | **Immediate** raw W for automation Compare, Explorer live W, C47/C47b low-W, and G28 live catalog (`devices[]`). Store a **number**, not `"N W"`. |
+| **R1** | Live W SoT | Immediate raw W for automation Compare, Explorer live W, C47/C47b low-W, and G28 live catalog (`devices[]`). Store a **number**. Canonical body: product docs above. |
 | **R2** | Rules | All power Compare rules use that same live immediate W, with and without `for:`. The existing 1 min hold stays the debounce. |
-| **R3** | History / G28 samples | Keep **current** ingest: 10-sample average, 60 s throttle, current Wh integrate. Not a new “average of the last 60 s” window. |
-| **R4** | Split buffers | Live RAM is immediate. History keeps its **own** 10-sample average. The two values may disagree. |
-| **R5** | Z-Wave hub | `"N W"` must **not** overwrite live `devices[]`. |
+| **R3** | History / G28 samples | Keep current ingest: 10-sample average, 60 s throttle, current Wh integrate. |
+| **R4** | Split buffers | Live RAM is immediate. History keeps its own 10-sample average. The two values may disagree. |
+| **R5** | Z-Wave hub | `"N W"` must not overwrite live `devices[]`. |
 | **R6** | YAML rule | Do not rewrite `PC monitors auto-off`. |
-| **R7** | C47b | Leave C47b validity as shipped. Immediate live W should let low-W go true after shutdown so the 15 s wait can stop. |
-| **R8** | Rail OFF | `zwave.pc` OFF flushes `sensor.power.pc_power` to `0.0 W` via `hardware_links.power_meters`. Rail OFF + high W is a flush/plant error, not a B33 C47b change. C47b already refuses ping/WOL when the rail is not ON. |
+| **R7** | C47b | Leave C47b validity as shipped. |
+| **R8** | Rail OFF | `zwave.pc` OFF flushes `sensor.power.pc_power` to `0.0 W` via `hardware_links.power_meters`. Rail OFF + high W is a flush/plant error, not a B33 C47b change. |
 
-**Out of scope:** B30; G30 0 W flush redesign; C47b 15 s value; changing History to a 60 s window average.
+**Operator implement (verbatim, 2026-12-28):** `implement B33 & update docs to match the  new B33 scope + generate all docs`
 
-**B33 DoD:** live power is immediate W on all automation meters and UI; all power Compare rules use that same W; History/G28 samples stay on the current 10-sample average ingest; `PC monitors auto-off` fires after immediate W stays below 15 for 1 min; Explorer/C47 show immediate W including a drop to 0 when the meter reports it or the rail turns OFF; Pi smoke. **Last DoD: audit & update ALL `docs/**/*.md` (and root README) against shipped behavior.**
+**Operator:** `smoke ok, close phase`
+
+### Shipped summary
+
+| Area | Outcome |
+|---|---|
+| Live W | `POWER_UPDATED` stores immediate raw W as a **number** in `devices[]`. Explorer, C47/C47b, G28 catalog, and all power Compare rules read that same value |
+| Rules | With and without `for:`. Existing 1 min hold stays the debounce. YAML `PC monitors auto-off` unchanged |
+| Hub | Z-Wave `"N W"` does not overwrite live `devices[]`. `DEAD` / voltage strings still write |
+| History / G28 samples | Own 10-sample average, 60 s throttle, current Wh integrate. May disagree with live W |
+| Flush | `0.0 W` clears the History average buffer. Rail OFF still flushes linked meters via `hardware_links.power_meters` |
+| Docs | Product docs above |
+
+**Out of scope:** B30; G30 0 W flush redesign; C47b 15 s value; History as a 60 s window average.
+
+**Last DoD:** Product docs audited against shipped B33 behaviour (**2026-12-29**). `phaseB-blocky.md` stays active (other B items open) — no `_archive/` move for this subphase.
 
 ---
 

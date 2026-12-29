@@ -58,7 +58,7 @@ Poll staleness, not a 2 s socket probe. The integration is connected when **any*
 | Signal | `devices[]` | Entity id | History |
 |---|---|---|---|
 | Relay | `ON` / `OFF` | `switch.shelly.<slug>` | Actuator path (`HUB_STATE_CHANGED`). Not a sensor-history series |
-| Power | watts | `sensor.power.shelly.<slug>` | Same History pattern as P1 / Z-Wave power: live W in the header; Today / Month / Year = integrated kWh; day/month/year charts = W (min/max on longer ranges). Live RAM updates on each notify; the watt sample is the 60 s poll |
+| Power | watts | `sensor.power.shelly.<slug>` | Same History pattern as P1 / Z-Wave power: live W in the header; Today / Month / Year = integrated kWh; day/month/year charts = W (min/max on longer ranges). Live RAM is immediate W on each notify (**B33**); the History watt sample is the 10-sample average on the 60 s poll |
 | Energy | Wh | `sensor.energy.shelly.<slug>` | kWh in the UI (`Wh / 1000`). History consumption is counter deltas. The value passed into `note_absolute_energy_kwh` is `Wh / 1000` because that function multiplies by 1000. Day W line appears only after enough Wh accrues for a derived sample (`kwh_step_wh`) |
 | Voltage, frequency, current, temperature | native unit | `sensor.shelly.<slug>` | Gauge chart (`kind: host`), same series path as P1 V/A/Hz |
 

@@ -63,8 +63,8 @@ If `config.yaml` still has `homewizard.device_map` and the auto file has no devi
 - **Transport (v1 hosts):** HTTP `/api/v1/data` (no token). Same poll loop / health rules.
 - **Admin:** HomeWizard row — enable/disable; enable rejected while OFFLINE. Include page link under System Commands.
 - **Health** (`homewizard_connected`): poll-staleness within **`3 × poll_secs`** for any pollable host (v1 or token-backed v2). While off, GET still runs without ingest (**READY, DISABLED**). Host INFO offline after **3** consecutive failures (**G21**).
-- **Ingest:** power → `POWER_UPDATED`; energy / fluid / sensor → `HOMEWIZARD_METRIC` (Event Received = DEBUG). Energy stores **Wh** in `devices[]` (API kWh × 1000).
-- **History:** kind/unit from include map via **dynamic meta** (Shelly-style). Hi-res **`hires_days` = 7**. Absolute kWh/gas accrue deltas; power and gauges use **60 s** throttle.
+- **Ingest:** power → `POWER_UPDATED`; energy / fluid / sensor → `HOMEWIZARD_METRIC` (Event Received = DEBUG). **B33:** live power in `devices[]` is immediate W; History samples keep the 10-sample average. Energy stores **Wh** in `devices[]` (API kWh × 1000).
+- **History:** kind/unit from include map via **dynamic meta** (Shelly-style). Hi-res **`hires_days` = 7**. Absolute kWh/gas accrue deltas; power and gauges use **60 s** throttle. **B33:** History power samples stay the 10-sample average.
 - **Explorer:** read-only analog rows (`origin: homewizard`). **Power** filter includes HomeWizard.
 - **Reload:** full config reload remaps the include file (no G6 scoped row yet).
 

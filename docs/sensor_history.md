@@ -43,7 +43,7 @@ Related documents:
 | 6 | Access control | **Admin only** |
 | 7 | Year power chart | **monthly min/max Watts**, rolled up from daily aggregates |
 
-### 2.1 Z-Wave instantaneous power sampling
+### 2.1 Z-Wave power sampling
 Pulse meters are event-threshold based (§2 row 3). Z-Wave sensors emit `POWER_UPDATED` at device rate.
 
 **Locked:** enqueue a hi-res Watt sample on each `POWER_UPDATED`, **throttled to at most one sample per 60 seconds per IDX**. The sample value is the **10-sample average**. Live `devices[]` is immediate W (**B33**); History does not follow that live number. Integrated Wh (W×Δt) is accrued into hourly/daily consumption for kWh summary tiles.
@@ -66,8 +66,8 @@ Z-Wave power IDXs (`74001`, `74003`) include **integrated kWh** in summary tiles
 | `81000`–`81999` | HomeWizard P1 / kWh / Energy Socket (G17 / G17b map) | Absolute kWh / W / gas m³ + gauges | Kind/unit from include map via `_dynamic_meta`. Power: 60 s W; energy/gas: absolute deltas; V/A/Hz/…: **host** gauges @ 60 s. **G29:** untick + Save deletes that idx’s History |
 | `82001` | Water-Link portal | Absolute cumulative m³ (G24) | Absolute counter deltas (`note_absolute_fluid`); History charts = month daily + year monthly consumption bars (no day chart); same path as P1 gas `81013` |
 | `83000`–`83999` | Shelly Gen2+ (G27) | Map-driven power / energy / host gauges | Not in `SENSOR_META`. Kind/unit from include map via `_dynamic_meta` / `_series_meta`. Power matches P1 tiles+charts; energy = kWh consumption; V/A/Hz/°C = host gauges |
-| `74001` | PC power | Z-Wave Power (W) | Instant W + daily min/avg/max W |
-| `74003` | PC monitors power | Z-Wave Power (W) | Instant W + daily min/avg/max W |
+| `74001` | PC power | Z-Wave Power (W) | 10-sample average W + daily min/avg/max W |
+| `74003` | PC monitors power | Z-Wave Power (W) | 10-sample average W + daily min/avg/max W |
 | `11002` | Cold water | Fluid pulse (396 pulses = 1 L) | Liter consumption buckets only |
 | `11003` | Hot water | Fluid pulse | Liter consumption buckets only |
 
@@ -115,7 +115,7 @@ Industry-aligned rollup: high-resolution samples → hourly → daily → derive
 * **History:** when cumulative liters advanced since last history sample ≥ **1.0 L**, record consumption into current hour/day buckets (`liters`). No Watt series.
 
 ### 5.3 Z-Wave power (`74001`, `74003`)
-* On throttled `POWER_UPDATED`: insert hi-res Watt sample; update running hour/day min/max/avg.
+* On throttled `POWER_UPDATED`: insert hi-res Watt sample (10-sample average, not live immediate W); update running hour/day min/max/avg.
 * No Z-Wave kWh accumulators (CC50 paths remain suppressed in `integrations/zwave.py`). Daily Wh for these IDXs is **not** a billing meter unless later derived from integrating W×Δt (optional; default charts are Watt usage, not kWh bills).
 
 ### 5.4 Midnight close (Europe/Brussels)

@@ -1567,7 +1567,7 @@ Prior Homepower **W4** verbatim (2026-12-16) lives in Homepower `docs/todo/phase
 
 Homepower **W4** kickoff locks 2026-12-18 (K1–K13) are the contract. **G28** implements the WanOS half of **K1** / **K4**. Residual median, flags, derived store, and `standby.php` stay Homepower.
 
-**Shipped 2026-12-18:** `GET /api/bridge/power-meters` and `GET /api/bridge/power-meters/samples`. Homepower DS723 `-daily` pull `last_pull_ok=1` at 20:32:51.
+**Shipped 2026-12-18:** `GET /api/bridge/power-meters` and `GET /api/bridge/power-meters/samples`. Homepower DS723 `-daily` pull `last_pull_ok=1` at 20:32:51. **B33 (2026-12-29):** catalog live W is immediate from `devices[]`; samples stay the History 10-sample average — [`integration_power_bridge.md`](../integration_power_bridge.md).
 
 - [x] Last DoD: product [`integration_power_bridge.md`](../integration_power_bridge.md) + [`reference.md`](../reference.md) + this phase + pipeline — **2026-12-18**
 
